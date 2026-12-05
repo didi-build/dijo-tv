@@ -1,0 +1,52 @@
+# Context and decisions
+
+Last updated: 2026-12-05. Deadline: 2026-12-25 (Christmas).
+
+## Goal
+
+The TV's home screen becomes a custom launcher that is cleaner and easier than Google TV, without losing anything the TV already does. **Performance, look and feel come first: if it is not at least as fast as Google TV, the owner will prefer the stock launcher, and the gift fails.**
+
+## Target device (verified on the TV)
+
+| Item | Value |
+|---|---|
+| TV | Sony BRAVIA 4K AE2, label K-55XR8B (55") |
+| OS | Google TV, Android TV OS 14 |
+| Security patch | 2026-07-05 |
+| Build | BRAVIA_AE2_NA-user 14 UKN4.250422.001 603100 release-keys |
+| Region | Canada (Crave, Bell apps installed), so weather in °C |
+| HDMI 1 | USB-C/HDMI dock, used for his laptop |
+| HDMI 2 | Free |
+| HDMI 3 (4K 120 Hz, eARC/ARC) | PlayStation |
+| HDMI 4 (4K 120 Hz) | Free |
+| Casting | Built-in Google Cast; no external dongle |
+| On power-on today | Google TV Home |
+
+Installed apps seen on the home screen: Netflix, Prime Video, a TV/inputs app, YouTube, Disney+, Crave, Paramount+, Bell, Tubi.
+
+## Feasibility results (tested with Projectivy Launcher on the real TV, then switched off)
+
+| Check | Result |
+|---|---|
+| Home button opens a third-party launcher (accessibility-service override) | Works |
+| Full restart (Settings or power-button menu → Restart) opens the third-party launcher | Works; the Google TV logo shows first |
+| Wake from standby (remote power button) | Resumes the last open app |
+
+## Decisions
+
+| Decision | Status |
+|---|---|
+| Platform: Android app on the existing Google TV. No rooting, no extra streaming box | Decided |
+| The launcher is the real home screen (Home button), not just an app in a list | Decided |
+| Wake from standby keeps Sony's resume-last-app behavior for v1 | Decided |
+| Casting stays built-in Google Cast; available from every screen without a tile | Decided |
+| Remote updates for the launcher: push to the cloud, "Check for updates" on the TV, install | Decided (goal) |
+| Most-used apps row is dynamic | Decided, nice-to-have |
+| Nothing changes on the TV without the owner's OK | Decided |
+| How the app is built: hybrid (native shell + local web UI) vs fully native | **Open: decided by Spike 001** |
+
+## Backlog (not v1 priority)
+
+- Always show the launcher on wake from standby.
+- Widgets beyond time, date and weather: notes, to-dos, notifications.
+- Future custom TV apps hosted alongside the launcher.
