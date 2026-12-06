@@ -36,17 +36,26 @@ Out of scope: Home-button capture, boot behavior, HDMI input switching, remote u
 
 ## Method
 
-Install via ADB from a laptop on the same network (Developer options + USB/network debugging enabled on the TV, with the owner's OK). Measure H, N, and the stock Google TV launcher as the baseline.
+No laptop or ADB needed. Each prototype measures itself and shows its numbers in an overlay at the bottom right of the screen:
+
+- `last`: the most recent launch time, labeled `cold` (fresh process start), `create` (screen re-created in a running process) or `warm` (brought back from the background).
+- `median ms`: the median of all recorded `cold` and `warm` launches (kept between runs).
+- `since resume`: frames drawn, janky frames (Android JankStats) and the jank percentage since the screen was last shown, plus the display refresh rate.
+
+The launch time ends when the UI thread finishes the first frame with real content (app banners decoded). The panel shows it one or two frames later, so the overlay slightly under-reads; slow-motion video is the ground truth for perceived speed.
+
+Install: the **Downloader** app on the TV fetches each APK from a link. The first install asks to allow Downloader to install apps; turn that off again after the spike.
 
 | Measure | How | Pass |
 |---|---|---|
-| Launch to fully drawn, cold | `adb shell am force-stop <pkg>` then `adb shell am start -W -n <pkg>/<activity>`; read `TotalTime`; 5 runs, median | ≤ 1.0 s |
-| Launch to fully drawn, warm | Same without force-stop (app in background); 5 runs, median | ≤ 0.5 s, and no slower than stock |
-| Remote press to screen (perceived) | Film the TV with a phone in slow motion; count frames from key press to full screen; compare with stock Home | No slower than stock |
-| D-pad move latency and smoothness | `adb shell dumpsys gfxinfo <pkg> reset`, move through all tiles for 30 s, then `dumpsys gfxinfo <pkg>`; read janky frames %. Also slow-mo video | Janky frames < 5%; focus change looks instant |
-| Row scroll | Hold right on a long row; slow-mo video | No visible stutter or jumps |
-| Memory | `adb shell dumpsys meminfo <pkg>` after 2 minutes of use | Recorded (informs sizing, no hard pass line) |
-| Gut check | Use each for 2 minutes back to back with stock | "He would choose this over Google TV" |
+| Launch to fully drawn, cold | Settings → Apps → the spike app → Force stop, then open it from the Apps list. Read `last`. 5 runs; read the `cold` median | ≤ 1.0 s |
+| Launch to fully drawn, warm | Open the spike app, press Home, open it again from the Apps list. 5 runs; read the `warm` median | ≤ 0.5 s |
+| Remote press to screen (perceived) | Film the TV with a phone in slow motion; count frames from the button press to the full screen. Do the same for Google TV's own Home | No slower than stock |
+| D-pad move smoothness | Open the app, then move through every tile for about 30 s (hold right on "Scroll test"). Read `since resume` | Janky frames < 5%; focus change looks instant |
+| Row scroll | Hold right on "Scroll test"; slow-motion video | No visible stutter or jumps |
+| Gut check | Use each for 2 minutes back to back with Google TV | "He would choose this over Google TV" |
+
+Test order: N then H, or the other way round, but never both open at once (force stop the other one first) so they do not compete for memory.
 
 ## Decision rule
 
