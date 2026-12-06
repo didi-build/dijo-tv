@@ -295,7 +295,7 @@ sequenceDiagram
     alt newer versionCode
         L->>S: download APK (resumable, Wi-Fi or Ethernet)
         L->>L: verify SHA-256 and signing certificate
-        L->>K: "Update ready" card on Home
+        L->>K: dot on the Settings gear, Install card in Settings
         K->>L: selects Install
         L->>P: install session
         P->>K: system confirmation dialog
@@ -310,6 +310,8 @@ sequenceDiagram
 - **Install permission:** dijo-tv declares `REQUEST_INSTALL_PACKAGES`. On first setup, Kojo (or I, on install day) allows "Install unknown apps" for dijo-tv once.
 - **Confirmation:** each update shows Android's system confirmation dialog; one click. Android 12+ can skip the dialog when an app updates itself and it was the previous installer. _To verify (Spike 003): whether that works on this TV after the first self-update._
 - **Verification:** the APK is installed only if its SHA-256 matches the manifest and Android confirms the same signing certificate (Android enforces the certificate anyway; the hash catches corrupt or swapped downloads early).
+- **Quiet download:** when `update.json` shows a newer version, the APK downloads and is verified in the background with no prompt. Nothing is shown until it is ready. Kojo never presses "Download". If he opens Settings mid-download, he sees passive progress only. A failed or interrupted download retries on the next check, still silently.
+- **Ready signal:** a small pulsing blue dot on the Settings gear on Home; inside Settings, an "Install" card at the bottom of the sheet. No card or popup on Home.
 - **No auto-install while in use:** v1 waits for Kojo to choose Install. A "silent update at 4 AM" option is backlog and depends on Spike 003.
 - **Rollback:** Android does not allow installing a lower `versionCode` over a higher one. To roll back, publish the old code with a **higher** `versionCode`.
 
