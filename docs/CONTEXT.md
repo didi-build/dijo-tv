@@ -45,6 +45,8 @@ Installed apps seen on the home screen: Netflix, Prime Video, a TV/inputs app, Y
 | Nothing changes on the TV without the owner's OK | Decided |
 | How the app is built: **native Kotlin + Compose for TV** (Spike 001: native felt clearly better on the TV) | Decided 2026-12-06 |
 | Updates install remotely from inside the app (check → download → install), never by visiting or plugging in | Decided (requirement) |
+| Everything the launcher shows (rows, tiles, app order, widgets, Games link, theme) comes from a configuration file on my server | Decided 2026-12-06 |
+| Network resilient: never waits on the network, renders from cache, shows a calm offline state and disables only what needs the internet | Decided 2026-12-06 |
 
 ## Backlog (not v1 priority)
 
