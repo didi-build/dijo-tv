@@ -1,6 +1,6 @@
 # Context and decisions
 
-Last updated: 2026-12-05. Deadline: 2026-12-25 (Christmas).
+Last updated: 2026-12-06. Deadline: 2026-12-25 (Christmas).
 
 ## Goal
 
@@ -43,7 +43,8 @@ Installed apps seen on the home screen: Netflix, Prime Video, a TV/inputs app, Y
 | Remote updates for the launcher: push to the cloud, "Check for updates" on the TV, install | Decided (goal) |
 | Most-used apps row is dynamic | Decided, nice-to-have |
 | Nothing changes on the TV without the owner's OK | Decided |
-| How the app is built: hybrid (native shell + local web UI) vs fully native | **Open: decided by Spike 001** |
+| How the app is built: **native Kotlin + Compose for TV** (Spike 001: native felt clearly better on the TV) | Decided 2026-12-06 |
+| Updates install remotely from inside the app (check → download → install), never by visiting or plugging in | Decided (requirement) |
 
 ## Backlog (not v1 priority)
 

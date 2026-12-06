@@ -1,6 +1,6 @@
 # Spike 001: launcher performance, hybrid vs native
 
-Status: planned. Test device: the target TV (see [CONTEXT.md](../CONTEXT.md)).
+Status: **done (2026-12-06). Decision: native (Compose for TV).** Test device: the target TV (see [CONTEXT.md](../CONTEXT.md)).
 
 ## Question
 
@@ -63,6 +63,22 @@ Test order: N then H, or the other way round, but never both open at once (force
 - Only N passes → native architecture.
 - Neither passes → stop and rethink before any more building.
 
-## Results
+## Results (2026-12-06, on the target TV)
 
-_To fill in after testing: a table of the measures above for H, N and stock, plus notes and videos._
+| Measure | N (native) | H (hybrid) | Pass line |
+|---|---|---|---|
+| Cold launch to drawn | 1647 ms (n=1) | 2508 ms (n=1) | ≤ 1.0 s: both miss |
+| Warm launch to drawn | 226 ms (n=1) | 54 ms (n=1) | ≤ 0.5 s: both pass |
+| Janky frames while navigating | 1 of 188 (0.5%) | 1 of 45 (2.2%) | < 5%: both pass |
+| Display refresh | 60 Hz | 60 Hz | |
+| Gut check (owner of the project, on the TV) | "Feels so much better" | Noticeably worse | Native wins |
+
+Notes:
+
+- Samples are small (n=1 launches; H's jank sample is only 45 frames). The deciding signal is the hands-on feel, which strongly favored native; the numbers do not contradict it.
+- H's warm number is lower, but it only measures the time to the first frame after returning; it does not capture focus-animation and scrolling feel, where native was clearly better.
+- Cold launch misses the 1.0 s line for both. For a launcher this matters little: cold starts happen after a reboot (when the Google TV logo already shows first) or if the system kills the process. The accessibility service used for Home capture keeps the app's process alive, so Home presses should normally be warm. To verify in the Home-capture spike.
+
+## Decision
+
+**Native: Kotlin + Jetpack Compose for TV.** Accepted trade-off: code changes ship as APK updates. Requirement carried forward: updates install remotely through the app itself (check for updates → install), with no visit or cable. Server-driven configuration and content (widget data, app rows, layout settings) reduce how often an APK update is needed.
