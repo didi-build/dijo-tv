@@ -337,7 +337,7 @@ Later: a GitHub Actions workflow builds and signs on tag push. Needs the key as 
 | 004 | HDMI input tiles | Can a third-party app list and switch Sony's HDMI inputs? | Input tiles |
 | 005 | Games WebView | Does a Doot game run smoothly in an in-app WebView on this TV? | Games tile; needs the Dijo Games server |
 
-Spikes 002–004 can be one test build with three small test screens, so one visit to the TV covers them.
+Spikes 002–004 are one test build: see [the test plan](spikes/002-004-system-checks.md).
 
 ## 12. Testing and verification
 
