@@ -6,5 +6,12 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
         </intent>
+        <!-- The TV's input picker, opened when switching to an HDMI input directly is not possible. -->
+        <intent>
+            <action android:name="com.sony.dtv.tvx.inputselect.intent.action.SHOW" />
+        </intent>
+        <intent>
+            <action android:name="com.android.tv.action.VIEW_INPUTS" />
+        </intent>
     </queries>
 </manifest>

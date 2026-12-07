@@ -29,8 +29,8 @@ import app.dijo.tv.feature.settings.SettingsDependencies
 import app.dijo.tv.feature.settings.SettingsText
 import app.dijo.tv.system.homecapture.HomeCapture
 import app.dijo.tv.system.homecapture.HomeCaptureUntilM5
-import app.dijo.tv.system.tv.NotYetSupportedInputs
 import app.dijo.tv.system.tv.PackageManagerTvApps
+import app.dijo.tv.system.tv.TvInputManagerInputs
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -111,7 +111,7 @@ class DijoApp : Application() {
             favorites = StoredFavorites(homeStore, config.state.map { it.config.favorites }),
             recent = StoredRecentApps(homeStore),
             tvApps = PackageManagerTvApps(this),
-            tvInputs = NotYetSupportedInputs,
+            tvInputs = TvInputManagerInputs(this),
             config = config.state,
             connectivity = connectivity,
             weather = weather.state,

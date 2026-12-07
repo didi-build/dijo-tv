@@ -177,7 +177,8 @@ The feasibility test showed a third-party launcher can take over the Home button
 - Inputs are defined in config by a label and an HDMI port number (laptop = HDMI 1, PlayStation = HDMI 3), mapped to Android TV input IDs via `TvInputManager`.
 - They appear in the drawer's Inputs section and can be favorited like apps.
 - Selecting one switches with the standard passthrough-input intent (`TvContract.buildChannelUriForPassthroughInput`).
-- _To verify (Spike 004): that Sony allows a third-party app to list and switch HDMI inputs this way on this TV._ Fallback: open Sony's own input picker.
+- The input for a port is the HDMI port (not a device behind it) whose label names that port, such as "HDMI 3" or "HDMI 3/ARC". When no label does, dijo-tv opens the picker rather than guess.
+- _To verify (Spike 004): that Sony allows a third-party app to list and switch HDMI inputs this way on this TV._ Fallback: open the TV's input picker: Sony's (`com.sony.dtv.tvx.inputselect.intent.action.SHOW`), else the generic Android TV one (`com.android.tv.action.VIEW_INPUTS`). Neither action is documented; both are reported by developers, so only one the TV resolves is started. _To verify on the TV._
 
 ### 7.3 Weather
 
