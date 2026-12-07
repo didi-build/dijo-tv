@@ -26,7 +26,7 @@ Each milestone ends with something you can see working. Order matters: each one 
 | | Milestone | Ends with | Depends on | Target |
 |---|---|---|---|---|
 | M0 | Docs match the design | Architecture describes the screens on the canvas | D1, D2 | Done Dec 7 |
-| M1 | Foundation | Empty app builds in CI, design tokens in code, release key made and stored | M0 | Dec 8–9 |
+| M1 | Foundation | Empty app builds in CI, design tokens in code | M0 | Done Dec 7 (signing key moved to M6) |
 | M2 | Home screen (local data) | Home, All apps drawer and Edit favorites run on the emulator from a bundled config | M1 | Dec 9–11 |
 | M3 | Config and resilience | Home renders from the cached GitHub config; offline state works | M2 | Dec 11–13 |
 | M4 | Settings | Settings sheet, Network, About and help, Switch back and Come back screens | M3 | Dec 13–15 |
@@ -41,17 +41,14 @@ Buffer: Dec 24. Nothing new ships on Christmas Day.
 - ARCHITECTURE.md revision 2: screens from the canvas, local favorites, Dijo Games as a plain app, GitHub-hosted config and updates, no server.
 - CONTEXT.md decision log and README updated.
 
-### M1. Foundation
+### M1. Foundation (done)
 
-- Gradle modules from §5.1, with empty implementations and the dependency directions enforced.
-- `:core:designsystem`, with tokens taken from the canvas:
-  - colors: `#0B0F1A` background, `#121726` sheet, `#8EA8FF` update blue, `#5BD6A5` online
-  - type: Manrope, bundled
-  - shapes: 14 px tiles, 18 px cards, 28 px round buttons
-  - focus style: 3 px white border with lift
-- GitHub Actions: unit tests and a debug APK build on every push.
-- Create the **release signing key**. Store it as GitHub Actions secrets **and** in a password manager plus one offline copy (secrets cannot be read back), never in the repo (§10.3).
-- **Done when:** CI is green on an empty app, and the key exists in all three places.
+- 12 Gradle modules from §5.1, configured through convention plugins in `build-logic/`.
+- `checkModuleGraph` fails the build on a forbidden layer dependency (verified by adding one on purpose).
+- `:core:designsystem`: colors, bundled Manrope, text roles and metrics from the canvas. Sizes are written in canvas pixels and scaled to the screen (`236.cdp`), so the TV matches the canvas whatever Sony's density is.
+- App shell with a placeholder screen; `versionCode` derived from the release tag; release signing from environment variables only.
+- GitHub Actions CI: module graph, unit tests (build rules and canvas scaling), debug APK artifact. Green on GitHub.
+- The signing key moved to the start of M6, the first step that needs it.
 
 ### M2. Home screen (local data)
 
@@ -88,6 +85,7 @@ Buffer: Dec 24. Nothing new ships on Christmas Day.
 
 ### M6. Release pipeline
 
+- First: create the **release signing key**. Store it as GitHub Actions secrets **and** in a password manager plus one offline copy (secrets cannot be read back), never in the repo (§10.3).
 - GitHub Actions workflow on tag `vX.Y.Z`: test, build, sign with the release key from secrets, compute SHA-256, generate `update.json`, publish a GitHub Release with both files.
 - `versionCode` derived from the tag, so it always increases.
 - Pre-releases for testing; only full releases reach the TV.
