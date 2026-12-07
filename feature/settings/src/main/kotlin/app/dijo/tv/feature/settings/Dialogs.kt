@@ -33,6 +33,7 @@ import app.dijo.tv.core.designsystem.cdp
 import app.dijo.tv.core.designsystem.cssLineHeight
 import app.dijo.tv.core.designsystem.dijoText
 import app.dijo.tv.core.designsystem.dropShadow
+import app.dijo.tv.core.designsystem.navigationSounds
 import app.dijo.tv.core.designsystem.requestWhenAttached
 
 /** Which dialog button screenshots draw as focused. */
@@ -132,7 +133,8 @@ fun ScrimDialog(
 /** The scrim and centred card, without a window: what [ScrimDialog] draws, and what screenshots draw. */
 @Composable
 fun DialogBackdrop(scrim: Float, content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().background(DijoColors.ScrimBase.copy(alpha = scrim)), contentAlignment = Alignment.Center) {
+    // A dialog is its own window, so it gets its own navigation sounds.
+    Box(Modifier.fillMaxSize().background(DijoColors.ScrimBase.copy(alpha = scrim)).navigationSounds(), contentAlignment = Alignment.Center) {
         content()
     }
 }

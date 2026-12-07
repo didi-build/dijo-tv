@@ -1,9 +1,7 @@
 package app.dijo.tv.feature.home
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -40,6 +38,7 @@ import app.dijo.tv.core.designsystem.DijoMetrics
 import app.dijo.tv.core.designsystem.DijoText
 import app.dijo.tv.core.designsystem.SideSheet
 import app.dijo.tv.core.designsystem.cdp
+import app.dijo.tv.core.designsystem.holdableClickable
 import app.dijo.tv.core.designsystem.dijoText
 
 /** Six grid columns: apps take two (three across), inputs take three (two across), headings all six. */
@@ -125,7 +124,6 @@ private fun LazyGridScope.section(
 /** The same app can be in Recent and in All apps, so a button's key carries its section. */
 internal fun itemKey(section: String, item: DrawerItem): String = "$section:${item.ref.key}"
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun DrawerButton(
     item: DrawerItem,
@@ -146,7 +144,7 @@ private fun DrawerButton(
             .clip(shape)
             .background(if (focused) DijoColors.TileSurfaceFocused else DijoColors.DrawerTile)
             .border(border.cdp, if (focused) DijoColors.FocusBorder else DijoColors.DrawerTileOutline, shape)
-            .combinedClickable(interaction, indication = null, onLongClick = onLongClick, onClick = onClick),
+            .holdableClickable(interaction, onHold = onLongClick, onClick = onClick),
     ) {
         Text(
             item.label,

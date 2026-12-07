@@ -1,5 +1,11 @@
 package app.dijo.tv.feature.settings
 
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -97,8 +103,13 @@ fun SettingsSheet(
         when (val update = state.update) {
             is UpdateStatus.UpToDate -> UpToDateFooter(
                 version = SettingsText.version(state.version),
-                detail = SettingsText.upToDate(update, state.connectivity == Connectivity.OFFLINE, now, zone, use24Hour),
+                detail = if (state.checking) {
+                    SettingsText.CHECKING
+                } else {
+                    SettingsText.upToDate(update, state.connectivity == Connectivity.OFFLINE, now, zone, use24Hour)
+                },
                 canCheck = state.connectivity != Connectivity.OFFLINE,
+                checking = state.checking,
                 onCheck = actions.checkForUpdates,
                 previewFocused = footerFocused,
             )
@@ -189,7 +200,15 @@ private fun Tile(
 }
 
 @Composable
-private fun UpToDateFooter(version: String, detail: String, canCheck: Boolean, onCheck: () -> Unit, previewFocused: Boolean) {
+@Suppress("LongParameterList")
+private fun UpToDateFooter(
+    version: String,
+    detail: String,
+    canCheck: Boolean,
+    checking: Boolean,
+    onCheck: () -> Unit,
+    previewFocused: Boolean,
+) {
     Row(
         Modifier.fillMaxWidth().topHairline(1.cdp).padding(top = 20.cdp),
         horizontalArrangement = Arrangement.spacedBy(16.cdp),
@@ -199,9 +218,12 @@ private fun UpToDateFooter(version: String, detail: String, canCheck: Boolean, o
             Text(version, style = dijoText(DijoText.CardLabel), color = DijoColors.TextPrimary)
             Text(detail, style = dijoText(DijoText.Caption), color = DijoColors.TextMuted)
         }
+        // Checking: the icon turns and the label says so. The button stays enabled so it keeps focus;
+        // the route ignores presses until the answer is in.
         PillButton(
-            "Check for updates",
-            icon = DijoIcons.Download,
+            if (checking) "Checking…" else "Check for updates",
+            icon = if (checking) DijoIcons.Refresh else DijoIcons.Download,
+            iconRotation = if (checking) spinningDegrees() else 0f,
             onClick = onCheck,
             enabled = canCheck,
             previewFocused = previewFocused,
@@ -287,4 +309,12 @@ private fun dotColor(dot: StatusDot) = when (dot) {
 
 private fun Modifier.topHairline(width: Dp): Modifier = drawBehind {
     drawLine(DijoColors.Divider, Offset(0f, 0f), Offset(size.width, 0f), width.toPx())
+}
+
+/** One turn a second, for as long as it is on screen. */
+@Composable
+private fun spinningDegrees(): Float {
+    val spin = rememberInfiniteTransition(label = "checking")
+    val degrees by spin.animateFloat(0f, 360f, infiniteRepeatable(tween(1000, easing = LinearEasing)), label = "degrees")
+    return degrees
 }
