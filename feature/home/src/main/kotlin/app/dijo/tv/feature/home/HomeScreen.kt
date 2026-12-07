@@ -1,0 +1,101 @@
+package app.dijo.tv.feature.home
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import app.dijo.tv.core.designsystem.AmbientBackground
+import app.dijo.tv.core.designsystem.DijoColors
+import app.dijo.tv.core.designsystem.DijoMetrics
+import app.dijo.tv.core.designsystem.EaseInOut
+import app.dijo.tv.core.designsystem.cdp
+import java.time.LocalDateTime
+
+/** How long the All apps sheet takes to slide in or out. */
+private const val SHEET_MS = 220
+
+/**
+ * The home screen. Stateless: everything comes from [state], [allApps] (null while the drawer is
+ * closed) and [edit] (null outside Edit favorites), and every action goes out through [actions].
+ * [now], [use24Hour], [timeSeconds] and [previewFocus] are set only by screenshot tests; the app leaves them null.
+ */
+@Composable
+@Suppress("LongParameterList")
+fun HomeScreen(
+    state: HomeUiState,
+    modifier: Modifier = Modifier,
+    allApps: AllAppsUiState? = null,
+    edit: EditUiState? = null,
+    actions: HomeActions = HomeActions(),
+    now: LocalDateTime? = null,
+    use24Hour: Boolean? = null,
+    timeSeconds: Float? = null,
+    previewFocus: PreviewFocus? = null,
+) {
+    val clock = now ?: rememberMinuteClock()
+    val h24 = use24Hour ?: rememberUse24Hour()
+    val drawerOpen = allApps != null
+    val allAppsButton = remember { FocusRequester() }
+    val addFavorite = remember { FocusRequester() }
+
+    Box(modifier.fillMaxSize()) {
+        AmbientBackground(timeSeconds = timeSeconds)
+        // While the drawer is open, what is behind it stays visible under the scrim but out of focus order.
+        if (edit != null) {
+            EditFavorites(edit, actions, addFavorite, enabled = !drawerOpen, timeSeconds = timeSeconds, previewFocus = previewFocus)
+        } else {
+            HomeHeader(
+                state, clock, h24, timeSeconds,
+                onOpenAllApps = actions.openAllApps,
+                allAppsFocus = allAppsButton,
+                enabled = !drawerOpen,
+                previewFocus = previewFocus,
+            )
+            FavoritesRow(
+                state.favorites,
+                onOpen = { actions.open(it.ref) },
+                onHold = { actions.startEditing(it.ref) },
+                enabled = !drawerOpen,
+                previewFocusIndex = (previewFocus as? PreviewFocus.Favorite)?.index,
+                modifier = Modifier.align(Alignment.BottomStart).padding(bottom = DijoMetrics.FAVORITES_BOTTOM.cdp),
+            )
+        }
+
+        AnimatedVisibility(drawerOpen, enter = fadeIn(tween(SHEET_MS)), exit = fadeOut(tween(SHEET_MS))) {
+            Box(Modifier.fillMaxSize().background(DijoColors.Scrim))
+        }
+        // Keeps the last drawer contents so the sheet still has something to draw while sliding out.
+        var shown by remember { mutableStateOf(allApps) }
+        if (allApps != null) shown = allApps
+        AnimatedVisibility(
+            drawerOpen,
+            modifier = Modifier.align(Alignment.CenterEnd),
+            enter = slideInHorizontally(tween(SHEET_MS, easing = EaseInOut)) { it },
+            exit = slideOutHorizontally(tween(SHEET_MS, easing = EaseInOut)) { it },
+        ) {
+            shown?.let { AllAppsDrawer(it, actions, previewFocusKey = (previewFocus as? PreviewFocus.Drawer)?.key) }
+        }
+    }
+
+    // Closing the drawer puts focus back on what opened it: the All apps button, or Add favorite.
+    var wasOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(drawerOpen) {
+        if (wasOpen && !drawerOpen) (if (edit != null) addFavorite else allAppsButton).requestWhenAttached()
+        wasOpen = drawerOpen
+    }
+}

@@ -12,6 +12,9 @@ object DijoMetrics {
     const val TILE_WIDTH_FOCUSED = 236
     const val TILE_HEIGHT_FOCUSED = 133
 
+    const val TILE_WIDTH_HELD = 248
+    const val TILE_HEIGHT_HELD = 140
+
     const val SCREEN_PADDING_H = 64
     const val FAVORITES_BOTTOM = 56
     const val SHEET_WIDTH = 580

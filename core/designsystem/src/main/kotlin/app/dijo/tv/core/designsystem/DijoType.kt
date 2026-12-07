@@ -1,6 +1,7 @@
 package app.dijo.tv.core.designsystem
 
 import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -26,15 +27,30 @@ val Manrope: FontFamily = FontFamily(
 enum class DijoText(val canvasSize: Float, val weight: FontWeight, val letterSpacingPx: Float = 0f) {
     Clock(88f, FontWeight.Light, letterSpacingPx = -3f),
     Date(19f, FontWeight.Medium),
+    EditTitle(44f, FontWeight.Medium, letterSpacingPx = -1f),
+    EditSubtitle(19f, FontWeight.Normal),
     SheetTitle(30f, FontWeight.SemiBold),
     DialogTitle(28f, FontWeight.SemiBold),
     CardTitle(22f, FontWeight.SemiBold),
+    SectionTitle(17f, FontWeight.SemiBold, letterSpacingPx = 0.2f),
     TileLabel(19f, FontWeight.SemiBold),
     TileLabelFocused(21f, FontWeight.Bold),
+    TileLabelHeld(22f, FontWeight.Bold),
+    Footer(16f, FontWeight.Normal),
+    KeyChip(14f, FontWeight.Bold),
     Body(17f, FontWeight.Normal),
+    Hint(15f, FontWeight.Normal),
+    DrawerLabel(15f, FontWeight.SemiBold),
+    DrawerLabelFocused(15f, FontWeight.Bold),
     Button(16f, FontWeight.SemiBold),
     Caption(14f, FontWeight.Normal),
+    TileCaption(13f, FontWeight.Medium),
     Overline(13f, FontWeight.Bold, letterSpacingPx = 1f),
 }
 
-internal fun DijoText.baseStyle(): TextStyle = TextStyle(fontFamily = Manrope, fontWeight = weight)
+/** No extra font padding: browsers don't add it, so text sits where the canvas draws it. */
+internal fun DijoText.baseStyle(): TextStyle = TextStyle(
+    fontFamily = Manrope,
+    fontWeight = weight,
+    platformStyle = PlatformTextStyle(includeFontPadding = false),
+)

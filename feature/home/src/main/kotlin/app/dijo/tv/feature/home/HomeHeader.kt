@@ -1,0 +1,128 @@
+package app.dijo.tv.feature.home
+
+import android.text.format.DateFormat
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
+import androidx.tv.material3.Text
+import app.dijo.tv.core.designsystem.DijoColors
+import app.dijo.tv.core.designsystem.DijoIcons
+import app.dijo.tv.core.designsystem.DijoMetrics
+import app.dijo.tv.core.designsystem.DijoText
+import app.dijo.tv.core.designsystem.OfflinePill
+import app.dijo.tv.core.designsystem.RoundIconButton
+import app.dijo.tv.core.designsystem.cdp
+import app.dijo.tv.core.designsystem.cssLineHeight
+import app.dijo.tv.core.designsystem.dijoText
+import kotlinx.coroutines.delay
+import java.time.LocalDateTime
+
+/** Clock and date on the left (weather effect behind), status and buttons on the right. */
+@Composable
+@Suppress("LongParameterList")
+internal fun HomeHeader(
+    state: HomeUiState,
+    now: LocalDateTime,
+    use24Hour: Boolean,
+    timeSeconds: Float?,
+    onOpenAllApps: () -> Unit,
+    allAppsFocus: FocusRequester,
+    enabled: Boolean,
+    previewFocus: PreviewFocus?,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = DijoMetrics.SCREEN_PADDING_H.cdp, end = DijoMetrics.SCREEN_PADDING_H.cdp, top = 32.cdp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Top,
+    ) {
+        // The clock block sizes itself to its text. The weather effect is drawn behind it without
+        // taking layout space (matchParentSize), so it can never squeeze or clip the date line.
+        Box(Modifier.width(460.cdp)) {
+            state.weather?.let {
+                Box(Modifier.matchParentSize()) {
+                    WeatherEffect(
+                        it.condition,
+                        Modifier
+                            .wrapContentSize(Alignment.TopStart, unbounded = true)
+                            .offset((-30).cdp, (-16).cdp),
+                        timeSeconds,
+                    )
+                }
+            }
+            Column {
+                Text(
+                    HeaderText.clock(now, use24Hour),
+                    style = dijoText(DijoText.Clock),
+                    color = DijoColors.TextPrimary,
+                    modifier = Modifier.cssLineHeight((88f * 0.95f).cdp),
+                )
+                Text(
+                    HeaderText.dateLine(now, state.weather, state.weatherStaleLabel),
+                    style = dijoText(DijoText.Date),
+                    color = DijoColors.TextSecondary,
+                    modifier = Modifier.padding(top = 10.cdp),
+                )
+            }
+        }
+        Row(
+            Modifier.padding(top = 8.cdp),
+            horizontalArrangement = Arrangement.spacedBy(14.cdp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (state.isOffline) OfflinePill()
+            RoundIconButton(
+                DijoIcons.AllApps,
+                label = "All apps",
+                enabled = enabled,
+                previewFocused = previewFocus == PreviewFocus.AllAppsButton,
+                onClick = onOpenAllApps,
+                modifier = Modifier.focusRequester(allAppsFocus),
+            )
+            // Opens the Settings sheet in M4; focusable now so the remote can already reach it.
+            RoundIconButton(
+                DijoIcons.Settings,
+                label = "Settings",
+                iconSize = 26,
+                badge = state.updateReady,
+                timeSeconds = timeSeconds,
+                enabled = enabled,
+            )
+        }
+    }
+}
+
+/** The current time, updated on each new minute. */
+@Composable
+internal fun rememberMinuteClock(): LocalDateTime {
+    var now by remember { mutableStateOf(LocalDateTime.now()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val n = LocalDateTime.now()
+            now = n
+            delay((60 - n.second) * 1000L - n.nano / 1_000_000L)
+        }
+    }
+    return now
+}
+
+@Composable
+internal fun rememberUse24Hour(): Boolean = DateFormat.is24HourFormat(LocalContext.current)

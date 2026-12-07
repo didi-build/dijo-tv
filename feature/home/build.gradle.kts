@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.dijo.android.library)
     alias(libs.plugins.dijo.android.compose)
+    alias(libs.plugins.paparazzi)
 }
 
 // Home screen, All apps drawer, Edit favorites mode, offline state.
@@ -12,4 +13,6 @@ dependencies {
     implementation(project(":system:tv"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:model"))
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.androidx.activity.compose)
 }

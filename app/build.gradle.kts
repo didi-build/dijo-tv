@@ -45,8 +45,11 @@ android {
 dependencies {
     implementation(project(":feature:home"))
     implementation(project(":feature:settings"))
+    implementation(project(":data:favorites"))
     implementation(project(":system:homecapture"))
+    implementation(project(":system:tv"))
     implementation(project(":core:designsystem"))
+    implementation(project(":core:model"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.profileinstaller)
 }

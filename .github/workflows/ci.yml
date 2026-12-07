@@ -24,8 +24,8 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Check module graph, run unit tests, build debug APK
-        run: ./gradlew checkModuleGraph test :build-logic:convention:test assembleDebug
+      - name: Module graph, unit tests, screenshot comparison, debug APK
+        run: ./gradlew checkModuleGraph test :build-logic:convention:test verifyPaparazziDebug assembleDebug
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v7

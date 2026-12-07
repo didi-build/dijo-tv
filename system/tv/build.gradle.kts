@@ -5,4 +5,5 @@ plugins {
 // Lists installed TV apps and HDMI inputs, builds launch and input-switch intents.
 dependencies {
     implementation(project(":core:model"))
+    implementation(libs.androidx.core.ktx)
 }
