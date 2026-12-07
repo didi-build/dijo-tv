@@ -107,7 +107,13 @@ Buffer: Dec 24. Nothing new ships on Christmas Day.
 - GitHub Actions workflow on tag `vX.Y.Z`: test, build, sign with the release key from secrets, compute SHA-256, generate `update.json`, publish a GitHub Release with both files.
 - `versionCode` derived from the tag, so it always increases.
 - Pre-releases for testing; only full releases reach the TV.
-- **Done when:** pushing a tag produces a release, and an older build on the emulator downloads it in the background, shows the gear dot, and installs it.
+- **Done when:** pushing a tag produces a release, and an older build on a device downloads it in the background, shows the gear dot, and installs it.
+
+**How it is built (planned Dec 7, moved ahead of M5 step 3):** remote updates only reach a dijo-tv installed with the release key, so the sooner a release-signed build is on the TV, the sooner every fix ships without a visit.
+
+1. **Release workflow.** `release.yml` on tags `vX.Y.Z` (full release) and `vX.Y.Z-label` (pre-release, never "latest", so the TV never sees it): the same checks as CI, a release build signed with the key from secrets, the signature checked, `update.json` written by a tested Gradle task from the same version the APK carries, then a GitHub Release with both files. Fails with a clear message while the key is missing. Proven here with a throwaway key; never the real one.
+2. **Release key.** Generated on your computer (never in a cloud session), saved in GitHub secrets, a password manager and one offline copy. Then a pre-release tag proves the pipeline end to end.
+3. **First release and update cycle.** `v1.0.0` installed on the TV (with Kojo's OK), then `v1.0.1` published: the TV downloads it quietly, shows the dot, and installs it. This is also the first run of a release (shrunk) build on a real device.
 
 ### M7. Hardening and install
 

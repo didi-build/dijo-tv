@@ -42,6 +42,15 @@ android {
     }
 }
 
+// update.json for the release (release.yml): -Pdijo.apkUrl is where the release will serve the APK.
+tasks.register<WriteUpdateManifest>("writeUpdateManifest") {
+    dependsOn("assembleRelease")
+    apkDir.set(layout.buildDirectory.dir("outputs/apk/release"))
+    versionName.set(appVersion.name)
+    apkUrl.set(providers.gradleProperty("dijo.apkUrl"))
+    output.set(layout.buildDirectory.file("release/update.json"))
+}
+
 dependencies {
     implementation(project(":feature:home"))
     implementation(project(":feature:settings"))
