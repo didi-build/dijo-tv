@@ -33,15 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.graphics.ClipOp
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
@@ -57,6 +48,7 @@ import app.dijo.tv.core.designsystem.DijoText
 import app.dijo.tv.core.designsystem.EaseInOut
 import app.dijo.tv.core.designsystem.cdp
 import app.dijo.tv.core.designsystem.dijoText
+import app.dijo.tv.core.designsystem.dropShadow
 
 /** Room above and below the tiles so the focused tile's shadow is not clipped by the row. */
 private const val SHADOW_ROOM = 40
@@ -71,6 +63,7 @@ internal fun FavoritesRow(
     tiles: List<FavoriteTile>,
     onOpen: (FavoriteTile) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     previewFocusIndex: Int? = null,
 ) {
     if (tiles.isEmpty()) return
@@ -92,17 +85,18 @@ internal fun FavoritesRow(
                 .height((DijoMetrics.TILE_HEIGHT_FOCUSED + 2 * SHADOW_ROOM).cdp)
                 .focusRestorer { first },
         ) {
-            itemsIndexed(tiles, key = { _, tile -> tile.ref.toString() }) { index, tile ->
+            itemsIndexed(tiles, key = { _, tile -> tile.ref.key }) { index, tile ->
                 FavoriteTileView(
                     tile,
                     onClick = { onOpen(tile) },
+                    enabled = enabled,
                     previewFocused = index == previewFocusIndex,
                     modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
                 )
             }
         }
     }
-    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    LaunchedEffect(Unit) { first.requestWhenAttached() }
 }
 
 /** Lays this out as if it were [room] shorter at the top and bottom, while still drawing into that room. */
@@ -112,27 +106,11 @@ private fun Modifier.overlapVertically(room: Dp): Modifier = layout { measurable
     layout(placeable.width, placeable.height - 2 * px) { placeable.place(0, -px) }
 }
 
-/**
- * The canvas's `box-shadow: 0 18px 40px rgba(0,0,0,.45)`, drawn only outside the tile. Compose's elevation
- * shadow would show through the focused tile's see-through surface.
- */
-private fun Modifier.outsideShadow(radius: Dp, blur: Dp, offsetY: Dp): Modifier = drawBehind {
-    val r = radius.toPx()
-    val tile = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(r))) }
-    val paint = android.graphics.Paint().apply {
-        color = Color.Black.toArgb()
-        // CSS blur 40 px is a Gaussian with sigma 20; Android's shadow radius is about sigma / 0.57735.
-        setShadowLayer(blur.toPx(), 0f, offsetY.toPx(), Color.Black.copy(alpha = 0.45f).toArgb())
-    }
-    clipPath(tile, ClipOp.Difference) {
-        drawIntoCanvas { it.nativeCanvas.drawRoundRect(0f, 0f, size.width, size.height, r, r, paint) }
-    }
-}
-
 @Composable
 private fun FavoriteTileView(
     tile: FavoriteTile,
     onClick: () -> Unit,
+    enabled: Boolean,
     previewFocused: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -160,10 +138,10 @@ private fun FavoriteTileView(
     Box(
         modifier
             .size(width, height)
-            .then(if (focused) Modifier.outsideShadow(DijoMetrics.TILE_RADIUS.cdp, blur = 34.cdp, offsetY = 18.cdp) else Modifier)
+            .then(if (focused) Modifier.dropShadow(DijoMetrics.TILE_RADIUS.cdp, blur = 34.cdp, offsetX = 0.cdp, offsetY = 18.cdp, alpha = 0.45f) else Modifier)
             .clip(shape)
             .background(background)
-            .clickable(interaction, indication = null, onClick = onClick),
+            .clickable(interaction, indication = null, enabled = enabled, onClick = onClick),
     ) {
         val banner = (tile as? FavoriteTile.App)?.banner
         if (banner != null) {

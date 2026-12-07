@@ -54,7 +54,7 @@ Buffer: Dec 24. Nothing new ships on Christmas Day.
 
 - Header: clock, date, weather text, and the weather effect behind the clock (snow, rain, sun, cloudy). *(Step 1, done Dec 7.)*
 - Favorites row: real app banners from the TV, focus that remembers its position, apps and inputs (PlayStation) as favorites, stored locally (`:data:favorites`). *(Step 2, done Dec 7: row, banners, focus and launch. Kept in memory until Edit favorites adds DataStore; input switching waits on Spike 004.)*
-- All apps drawer: Recent, A–Z grid, Inputs, and hold OK to add or remove a favorite.
+- All apps drawer: Recent, A–Z grid, Inputs, and hold OK to add or remove a favorite. *(Step 3, done Dec 7: header buttons focusable, Back closes the drawer and returns focus to the All apps button. Recent is in memory until step 4; the Inputs list is a sample until the config (M3) and Spike 004.)*
 - Edit favorites mode: iPhone-style jiggle, pick up / move / drop, remove, add favorite.
 - Data comes from a bundled sample config, so this milestone needs no server.
 - **Done when:** on the emulator, every Home, drawer and edit board on the canvas can be reached with a remote's arrows, OK and Back. Warm Home renders in ≤ 300 ms (overlay from Spike 001).

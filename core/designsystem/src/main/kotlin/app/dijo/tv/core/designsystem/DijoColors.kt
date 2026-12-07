@@ -29,6 +29,10 @@ object DijoColors {
     val Online = Color(0xFF5BD6A5)
     val Idle = Color(0xFF8B93A8)
 
+    val FavoriteStar = Color(0xFFFFD27A)
+    val DrawerTile = Color.White.copy(alpha = 0.06f)
+    val DrawerTileOutline = Color.White.copy(alpha = 0.08f)
+
     val GamesTile = Color(0xFF3B2E5C)
     val InputTile = Color(0xFF20263A)
 

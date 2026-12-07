@@ -8,6 +8,8 @@ import app.dijo.tv.core.model.WeatherCondition
 import app.dijo.tv.core.model.WeatherNow
 import app.dijo.tv.data.favorites.DefaultFavorites
 import app.dijo.tv.data.favorites.InMemoryFavorites
+import app.dijo.tv.data.favorites.InMemoryRecentApps
+import app.dijo.tv.feature.home.HomeDependencies
 import app.dijo.tv.feature.home.HomeRoute
 import app.dijo.tv.feature.home.HomeUiState
 import app.dijo.tv.system.tv.NotYetSupportedInputs
@@ -18,14 +20,21 @@ import app.dijo.tv.system.tv.PackageManagerTvApps
  * until the data layer lands (M3).
  */
 class MainActivity : ComponentActivity() {
-    private val tvApps by lazy { PackageManagerTvApps(applicationContext) }
-    private val favorites by lazy { InMemoryFavorites(DefaultFavorites.seed) }
+    private val home by lazy {
+        HomeDependencies(
+            favorites = InMemoryFavorites(DefaultFavorites.seed),
+            recent = InMemoryRecentApps(),
+            tvApps = PackageManagerTvApps(applicationContext),
+            tvInputs = NotYetSupportedInputs,
+            inputs = DefaultFavorites.inputs,
+        )
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             DijoTheme {
-                HomeRoute(SampleState, favorites, tvApps, NotYetSupportedInputs)
+                HomeRoute(SampleState, home)
             }
         }
     }

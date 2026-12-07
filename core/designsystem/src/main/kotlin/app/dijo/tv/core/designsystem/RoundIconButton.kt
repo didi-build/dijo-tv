@@ -4,6 +4,9 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
@@ -12,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,7 +28,11 @@ import androidx.tv.material3.Text
 
 private val ButtonFill = Color.White.copy(alpha = 0.08f)
 
-/** 56 px round header button (All apps, Settings). Focus behavior arrives with the favorites row. */
+/**
+ * 56 px round header button (All apps, Settings). Focused, it takes the same look as a focused tile:
+ * a 3 px white ring, a brighter fill and a white icon (the canvas does not draw this state).
+ * [enabled] false takes it out of focus order, e.g. while a sheet covers Home.
+ */
 @Composable
 fun RoundIconButton(
     icon: ImageVector,
@@ -32,16 +41,32 @@ fun RoundIconButton(
     iconSize: Int = 24,
     badge: Boolean = false,
     timeSeconds: Float? = null,
+    enabled: Boolean = true,
+    previewFocused: Boolean = false,
+    onClick: () -> Unit = {},
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val focused = interaction.collectIsFocusedAsState().value || previewFocused
     Box(modifier.size(DijoMetrics.ROUND_BUTTON.cdp).semantics { contentDescription = label }) {
         Box(
             Modifier
                 .size(DijoMetrics.ROUND_BUTTON.cdp)
-                .background(ButtonFill, CircleShape)
-                .border(1.cdp, DijoColors.ButtonOutline, CircleShape),
+                .clip(CircleShape)
+                .background(if (focused) DijoColors.TileSurfaceFocused else ButtonFill)
+                .border(
+                    if (focused) DijoMetrics.FOCUS_BORDER.cdp else 1.cdp,
+                    if (focused) DijoColors.FocusBorder else DijoColors.ButtonOutline,
+                    CircleShape,
+                )
+                .clickable(interaction, indication = null, enabled = enabled, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, tint = DijoColors.TextOnSurface, modifier = Modifier.size(iconSize.cdp))
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = if (focused) Color.White else DijoColors.TextOnSurface,
+                modifier = Modifier.size(iconSize.cdp),
+            )
         }
         if (badge) PulsingDot(Modifier.align(Alignment.TopEnd), timeSeconds)
     }

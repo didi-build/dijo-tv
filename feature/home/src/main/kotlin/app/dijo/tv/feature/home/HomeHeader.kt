@@ -18,6 +18,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.tv.material3.Text
 import app.dijo.tv.core.designsystem.DijoColors
@@ -34,7 +36,17 @@ import java.time.LocalDateTime
 
 /** Clock and date on the left (weather effect behind), status and buttons on the right. */
 @Composable
-internal fun HomeHeader(state: HomeUiState, now: LocalDateTime, use24Hour: Boolean, timeSeconds: Float?) {
+@Suppress("LongParameterList")
+internal fun HomeHeader(
+    state: HomeUiState,
+    now: LocalDateTime,
+    use24Hour: Boolean,
+    timeSeconds: Float?,
+    onOpenAllApps: () -> Unit,
+    allAppsFocus: FocusRequester,
+    enabled: Boolean,
+    previewFocus: PreviewFocus?,
+) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -77,8 +89,23 @@ internal fun HomeHeader(state: HomeUiState, now: LocalDateTime, use24Hour: Boole
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (state.isOffline) OfflinePill()
-            RoundIconButton(DijoIcons.AllApps, label = "All apps")
-            RoundIconButton(DijoIcons.Settings, label = "Settings", iconSize = 26, badge = state.updateReady, timeSeconds = timeSeconds)
+            RoundIconButton(
+                DijoIcons.AllApps,
+                label = "All apps",
+                enabled = enabled,
+                previewFocused = previewFocus == PreviewFocus.AllAppsButton,
+                onClick = onOpenAllApps,
+                modifier = Modifier.focusRequester(allAppsFocus),
+            )
+            // Opens the Settings sheet in M4; focusable now so the remote can already reach it.
+            RoundIconButton(
+                DijoIcons.Settings,
+                label = "Settings",
+                iconSize = 26,
+                badge = state.updateReady,
+                timeSeconds = timeSeconds,
+                enabled = enabled,
+            )
         }
     }
 }

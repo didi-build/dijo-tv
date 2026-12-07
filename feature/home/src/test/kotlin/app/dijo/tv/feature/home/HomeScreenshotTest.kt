@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import app.dijo.tv.core.designsystem.DijoTheme
 import app.dijo.tv.core.model.FavoriteRef
+import app.dijo.tv.system.tv.TvApp
 import app.dijo.tv.core.model.WeatherCondition
 import app.dijo.tv.core.model.WeatherNow
 import com.android.resources.Density
@@ -32,11 +33,33 @@ class HomeScreenshotTest {
 
     private val now = LocalDateTime.of(2026, 12, 6, 18, 6)
 
-    /** Every snapshot shows Netflix focused, as on the canvas, unless [focusIndex] says otherwise. */
-    private fun snap(state: HomeUiState, timeSeconds: Float = 4f, focusIndex: Int = 0) = paparazzi.snapshot {
+    /** Every snapshot shows Netflix focused, as on the canvas, unless [focus] says otherwise. */
+    private fun snap(
+        state: HomeUiState,
+        timeSeconds: Float = 4f,
+        focus: PreviewFocus = PreviewFocus.Favorite(0),
+        allApps: AllAppsUiState? = null,
+    ) = paparazzi.snapshot {
         val withRow = if (state.favorites.isEmpty()) state.copy(favorites = CanvasFavorites) else state
-        DijoTheme { HomeScreen(withRow, now = now, use24Hour = false, timeSeconds = timeSeconds, previewFocusIndex = focusIndex) }
+        DijoTheme {
+            HomeScreen(
+                withRow,
+                allApps = allApps,
+                now = now,
+                use24Hour = false,
+                timeSeconds = timeSeconds,
+                previewFocus = focus,
+            )
+        }
     }
+
+    private val snow = HomeUiState(WeatherNow(WeatherCondition.SNOW, -3, "Light snow"))
+
+    /** The All apps drawer as on the canvas: Spotify focused, stars on Kojo's favorites. */
+    @Test fun allApps() = snap(snow, focus = PreviewFocus.Drawer("All apps:app:spotify"), allApps = CanvasAllApps)
+
+    /** Up from the favorites row: the All apps button focused. */
+    @Test fun allAppsButtonFocused() = snap(snow, focus = PreviewFocus.AllAppsButton)
 
     @Test fun snow() = snap(HomeUiState(WeatherNow(WeatherCondition.SNOW, -3, "Light snow")))
     @Test fun rain() = snap(HomeUiState(WeatherNow(WeatherCondition.RAIN, 7, "Rain")))
@@ -63,13 +86,30 @@ class HomeScreenshotTest {
                 if (tile is FavoriteTile.App && i != 2) tile.copy(banner = fakeBanner(BannerColors[i % BannerColors.size])) else tile
             },
         ),
-        focusIndex = 1,
+        focus = PreviewFocus.Favorite(1),
     )
 
     /** The PlayStation input focused: its own surface color under the white border. */
-    @Test fun inputFocused() = snap(HomeUiState(WeatherNow(WeatherCondition.SNOW, -3, "Light snow")), focusIndex = 3)
+    @Test fun inputFocused() = snap(HomeUiState(WeatherNow(WeatherCondition.SNOW, -3, "Light snow")), focus = PreviewFocus.Favorite(3))
 
     private companion object {
+        /** The drawer's contents on the canvas. */
+        val CanvasAllApps: AllAppsUiState = run {
+            val names = listOf(
+                "Bell", "Crave", "Dijo Games", "Disney+", "Google Play Store", "Netflix",
+                "Paramount+", "Prime Video", "Spotify", "Tubi", "YouTube",
+            )
+            val installed = names.map { TvApp(it.lowercase().filter(Char::isLetter), it, banner = null, icon = null) }
+            val favorites = listOf("youtube", "crave", "dijogames", "netflix", "primevideo").map { FavoriteRef.App(it) } +
+                FavoriteRef.Input(3)
+            allAppsState(
+                installed,
+                recentPackages = listOf("tubi", "paramount", "youtube"),
+                inputs = listOf(FavoriteRef.Input(3, "PlayStation"), FavoriteRef.Input(1, "Laptop")),
+                favorites = favorites,
+            )
+        }
+
         /** The row as drawn on the canvas: labels only (the canvas has no banners), PlayStation on HDMI 3. */
         val CanvasFavorites: List<FavoriteTile> = listOf(
             app("com.netflix.ninja", "Netflix"),

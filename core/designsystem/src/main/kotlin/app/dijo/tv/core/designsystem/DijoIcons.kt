@@ -34,6 +34,16 @@ object DijoIcons {
             "l-.6-.6a1.3 1.3 0 0 0-1.8 0l-.6.6c-.8.8-1.6 1.6-3 1.6A4.5 4.5 0 0 1 3 13.5v-3A4.5 4.5 0 0 1 7.5 6z",
     )
 
+    private const val STAR = "M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z"
+
+    /** "Not a favorite" in All apps: outline, tinted muted grey where used. */
+    val Star = stroke("star", 1.6f, STAR)
+
+    /** "Favorite" in All apps: filled, tinted [DijoColors.FavoriteStar] where used. */
+    val StarFilled: ImageVector = ImageVector.Builder("star_filled", 24.dp, 24.dp, 24f, 24f)
+        .addPath(pathData = addPathNodes(STAR), fill = SolidColor(Color.White))
+        .build()
+
     private fun stroke(name: String, width: Float, vararg paths: String): ImageVector =
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
             paths.forEach {
