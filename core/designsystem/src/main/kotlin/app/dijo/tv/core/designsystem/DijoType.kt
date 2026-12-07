@@ -44,6 +44,8 @@ enum class DijoText(val canvasSize: Float, val weight: FontWeight, val letterSpa
     DrawerLabelFocused(15f, FontWeight.Bold),
     Button(16f, FontWeight.SemiBold),
     Caption(14f, FontWeight.Normal),
+    CaptionStrong(14f, FontWeight.SemiBold),
+    RowTitle(17f, FontWeight.SemiBold),
     CardLabel(16f, FontWeight.SemiBold),
     CardLabelStrong(16f, FontWeight.Bold),
     TileDetail(13f, FontWeight.Normal),

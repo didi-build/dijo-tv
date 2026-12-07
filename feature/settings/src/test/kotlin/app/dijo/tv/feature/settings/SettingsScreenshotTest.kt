@@ -12,6 +12,7 @@ import app.dijo.tv.core.designsystem.DijoColors
 import app.dijo.tv.core.designsystem.DijoTheme
 import app.dijo.tv.core.model.UpdateStatus
 import app.dijo.tv.core.network.Connectivity
+import app.dijo.tv.core.network.NetworkKind
 import com.android.resources.Density
 import com.android.resources.ScreenOrientation
 import org.junit.Rule
@@ -40,27 +41,62 @@ class SettingsScreenshotTest {
     private val now = Instant.parse("2026-12-07T11:04:00Z") // 6:04 in Toronto
     private val checkedAt = Instant.parse("2026-12-07T11:02:00Z")
 
+    /** The sheet's backdrop: the ambient background under the scrim. */
+    private fun backdrop(content: @androidx.compose.runtime.Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) = paparazzi.snapshot {
+        DijoTheme {
+            Box(Modifier.fillMaxSize()) {
+                AmbientBackground(timeSeconds = 4f)
+                Box(Modifier.fillMaxSize().background(DijoColors.Scrim))
+                content()
+            }
+        }
+    }
+
     private fun snap(
         connectivity: Connectivity = Connectivity.ONLINE,
         update: UpdateStatus = UpdateStatus.UpToDate(checkedAt),
         synced: Duration = Duration.ofMinutes(2),
         focus: SettingsFocus = SettingsFocus.TV_SETTINGS,
-    ) = paparazzi.snapshot {
-        DijoTheme {
-            Box(Modifier.fillMaxSize()) {
-                AmbientBackground(timeSeconds = 4f)
-                Box(Modifier.fillMaxSize().background(DijoColors.Scrim))
-                SettingsSheet(
-                    SettingsUiState(connectivity, now.minus(synced), update, "1.0.0"),
-                    now = now,
-                    zone = zone,
-                    use24Hour = false,
-                    modifier = Modifier.align(Alignment.CenterEnd),
-                    previewFocus = focus,
-                )
-            }
-        }
+    ) = backdrop {
+        SettingsSheet(
+            SettingsUiState(connectivity, now.minus(synced), update, "1.0.0"),
+            now = now,
+            zone = zone,
+            use24Hour = false,
+            modifier = Modifier.align(Alignment.CenterEnd),
+            previewFocus = focus,
+        )
     }
+
+    private val networkOnline = NetworkUiState(
+        connectivity = Connectivity.ONLINE,
+        kind = NetworkKind.WIFI,
+        offlineSince = null,
+        configSynced = now.minus(Duration.ofMinutes(2)),
+        configProblem = null,
+        update = UpdateStatus.UpToDate(checkedAt),
+        weather = WeatherHealth.Fresh(checkedAt),
+    )
+
+    private fun network(state: NetworkUiState, focus: NetworkFocus = NetworkFocus.PRIMARY) = backdrop {
+        NetworkPage(state, now, zone, use24Hour = false, modifier = Modifier.align(Alignment.CenterEnd), previewFocus = focus)
+    }
+
+    /** Boards "Settings › Network" and "· offline": Sync now / Try again focused. */
+    @Test fun network() = network(networkOnline)
+    @Test fun networkOffline() = network(
+        networkOnline.copy(
+            connectivity = Connectivity.OFFLINE,
+            offlineSince = now.minus(Duration.ofHours(3)),
+            weather = WeatherHealth.Stale(Duration.ofHours(3)),
+        ),
+    )
+
+    /** Not on the canvas: GitHub not answering, and Wi-Fi settings focused. */
+    @Test fun networkLimited() = network(
+        networkOnline.copy(connectivity = Connectivity.LIMITED, configProblem = ConfigProblem.UNREACHABLE),
+        focus = NetworkFocus.WIFI,
+    )
 
     @Test fun settings() = snap()
     @Test fun offline() = snap(Connectivity.OFFLINE, synced = Duration.ofHours(3))

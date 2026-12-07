@@ -38,6 +38,7 @@ object DijoColors {
     val SettingsTile = Color.White.copy(alpha = 0.05f)
     val ProgressCard = Color.White.copy(alpha = 0.04f)
     val Divider = Color.White.copy(alpha = 0.08f)
+    val RowDivider = Color.White.copy(alpha = 0.07f)
 
     val FavoriteStar = Color(0xFFFFD27A)
     val DrawerTile = Color.White.copy(alpha = 0.06f)

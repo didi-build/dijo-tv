@@ -48,8 +48,8 @@ import java.time.ZoneId
 
 /**
  * The Settings sheet on the right (canvas board "Settings sheet"): the Network card, TV settings and
- * About and help tiles, and the update footer. TV settings takes focus when the sheet opens; [tvSettings]
- * lets the caller put it back there. Back is handled by the caller (see [SettingsRoute]).
+ * About and help tiles, and the update footer. [tvSettings] and [network] let the caller place focus:
+ * TV settings when the sheet opens, the Network card when coming back from its page. Back is handled by the caller (see [SettingsRoute]).
  */
 @Composable
 @Suppress("LongParameterList")
@@ -61,6 +61,7 @@ fun SettingsSheet(
     actions: SettingsActions = SettingsActions(),
     modifier: Modifier = Modifier,
     tvSettings: FocusRequester = remember { FocusRequester() },
+    network: FocusRequester = remember { FocusRequester() },
     previewFocus: SettingsFocus? = null,
 ) {
     SideSheet(modifier, spacing = 16.cdp, bottom = 36.cdp) {
@@ -74,6 +75,7 @@ fun SettingsSheet(
             SettingsText.networkCard(state.connectivity, state.lastSynced, now),
             onClick = actions.openNetwork,
             previewFocused = previewFocus == SettingsFocus.NETWORK,
+            modifier = Modifier.focusRequester(network),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(16.cdp)) {
             Tile(
@@ -119,11 +121,11 @@ private fun Modifier.settingsSurface(focused: Boolean, radius: Dp, rest: Color, 
 private val FocusedFill = Color.White.copy(alpha = 0.14f)
 
 @Composable
-private fun NetworkCard(text: NetworkCardText, onClick: () -> Unit, previewFocused: Boolean) {
+private fun NetworkCard(text: NetworkCardText, onClick: () -> Unit, previewFocused: Boolean, modifier: Modifier = Modifier) {
     val interaction = remember { MutableInteractionSource() }
     val focused = interaction.collectIsFocusedAsState().value || previewFocused
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .settingsSurface(focused, 18.cdp, DijoColors.CardSurface, DijoColors.Hairline)
             .clickable(interaction, indication = null, onClick = onClick)
@@ -198,6 +200,7 @@ private fun UpToDateFooter(version: String, detail: String, canCheck: Boolean, o
         }
         PillButton(
             "Check for updates",
+            icon = DijoIcons.Download,
             onClick = onCheck,
             enabled = canCheck,
             previewFocused = previewFocused,
@@ -258,6 +261,7 @@ private fun ReadyCard(update: UpdateStatus.ReadyToInstall, onInstall: () -> Unit
         }
         PillButton(
             "Install",
+            icon = DijoIcons.Download,
             onClick = onInstall,
             previewFocused = previewFocused,
             rest = DijoColors.UpdateBlue,
@@ -269,44 +273,6 @@ private fun ReadyCard(update: UpdateStatus.ReadyToInstall, onInstall: () -> Unit
             padStart = 26,
             padEnd = 26,
         )
-    }
-}
-
-/** A 50 px pill with the download icon. Focused: 3 px white border (and, by default, the focused fill). */
-@Composable
-@Suppress("LongParameterList")
-private fun PillButton(
-    label: String,
-    onClick: () -> Unit,
-    previewFocused: Boolean,
-    rest: Color,
-    restBorder: Color,
-    content: Color,
-    padStart: Int,
-    padEnd: Int,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    focusedFill: Color = DijoColors.TileSurfaceFocused,
-    focusedContent: Color = Color.White,
-    bold: Boolean = false,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val focused = (interaction.collectIsFocusedAsState().value || previewFocused) && enabled
-    val shape = RoundedCornerShape(25.cdp)
-    Row(
-        modifier
-            .height(50.cdp)
-            .clip(shape)
-            .background(if (focused) focusedFill else rest)
-            .border(if (focused) DijoMetrics.FOCUS_BORDER.cdp else 1.cdp, if (focused) DijoColors.FocusBorder else restBorder, shape)
-            .clickable(interaction, indication = null, enabled = enabled, onClick = onClick)
-            .padding(start = padStart.cdp, end = padEnd.cdp),
-        horizontalArrangement = Arrangement.spacedBy(10.cdp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val color = if (focused) focusedContent else content
-        Icon(DijoIcons.Download, contentDescription = null, tint = color, modifier = Modifier.size(20.cdp))
-        Text(label, style = dijoText(if (bold) DijoText.CardLabelStrong else DijoText.Button), color = color)
     }
 }
 

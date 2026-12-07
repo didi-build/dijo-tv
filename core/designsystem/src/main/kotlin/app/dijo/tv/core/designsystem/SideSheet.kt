@@ -15,12 +15,13 @@ import androidx.compose.ui.unit.Dp
 
 /**
  * The right-hand sheet both All apps and Settings use (canvas: 580 px wide, #121726, a hairline on
- * its left edge and a soft shadow over Home). Padding 34 px top, 40 px sides, [bottom] at the bottom.
+ * its left edge and a soft shadow over Home). Padding 40 px sides, [top] and [bottom] as the page needs.
  */
 @Composable
 fun SideSheet(
     modifier: Modifier = Modifier,
     spacing: Dp = 12.cdp,
+    top: Dp = 34.cdp,
     bottom: Dp = 0.cdp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -31,7 +32,7 @@ fun SideSheet(
             .dropShadow(0.cdp, blur = 51.cdp, offsetX = (-30).cdp, offsetY = 0.cdp, alpha = 0.45f)
             .background(DijoColors.Sheet)
             .leftHairline(1.cdp)
-            .padding(start = 40.cdp, end = 40.cdp, top = 34.cdp, bottom = bottom),
+            .padding(start = 40.cdp, end = 40.cdp, top = top, bottom = bottom),
         verticalArrangement = Arrangement.spacedBy(spacing),
         content = content,
     )

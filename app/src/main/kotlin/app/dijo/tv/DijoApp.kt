@@ -23,6 +23,8 @@ import app.dijo.tv.feature.settings.SettingsDependencies
 import app.dijo.tv.system.tv.NotYetSupportedInputs
 import app.dijo.tv.system.tv.PackageManagerTvApps
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.StateFlow
@@ -85,9 +87,20 @@ class DijoApp : Application() {
     val settings: SettingsDependencies by lazy {
         SettingsDependencies(
             connectivity = connectivity,
+            networkKind = network.kind,
+            offlineSince = network.offlineSince,
             config = config.state,
+            weather = weather.state,
             updates = updates,
+            syncNow = ::syncNow,
             version = BuildConfig.VERSION_NAME,
         )
+    }
+
+    /** Settings › Network's Sync now / Try again: everything that uses the internet, at once. */
+    private suspend fun syncNow() = coroutineScope {
+        launch { config.refresh() }
+        launch { weather.refresh(config.state.value.config.weather) }
+        launch { updates.checkNow() }
     }
 }

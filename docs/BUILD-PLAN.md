@@ -85,7 +85,7 @@ Buffer: Dec 24. Nothing new ships on Christmas Day.
 **Steps:**
 
 1. **Settings sheet.** Gear opens it over Home; Back closes it and focus returns to the gear. Network card (summary from connectivity), TV settings tile (opens Sony settings), About and help tile, update footer in all three states. Screenshots: Settings, Settings offline, downloading, ready to install. *(Done Dec 7: also a Limited state (amber dot, "Can't reach GitHub"), which the canvas does not draw. Check for updates works against the M5 stand-in, which honestly reports up to date.)*
-2. **Network page.** Four rows (Internet, Home screen setup, Updates, Weather) with status from the real config, weather and connectivity state; Sync now (online) / Try again (offline) refreshes config and weather; Wi-Fi settings. Screenshots online and offline.
+2. **Network page.** Four rows (Internet, Home screen setup, Updates, Weather) with status from the real config, weather and connectivity state; Sync now (online) / Try again (offline) refreshes config and weather; Wi-Fi settings. Screenshots online and offline. *(Done Dec 7: also Limited and a rejected config file in amber; "last online 3 hours ago" counts from when the connection dropped; Sync now also runs the update check.)*
 3. **About and help, Switch back, Come back.** Version, remote tips, device line; Switch back opens the confirm with Keep focused, then calls `HomeCapture.switchBack()`; the Come back screen shows when dijo-tv is opened while Home capture is off. Screenshots of all three.
 
 ### M5. System integration (needs spike results)

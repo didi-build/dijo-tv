@@ -8,6 +8,7 @@ plugins {
 dependencies {
     implementation(project(":data:update"))
     implementation(project(":data:config"))
+    implementation(project(":data:weather"))
     implementation(project(":system:homecapture"))
     implementation(project(":core:network"))
     implementation(project(":core:designsystem"))
