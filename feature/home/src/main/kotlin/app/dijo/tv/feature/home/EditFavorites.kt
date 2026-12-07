@@ -6,7 +6,6 @@ import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -63,6 +62,7 @@ import app.dijo.tv.core.designsystem.DijoText
 import app.dijo.tv.core.designsystem.cdp
 import app.dijo.tv.core.designsystem.dijoText
 import app.dijo.tv.core.designsystem.jiggle
+import app.dijo.tv.core.designsystem.remoteClickable
 import app.dijo.tv.core.designsystem.rememberAmbientTime
 
 /** What Edit favorites shows: the draft as tiles, the tile held (if any), and where focus starts. */
@@ -218,7 +218,7 @@ private fun EditTile(
                         if (event.type == KeyEventType.KeyDown) onMove(delta)
                         true
                     }
-                    .clickable(interaction, indication = null, enabled = enabled, onClick = onOk),
+                    .remoteClickable(interaction, enabled = enabled, onClick = onOk),
             )
             RemoveBadge(
                 focus = badgeFocus,
@@ -264,7 +264,7 @@ private fun RemoveBadge(
                 left = FocusRequester.Cancel
                 right = FocusRequester.Cancel
             }
-            .clickable(interaction, indication = null, enabled = enabled, onClickLabel = "Remove", onClick = onClick),
+            .remoteClickable(interaction, enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(DijoIcons.Minus, contentDescription = "Remove", tint = Color.White, modifier = Modifier.size(14.cdp))
@@ -287,7 +287,7 @@ private fun AddFavoriteTile(enabled: Boolean, focus: FocusRequester, previewFocu
                 else Modifier.dashedBorder(2.cdp, DijoColors.DashedOutline, DijoMetrics.TILE_RADIUS.cdp)
             )
             .focusRequester(focus)
-            .clickable(interaction, indication = null, enabled = enabled, onClick = onClick),
+            .remoteClickable(interaction, enabled = enabled, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(10.cdp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {

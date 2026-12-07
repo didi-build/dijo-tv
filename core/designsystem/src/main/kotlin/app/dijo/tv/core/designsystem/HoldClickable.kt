@@ -37,17 +37,35 @@ fun Modifier.holdableClickable(
     enabled: Boolean = true,
     onHold: () -> Unit,
     onClick: () -> Unit,
+): Modifier = remoteKeys(interaction, enabled, onHold, onClick)
+
+/**
+ * A plain OK button for screens reached by holding OK (Edit favorites). Compose's `clickable`
+ * takes the remote's key repeats from a hold that began on another control as a fresh press and
+ * clicks on release; this only clicks for a press that began here.
+ */
+@Composable
+fun Modifier.remoteClickable(interaction: MutableInteractionSource, enabled: Boolean = true, onClick: () -> Unit): Modifier =
+    remoteKeys(interaction, enabled, onHold = null, onClick)
+
+@Composable
+private fun Modifier.remoteKeys(
+    interaction: MutableInteractionSource,
+    enabled: Boolean,
+    onHold: (() -> Unit)?,
+    onClick: () -> Unit,
 ): Modifier {
     val scope = rememberCoroutineScope()
     val click by rememberUpdatedState(onClick)
     val hold by rememberUpdatedState(onHold)
     val holdAfter = LocalViewConfiguration.current.longPressTimeoutMillis
-    val gesture = remember { HoldGesture(onClick = { click() }, onHold = { hold() }) }
+    val holds = onHold != null
+    val gesture = remember(holds) { HoldGesture(onClick = { click() }, onHold = if (holds) ({ hold?.invoke() }) else null) }
     val timer = remember { arrayOfNulls<Job>(1) }
     return this
         .semantics {
             onClick { click(); true }
-            onLongClick { hold(); true }
+            if (holds) onLongClick { hold?.invoke(); true }
         }
         .onFocusChanged { state ->
             if (!state.isFocused) {
@@ -90,7 +108,7 @@ private val SelectKeys = setOf(
  * The press-or-hold decision, kept apart from Compose so it is unit tested. One instance per control.
  * Fires [onClick] or [onHold] at most once per press; never both.
  */
-class HoldGesture(private val onClick: () -> Unit, private val onHold: () -> Unit) {
+class HoldGesture(private val onClick: () -> Unit, private val onHold: (() -> Unit)?) {
     private var down = false
     private var held = false
 
@@ -100,16 +118,18 @@ class HoldGesture(private val onClick: () -> Unit, private val onHold: () -> Uni
             if (repeatCount > 0) return false // A press that began somewhere else (focus moved mid-hold).
             down = true
             held = false
+            if (onHold == null) return false // A plain button: it clicks on release, however long the press.
             if (systemLongPress) fireHold()
             return !held
         }
+        if (onHold == null) return false
         if (!held && (repeatCount > 0 || systemLongPress)) fireHold()
         return false
     }
 
     /** The key has stayed down for the long-press time. */
     fun holdTimeReached() {
-        if (down && !held) fireHold()
+        if (down && !held && onHold != null) fireHold()
     }
 
     fun keyUp() {
@@ -126,6 +146,6 @@ class HoldGesture(private val onClick: () -> Unit, private val onHold: () -> Uni
 
     private fun fireHold() {
         held = true
-        onHold()
+        onHold?.invoke()
     }
 }
