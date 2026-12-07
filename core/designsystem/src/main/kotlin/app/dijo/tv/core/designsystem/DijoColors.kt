@@ -12,6 +12,7 @@ object DijoColors {
     val TextPrimary = Color(0xFFF2F4F8)
     val TextOnSurface = Color(0xFFE6EAF3)
     val TextSecondary = Color(0xFFC3CADB)
+    val SectionTitle = Color(0xFFC9D0E0)
     val TextMuted = Color(0xFF9AA3B8)
     val TextFaint = Color(0xFF6F788D)
 

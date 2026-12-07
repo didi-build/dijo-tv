@@ -28,6 +28,12 @@ object DijoIcons {
             "M8.5 16a5 5 0 0 1 7 0M12 19.5h.01M3 3l18 18",
     )
 
+    val Gamepad = stroke(
+        "gamepad", 1.6f,
+        "M6 11h4M8 9v4M15 12h.01M18 10h.01M7.5 6h9A4.5 4.5 0 0 1 21 10.5v3A4.5 4.5 0 0 1 16.5 18c-1.4 0-2.2-.8-3-1.6" +
+            "l-.6-.6a1.3 1.3 0 0 0-1.8 0l-.6.6c-.8.8-1.6 1.6-3 1.6A4.5 4.5 0 0 1 3 13.5v-3A4.5 4.5 0 0 1 7.5 6z",
+    )
+
     private fun stroke(name: String, width: Float, vararg paths: String): ImageVector =
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
             paths.forEach {

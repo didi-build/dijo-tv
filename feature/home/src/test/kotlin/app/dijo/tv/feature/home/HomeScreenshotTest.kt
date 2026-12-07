@@ -2,7 +2,14 @@ package app.dijo.tv.feature.home
 
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import app.dijo.tv.core.designsystem.DijoTheme
+import app.dijo.tv.core.model.FavoriteRef
 import app.dijo.tv.core.model.WeatherCondition
 import app.dijo.tv.core.model.WeatherNow
 import com.android.resources.Density
@@ -25,8 +32,10 @@ class HomeScreenshotTest {
 
     private val now = LocalDateTime.of(2026, 12, 6, 18, 6)
 
-    private fun snap(state: HomeUiState, timeSeconds: Float = 4f) = paparazzi.snapshot {
-        DijoTheme { HomeScreen(state, now = now, use24Hour = false, timeSeconds = timeSeconds) }
+    /** Every snapshot shows Netflix focused, as on the canvas, unless [focusIndex] says otherwise. */
+    private fun snap(state: HomeUiState, timeSeconds: Float = 4f, focusIndex: Int = 0) = paparazzi.snapshot {
+        val withRow = if (state.favorites.isEmpty()) state.copy(favorites = CanvasFavorites) else state
+        DijoTheme { HomeScreen(withRow, now = now, use24Hour = false, timeSeconds = timeSeconds, previewFocusIndex = focusIndex) }
     }
 
     @Test fun snow() = snap(HomeUiState(WeatherNow(WeatherCondition.SNOW, -3, "Light snow")))
@@ -46,7 +55,48 @@ class HomeScreenshotTest {
     /** The background half a minute in, to see the orbs have moved and shifted hue. */
     @Test fun backgroundLater() = snap(HomeUiState(WeatherNow(WeatherCondition.SNOW, -3, "Light snow")), timeSeconds = 30f)
 
+    /** Real banners fill the tile; these stand-ins check the crop, corners and focus border on top. */
+    @Test fun withBanners() = snap(
+        HomeUiState(
+            WeatherNow(WeatherCondition.SNOW, -3, "Light snow"),
+            favorites = CanvasFavorites.mapIndexed { i, tile ->
+                if (tile is FavoriteTile.App && i != 2) tile.copy(banner = fakeBanner(BannerColors[i % BannerColors.size])) else tile
+            },
+        ),
+        focusIndex = 1,
+    )
+
+    /** The PlayStation input focused: its own surface color under the white border. */
+    @Test fun inputFocused() = snap(HomeUiState(WeatherNow(WeatherCondition.SNOW, -3, "Light snow")), focusIndex = 3)
+
     private companion object {
+        /** The row as drawn on the canvas: labels only (the canvas has no banners), PlayStation on HDMI 3. */
+        val CanvasFavorites: List<FavoriteTile> = listOf(
+            app("com.netflix.ninja", "Netflix"),
+            app("com.google.android.youtube.tv", "YouTube"),
+            app("app.dijo.games", "Dijo Games"),
+            FavoriteTile.Input(FavoriteRef.Input(3, "PlayStation"), "PlayStation", "HDMI 3"),
+            app("ca.bellmedia.cravetv", "Crave"),
+            app("com.amazon.amazonvideo.livingroom", "Prime Video"),
+        )
+
+        val BannerColors = listOf(0xFF7A1F2B, 0xFF2B2F3A, 0xFF3B2E5C, 0xFF20263A, 0xFF1F4E6B, 0xFF16384F).map { it.toInt() }
+
+        fun app(pkg: String, label: String) = FavoriteTile.App(FavoriteRef.App(pkg), label, banner = null, icon = null)
+
+        /** A 320 x 180 banner: a diagonal two-tone fill with a pale bar where a logo would be. */
+        fun fakeBanner(color: Int): ImageBitmap {
+            val bmp = Bitmap.createBitmap(640, 360, Bitmap.Config.ARGB_8888)
+            val c = Canvas(bmp)
+            c.drawColor(color)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            paint.color = 0x22FFFFFF
+            c.drawCircle(560f, 40f, 260f, paint)
+            paint.color = 0xCCFFFFFF.toInt()
+            c.drawRoundRect(RectF(200f, 150f, 440f, 210f), 30f, 30f, paint)
+            return bmp.asImageBitmap()
+        }
+
         val TV_1080P = DeviceConfig.PIXEL_5.copy(
             screenWidth = 1920,
             screenHeight = 1080,

@@ -52,8 +52,8 @@ Buffer: Dec 24. Nothing new ships on Christmas Day.
 
 ### M2. Home screen (local data)
 
-- Header: clock, date, weather text, and the weather effect behind the clock (snow, rain, sun, cloudy).
-- Favorites row: real app banners from the TV, focus that remembers its position, apps and inputs (PlayStation) as favorites, stored locally (`:data:favorites`).
+- Header: clock, date, weather text, and the weather effect behind the clock (snow, rain, sun, cloudy). *(Step 1, done Dec 7.)*
+- Favorites row: real app banners from the TV, focus that remembers its position, apps and inputs (PlayStation) as favorites, stored locally (`:data:favorites`). *(Step 2, done Dec 7: row, banners, focus and launch. Kept in memory until Edit favorites adds DataStore; input switching waits on Spike 004.)*
 - All apps drawer: Recent, A–Z grid, Inputs, and hold OK to add or remove a favorite.
 - Edit favorites mode: iPhone-style jiggle, pick up / move / drop, remove, add favorite.
 - Data comes from a bundled sample config, so this milestone needs no server.

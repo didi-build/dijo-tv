@@ -9,4 +9,5 @@ data class HomeUiState(
     val weatherStaleLabel: String? = null,
     val isOffline: Boolean = false,
     val updateReady: Boolean = false,
+    val favorites: List<FavoriteTile> = emptyList(),
 )

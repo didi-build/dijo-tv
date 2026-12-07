@@ -6,16 +6,26 @@ import androidx.activity.compose.setContent
 import app.dijo.tv.core.designsystem.DijoTheme
 import app.dijo.tv.core.model.WeatherCondition
 import app.dijo.tv.core.model.WeatherNow
-import app.dijo.tv.feature.home.HomeScreen
+import app.dijo.tv.data.favorites.DefaultFavorites
+import app.dijo.tv.data.favorites.InMemoryFavorites
+import app.dijo.tv.feature.home.HomeRoute
 import app.dijo.tv.feature.home.HomeUiState
+import app.dijo.tv.system.tv.NotYetSupportedInputs
+import app.dijo.tv.system.tv.PackageManagerTvApps
 
-/** Single Activity. Until the data layer lands (M3), the home screen draws a fixed sample state. */
+/**
+ * Single Activity. Favorites and installed apps are real; the header's weather is a fixed sample
+ * until the data layer lands (M3).
+ */
 class MainActivity : ComponentActivity() {
+    private val tvApps by lazy { PackageManagerTvApps(applicationContext) }
+    private val favorites by lazy { InMemoryFavorites(DefaultFavorites.seed) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             DijoTheme {
-                HomeScreen(SampleState)
+                HomeRoute(SampleState, favorites, tvApps, NotYetSupportedInputs)
             }
         }
     }

@@ -30,11 +30,13 @@ enum class DijoText(val canvasSize: Float, val weight: FontWeight, val letterSpa
     SheetTitle(30f, FontWeight.SemiBold),
     DialogTitle(28f, FontWeight.SemiBold),
     CardTitle(22f, FontWeight.SemiBold),
+    SectionTitle(17f, FontWeight.SemiBold, letterSpacingPx = 0.2f),
     TileLabel(19f, FontWeight.SemiBold),
     TileLabelFocused(21f, FontWeight.Bold),
     Body(17f, FontWeight.Normal),
     Button(16f, FontWeight.SemiBold),
     Caption(14f, FontWeight.Normal),
+    TileCaption(13f, FontWeight.Medium),
     Overline(13f, FontWeight.Bold, letterSpacingPx = 1f),
 }
 

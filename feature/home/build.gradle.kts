@@ -13,4 +13,5 @@ dependencies {
     implementation(project(":system:tv"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:model"))
+    implementation(libs.kotlinx.coroutines.core)
 }
