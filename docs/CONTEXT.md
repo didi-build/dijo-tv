@@ -54,9 +54,13 @@ Installed apps seen on the home screen: Netflix, Prime Video, a TV/inputs app, Y
 | Dijo Games is an ordinary installed app to the launcher (launched by package name; no WebView, no link, no special offline state). Designed in its own project | Decided 2026-12-07 |
 | Remotely configurable: inputs, weather location, theme and seed favorites come from the config file | Decided 2026-12-07 |
 | Network resilient: never waits on the network, renders from cache, shows a calm offline state and disables only what needs the internet | Decided 2026-12-06 |
+| Weather location: High Park, Toronto (near Keele station), stored rounded to 43.66, -79.46 | Decided 2026-12-07 |
+| Dijo Games is a regular app tile: shown only when installed, no special styling | Decided 2026-12-07 |
+| Weather effects: 15 (snow, flurries, heavy snow, rain, drizzle, heavy rain, sleet, sun, clear night, partly cloudy day and night, clouds, cloudy night, fog, thunderstorm). Thunderstorm lights a single small bolt, never the whole screen. v1 picks the effect from the Open-Meteo weather code plus day/night only. Design: canvas board "Weather effects" | Decided 2026-12-07 |
 
 ## Backlog (not v1 priority)
 
 - Always show the launcher on wake from standby.
 - Widgets beyond time, date and weather: notes, to-dos, notifications.
+- Weather effects from combined factors (e.g. windy snow from snow plus wind speed), beyond the weather code alone.
 - Future custom TV apps hosted alongside the launcher.

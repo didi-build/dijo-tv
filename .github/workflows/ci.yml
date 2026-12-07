@@ -17,6 +17,11 @@ jobs:
 
       - uses: gradle/actions/wrapper-validation@v6
 
+      # The TV fetches this file from main; catch mistakes before they reach it (the app also re-checks).
+      - name: Validate tv-config against its JSON Schema
+        run: |
+          pipx run check-jsonschema==0.40.0 --schemafile tv-config/config.schema.json tv-config/config.json
+
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

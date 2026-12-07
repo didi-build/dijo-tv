@@ -1,0 +1,35 @@
+{
+  "$schema": "./config.schema.json",
+  "schemaVersion": 1,
+  "configVersion": "2026-12-07.1",
+  "theme": { "background": "night" },
+  "favorites": {
+    "favoritesVersion": 1,
+    "seed": [
+      { "app": "com.netflix.ninja" },
+      { "app": "com.google.android.youtube.tv" },
+      { "app": "app.dijo.games" },
+      { "input": 3 },
+      { "app": "ca.bellmedia.cravetv" },
+      { "app": "com.amazon.amazonvideo.livingroom" }
+    ]
+  },
+  "inputs": [
+    { "label": "PlayStation", "hdmiPort": 3 },
+    { "label": "Laptop", "hdmiPort": 1 }
+  ],
+  "weather": {
+    "provider": "open-meteo",
+    "url": "https://api.open-meteo.com/v1/forecast",
+    "lat": 43.66,
+    "lon": -79.46,
+    "label": "High Park",
+    "units": "celsius",
+    "refreshMinutes": 30
+  },
+  "widgets": [],
+  "updates": {
+    "manifestUrl": "https://github.com/didi-build/dijo-tv/releases/latest/download/update.json",
+    "checkHours": 12
+  }
+}

@@ -14,14 +14,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import app.dijo.tv.core.model.FavoriteRef
+import app.dijo.tv.core.network.Connectivity
+import app.dijo.tv.data.config.ConfigState
 import app.dijo.tv.data.favorites.FavoritesRepository
 import app.dijo.tv.data.favorites.RecentApps
+import app.dijo.tv.data.weather.WeatherState
+import app.dijo.tv.data.weather.shownWeather
 import app.dijo.tv.system.tv.TvApp
 import app.dijo.tv.system.tv.TvApps
 import app.dijo.tv.system.tv.TvInputs
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.ZoneId
 
 /** Where Home's data comes from and how it reaches the TV. Built once by the app. */
 class HomeDependencies(
@@ -29,8 +35,12 @@ class HomeDependencies(
     val recent: RecentApps,
     val tvApps: TvApps,
     val tvInputs: TvInputs,
-    /** The HDMI inputs shown in All apps, with Kojo's names for them. */
-    val inputs: List<FavoriteRef.Input>,
+    /** The config from GitHub (cached): inputs and their names come from here. */
+    val config: StateFlow<ConfigState>,
+    /** Only Offline shows on Home, as the header pill (ARCHITECTURE.md 9.2). */
+    val connectivity: StateFlow<Connectivity>,
+    /** The last good Open-Meteo reading (cached); the offline rules decide what the header shows. */
+    val weather: StateFlow<WeatherState>,
 )
 
 /** An Edit favorites session in progress, plus what it needs to save correctly on Done. */
@@ -48,10 +58,19 @@ private class Editing(
  */
 @Composable
 @Suppress("LongMethod")
-fun HomeRoute(header: HomeUiState, deps: HomeDependencies) {
+fun HomeRoute(deps: HomeDependencies) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val stored by deps.favorites.favorites.collectAsState(initial = null)
+    val config by deps.config.collectAsState()
+    val inputs = config.config.inputs
+    val connectivity by deps.connectivity.collectAsState()
+    val weatherState by deps.weather.collectAsState()
+    // Re-checked every minute so "3 h ago" counts up and old weather disappears on time, even offline.
+    val minute = rememberMinuteClock()
+    val shown = remember(weatherState, config.config.weather, minute) {
+        shownWeather(weatherState.reading, config.config.weather, minute.atZone(ZoneId.systemDefault()).toInstant())
+    }
     val recent by deps.recent.recent.collectAsState(initial = emptyList())
     val installed by produceState<List<TvApp>?>(null, deps.tvApps) {
         value = withContext(Dispatchers.Default) { deps.tvApps.installed() }
@@ -64,19 +83,21 @@ fun HomeRoute(header: HomeUiState, deps: HomeDependencies) {
 
     val refs = justSaved ?: stored
     // Until favorites and apps have loaded, show no tiles rather than a row that fills in one at a time.
-    val tiles = remember(refs, installed) {
+    val tiles = remember(refs, installed, inputs) {
         val apps = installed
-        if (refs == null || apps == null) emptyList() else favoriteTiles(refs, apps)
+        if (refs == null || apps == null) emptyList() else favoriteTiles(refs, apps, inputs)
     }
     val edit = editing?.let { e ->
-        remember(e, installed) { EditUiState(favoriteTiles(e.session.draft, installed.orEmpty()), e.session.held, e.startKey) }
+        remember(e, installed, inputs) {
+            EditUiState(favoriteTiles(e.session.draft, installed.orEmpty(), inputs), e.session.held, e.startKey)
+        }
     }
-    val allApps = remember(drawerOpen, installed, recent, refs, editing) {
+    val allApps = remember(drawerOpen, installed, recent, refs, editing, inputs) {
         if (!drawerOpen) {
             null
         } else {
             val current = editing?.session?.draft ?: refs.orEmpty()
-            allAppsState(installed.orEmpty(), recent, deps.inputs, current, choosingFavorites = editing != null)
+            allAppsState(installed.orEmpty(), recent, inputs, current, choosingFavorites = editing != null)
         }
     }
 
@@ -126,5 +147,11 @@ fun HomeRoute(header: HomeUiState, deps: HomeDependencies) {
             }
         }
     }
-    HomeScreen(state = header.copy(favorites = tiles), allApps = allApps, edit = edit, actions = actions)
+    val state = HomeUiState(
+        weather = shown?.weather,
+        weatherStaleLabel = shown?.staleFor?.let(HeaderText::staleLabel),
+        isOffline = connectivity == Connectivity.OFFLINE,
+        favorites = tiles,
+    )
+    HomeScreen(state = state, allApps = allApps, edit = edit, actions = actions)
 }

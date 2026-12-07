@@ -183,8 +183,8 @@ The feasibility test showed a third-party launcher can take over the Home button
 
 - The config sets the location (latitude, longitude, display name; neighborhood-level, not an exact address), units (°C) and refresh interval.
 - **Open-Meteo**, called directly from the TV. Free for non-commercial use, no account, no API key, so nothing to protect or host. The base URL lives in config, so the provider can change without an app update.
-- Drives the clock's weather effect (snow, rain, sun, cloudy) and the header text.
-- Cached with a timestamp. Shown as stale ("3 h ago") after 2 × the refresh interval, hidden after 12 h.
+- Drives the clock's weather effect and the header text: 15 looks (canvas board "Weather effects"), chosen from the Open-Meteo weather code plus day or night only (`WeatherCodes` in `:core:model`). The thunderstorm lights a single small bolt, never the screen.
+- Cached with a timestamp, location and unit (`:data:weather`). Shown as stale ("3 h ago") after 2 × the refresh interval, hidden after 12 h, and never shown for an old location or unit. Fetched when the last reading is a refresh interval old, with backoff on failure, never while offline.
 
 ### 7.4 Dijo Games
 
@@ -210,7 +210,7 @@ No tile needed. Google Cast is built into the TV and works from phones at any ti
 - Nothing in it is secret. The repo is public.
 - When it fetches: on app start, on every return to Home if the last check is older than 5 minutes, every 30 minutes while the screen is visible, when connectivity comes back, and on "Sync now" in Settings › Network.
 
-### 8.2 Schema (v1, illustrative)
+### 8.2 Schema (v1)
 
 ```json
 {
@@ -240,7 +240,7 @@ No tile needed. Google Cast is built into the TV and works from phones at any ti
 }
 ```
 
-Package names and coordinates are confirmed during the build; the values above are placeholders.
+The live file is [`tv-config/config.json`](../tv-config/config.json), with its rules in [`config.schema.json`](../tv-config/config.schema.json) and in `:core:model` (`ConfigParser`). The Dijo Games package and the weather coordinates are still placeholders there.
 
 ### 8.3 Validation and versioning
 

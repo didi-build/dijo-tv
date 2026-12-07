@@ -3,44 +3,37 @@ package app.dijo.tv
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import app.dijo.tv.core.designsystem.DijoTheme
-import app.dijo.tv.core.model.WeatherCondition
-import app.dijo.tv.core.model.WeatherNow
-import app.dijo.tv.data.favorites.DefaultFavorites
-import app.dijo.tv.data.favorites.StoredFavorites
-import app.dijo.tv.data.favorites.StoredRecentApps
-import app.dijo.tv.data.favorites.homeStore
-import app.dijo.tv.feature.home.HomeDependencies
 import app.dijo.tv.feature.home.HomeRoute
-import app.dijo.tv.feature.home.HomeUiState
-import app.dijo.tv.system.tv.NotYetSupportedInputs
-import app.dijo.tv.system.tv.PackageManagerTvApps
+import kotlinx.coroutines.launch
 
-/**
- * Single Activity. Favorites, Recent and installed apps are real and saved on the TV; the header's weather is a fixed sample
- * until the data layer lands (M3).
- */
+/** Single Activity. Everything Home shows comes from [DijoApp]'s data sources. */
 class MainActivity : ComponentActivity() {
-    private val home by lazy {
-        HomeDependencies(
-            favorites = StoredFavorites(applicationContext.homeStore, DefaultFavorites.seed),
-            recent = StoredRecentApps(applicationContext.homeStore),
-            tvApps = PackageManagerTvApps(applicationContext),
-            tvInputs = NotYetSupportedInputs,
-            inputs = DefaultFavorites.inputs,
-        )
-    }
+    private val app get() = application as DijoApp
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             DijoTheme {
-                HomeRoute(SampleState, home)
+                HomeRoute(app.home)
             }
         }
+        syncWhileVisible()
     }
 
-    private companion object {
-        val SampleState = HomeUiState(weather = WeatherNow(WeatherCondition.SNOW, -3, "Light snow"))
+    /**
+     * Fetches the config and the weather on their schedules while Home is on screen
+     * (see [app.dijo.tv.data.config.ConfigSync] and [app.dijo.tv.data.weather.WeatherSync]).
+     */
+    private fun syncWhileVisible() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { app.configSync.run() }
+                launch { app.weatherSync.run() }
+            }
+        }
     }
 }

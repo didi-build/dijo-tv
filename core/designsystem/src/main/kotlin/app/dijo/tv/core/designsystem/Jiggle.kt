@@ -1,6 +1,5 @@
 package app.dijo.tv.core.designsystem
 
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -41,10 +40,3 @@ private val JiggleStyles = listOf(
     JiggleStyle(StopsA, RotationA, LiftA, period = 0.29f, delay = 0.12f),
     JiggleStyle(StopsB, RotationB, LiftB, period = 0.33f, delay = 0.24f),
 )
-
-/** Keyframes at uneven [stops] (0..1), linear between them like the canvas's `linear` timing. */
-internal fun keyframes(stops: List<Float>, values: List<Float>, t: Float): Float {
-    val i = (1 until stops.size).firstOrNull { t <= stops[it] } ?: (stops.size - 1)
-    val local = (t - stops[i - 1]) / (stops[i] - stops[i - 1])
-    return lerp(values[i - 1], values[i], LinearEasing.transform(local.coerceIn(0f, 1f)))
-}

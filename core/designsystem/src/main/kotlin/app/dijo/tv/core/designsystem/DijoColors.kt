@@ -41,7 +41,6 @@ object DijoColors {
     val FooterText = Color(0xFFD7DCE8)
     val KeyChip = Color.White.copy(alpha = 0.14f)
 
-    val GamesTile = Color(0xFF3B2E5C)
     val InputTile = Color(0xFF20263A)
 
     /** Ambient background orbs; each drifts and shifts hue on its own. */

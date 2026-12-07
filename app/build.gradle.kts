@@ -45,11 +45,16 @@ android {
 dependencies {
     implementation(project(":feature:home"))
     implementation(project(":feature:settings"))
+    implementation(project(":core:network"))
+    implementation(project(":data:config"))
     implementation(project(":data:favorites"))
+    implementation(project(":data:weather"))
     implementation(project(":system:homecapture"))
     implementation(project(":system:tv"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:model"))
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.kotlinx.coroutines.core)
     implementation(libs.androidx.profileinstaller)
 }

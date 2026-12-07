@@ -2,6 +2,7 @@ package app.dijo.tv.feature.home
 
 import app.dijo.tv.core.model.WeatherCondition
 import app.dijo.tv.core.model.WeatherNow
+import java.time.Duration
 import java.time.LocalDateTime
 import java.util.Locale
 import kotlin.test.Test
@@ -28,12 +29,19 @@ class HeaderTextTest {
     }
 
     @Test
+    fun `the stale label counts minutes under an hour, then whole hours`() {
+        assertEquals("40 min ago", HeaderText.staleLabel(Duration.ofMinutes(40)))
+        assertEquals("1 h ago", HeaderText.staleLabel(Duration.ofMinutes(119)))
+        assertEquals("3 h ago", HeaderText.staleLabel(Duration.ofHours(3).plusMinutes(20)))
+    }
+
+    @Test
     fun `no weather yet shows the date alone`() {
         assertEquals("Sunday, December 6", HeaderText.dateLine(sat, null, null, Locale.CANADA))
     }
 
     @Test
     fun `warm temperatures have no sign`() {
-        assertEquals("12° Sunny", HeaderText.weather(WeatherNow(WeatherCondition.SUNNY, 12, "Sunny"), null))
+        assertEquals("12° Sunny", HeaderText.weather(WeatherNow(WeatherCondition.CLEAR_DAY, 12, "Sunny"), null))
     }
 }

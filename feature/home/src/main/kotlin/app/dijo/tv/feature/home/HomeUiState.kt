@@ -2,7 +2,7 @@ package app.dijo.tv.feature.home
 
 import app.dijo.tv.core.model.WeatherNow
 
-/** Everything the home screen draws. Built from data sources from M3 on; a sample until then. */
+/** Everything the home screen draws. Built by [HomeRoute] from the data sources; set directly by screenshot tests. */
 data class HomeUiState(
     val weather: WeatherNow?,
     /** "3 h ago" when the weather is stale, null when fresh. */
