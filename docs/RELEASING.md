@@ -17,7 +17,7 @@ Versions only go up: `versionCode` comes from the tag (1.2.3 → 1002003), and A
 
 **If this key is lost, dijo-tv can never be updated again** without uninstalling it on the TV, in person. It lives in three places: GitHub secrets (for the workflow; they can't be read back), your password manager, and one offline copy. Never in the repo, never pasted into a chat, never made in a cloud session.
 
-**Easiest: one script.** On Windows, run `scripts/new-release-key.ps1` in PowerShell. It does steps 1–3 and 5 below for you (password, key, fingerprint, GitHub secrets), refuses to overwrite an existing key or secrets, and shows the password once for your password manager. Add `-GamesRepo owner/name` to make Dijo Games' key in the same run. You still do step 4 (backups) and send the fingerprint.
+**Easiest: one script.** On Windows, run `powershell -ExecutionPolicy Bypass -File scripts\new-release-key.ps1`. It asks for the repo (`owner/name`, any repo, again for the next one), makes the key in a temporary folder, sets the two GitHub secrets, shows the password once and opens the folder so you save both in your password manager and the file on a USB stick, then deletes the folder once you type `saved`. It refuses a repo that already has a release key. At the end it prints the fingerprints: the only thing to send on.
 
 **By hand:** you need `keytool`, which comes with Java. On Windows, Android Studio has one at `C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe`; any JDK 17+ works too.
 
