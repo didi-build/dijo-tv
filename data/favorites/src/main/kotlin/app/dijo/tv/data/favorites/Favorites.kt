@@ -1,29 +1,45 @@
 package app.dijo.tv.data.favorites
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import app.dijo.tv.core.model.FavoriteCodec
 import app.dijo.tv.core.model.FavoriteRef
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import app.dijo.tv.core.model.toggled
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /** Kojo's favorites, in his order. Stored on the TV; never overwritten by a config sync. */
 interface FavoritesRepository {
-    val favorites: StateFlow<List<FavoriteRef>>
+    val favorites: Flow<List<FavoriteRef>>
 
     /** Hold OK in All apps: removes [ref] if it is a favorite, otherwise adds it at the end of the row. */
-    fun toggle(ref: FavoriteRef)
+    suspend fun toggle(ref: FavoriteRef)
+
+    /** Done in Edit favorites: the edited list replaces the saved one. */
+    suspend fun replace(refs: List<FavoriteRef>)
 }
 
-/**
- * Favorites held in memory, starting from [seed]. Persistence on the TV (DataStore) arrives with
- * Edit favorites mode, in the same step that adds reordering.
- */
-class InMemoryFavorites(seed: List<FavoriteRef>) : FavoritesRepository {
-    private val state = MutableStateFlow(seed)
-    override val favorites: StateFlow<List<FavoriteRef>> = state.asStateFlow()
+/** Favorites saved on the TV. Until Kojo changes anything, the row shows [seed]. */
+class StoredFavorites(
+    private val store: DataStore<Preferences>,
+    private val seed: List<FavoriteRef>,
+) : FavoritesRepository {
+    override val favorites: Flow<List<FavoriteRef>> = store.data.map { it.favorites() }
 
-    override fun toggle(ref: FavoriteRef) = state.update { current ->
-        if (current.any { it.key == ref.key }) current.filterNot { it.key == ref.key } else current + ref
+    override suspend fun toggle(ref: FavoriteRef) {
+        store.edit { it[KEY] = FavoriteCodec.encode(it.favorites().toggled(ref)) }
+    }
+
+    override suspend fun replace(refs: List<FavoriteRef>) {
+        store.edit { it[KEY] = FavoriteCodec.encode(refs) }
+    }
+
+    private fun Preferences.favorites(): List<FavoriteRef> = this[KEY]?.let(FavoriteCodec::decode) ?: seed
+
+    private companion object {
+        val KEY = stringPreferencesKey("favorites")
     }
 }
 

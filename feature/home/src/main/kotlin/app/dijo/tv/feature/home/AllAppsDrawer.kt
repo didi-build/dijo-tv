@@ -79,7 +79,7 @@ internal fun AllAppsDrawer(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("Apps", style = dijoText(DijoText.SheetTitle), color = DijoColors.TextPrimary, modifier = Modifier.alignByBaseline())
             Text(
-                "Hold OK to add or remove a favorite",
+                if (state.choosingFavorites) "OK to add or remove a favorite" else "Hold OK to add or remove a favorite",
                 style = dijoText(DijoText.Hint),
                 color = DijoColors.TextMuted,
                 modifier = Modifier.alignByBaseline(),
@@ -91,9 +91,10 @@ internal fun AllAppsDrawer(
             verticalArrangement = Arrangement.spacedBy(12.cdp),
             contentPadding = PaddingValues(bottom = 34.cdp),
         ) {
-            section("Recent", state.recent, span = 2, actions, previewFocusKey, firstKey, first)
-            section("All apps", state.apps, span = 2, actions, previewFocusKey, firstKey, first)
-            section("Inputs", state.inputs, span = 3, actions, previewFocusKey, firstKey, first, compact = true)
+            val choosing = state.choosingFavorites
+            section("Recent", state.recent, span = 2, actions, previewFocusKey, firstKey, first, choosing)
+            section("All apps", state.apps, span = 2, actions, previewFocusKey, firstKey, first, choosing)
+            section("Inputs", state.inputs, span = 3, actions, previewFocusKey, firstKey, first, choosing, compact = true)
         }
     }
     LaunchedEffect(Unit) { first.requestWhenAttached() }
@@ -109,6 +110,7 @@ private fun LazyGridScope.section(
     previewFocusKey: String?,
     firstKey: String?,
     first: FocusRequester,
+    choosing: Boolean,
     compact: Boolean = false,
 ) {
     if (items.isEmpty()) return
@@ -126,7 +128,7 @@ private fun LazyGridScope.section(
         DrawerButton(
             item,
             compact = compact,
-            onClick = { actions.open(item.ref) },
+            onClick = { if (choosing) actions.toggleFavorite(item.ref) else actions.open(item.ref) },
             onLongClick = { actions.toggleFavorite(item.ref) },
             previewFocused = key == previewFocusKey,
             modifier = if (key == firstKey) Modifier.focusRequester(first) else Modifier,

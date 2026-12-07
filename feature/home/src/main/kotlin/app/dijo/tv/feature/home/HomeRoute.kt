@@ -2,13 +2,16 @@ package app.dijo.tv.feature.home
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalContext
 import app.dijo.tv.core.model.FavoriteRef
 import app.dijo.tv.data.favorites.FavoritesRepository
@@ -17,6 +20,7 @@ import app.dijo.tv.system.tv.TvApp
 import app.dijo.tv.system.tv.TvApps
 import app.dijo.tv.system.tv.TvInputs
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Where Home's data comes from and how it reaches the TV. Built once by the app. */
@@ -29,21 +33,57 @@ class HomeDependencies(
     val inputs: List<FavoriteRef.Input>,
 )
 
-/** Home wired to the TV: loads installed apps off the main thread, opens what Kojo picks, owns the drawer. */
+/** An Edit favorites session in progress, plus what it needs to save correctly on Done. */
+private class Editing(
+    val session: EditSession,
+    /** Favorites not shown while editing (their app is uninstalled). Kept at the end on Done. */
+    val hidden: List<FavoriteRef>,
+    val startKey: String?,
+)
+
+/**
+ * Home wired to the TV: loads installed apps off the main thread, opens what Kojo picks, and owns
+ * the drawer and Edit favorites. Back closes the drawer, then drops a held tile, then saves and
+ * leaves Edit favorites.
+ */
 @Composable
+@Suppress("LongMethod")
 fun HomeRoute(header: HomeUiState, deps: HomeDependencies) {
     val context = LocalContext.current
-    val refs by deps.favorites.favorites.collectAsState()
-    val recent by deps.recent.recent.collectAsState()
+    val scope = rememberCoroutineScope()
+    val stored by deps.favorites.favorites.collectAsState(initial = null)
+    val recent by deps.recent.recent.collectAsState(initial = emptyList())
     val installed by produceState<List<TvApp>?>(null, deps.tvApps) {
         value = withContext(Dispatchers.Default) { deps.tvApps.installed() }
     }
     var drawerOpen by rememberSaveable { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<Editing?>(null) }
+    // Shown from Done until the store reports the saved list, so the row never flashes the old order.
+    var justSaved by remember { mutableStateOf<List<FavoriteRef>?>(null) }
+    LaunchedEffect(stored) { if (stored == justSaved) justSaved = null }
 
-    // Until apps have loaded, show no tiles rather than a row that fills in one tile at a time.
-    val tiles = remember(refs, installed) { installed?.let { favoriteTiles(refs, it) } ?: emptyList() }
-    val allApps = remember(drawerOpen, installed, recent, refs) {
-        if (drawerOpen) allAppsState(installed.orEmpty(), recent, deps.inputs, refs) else null
+    val refs = justSaved ?: stored
+    // Until favorites and apps have loaded, show no tiles rather than a row that fills in one at a time.
+    val tiles = remember(refs, installed) {
+        val apps = installed
+        if (refs == null || apps == null) emptyList() else favoriteTiles(refs, apps)
+    }
+    val edit = editing?.let { e ->
+        remember(e, installed) { EditUiState(favoriteTiles(e.session.draft, installed.orEmpty()), e.session.held, e.startKey) }
+    }
+    val allApps = remember(drawerOpen, installed, recent, refs, editing) {
+        if (!drawerOpen) {
+            null
+        } else {
+            val current = editing?.session?.draft ?: refs.orEmpty()
+            allAppsState(installed.orEmpty(), recent, deps.inputs, current, choosingFavorites = editing != null)
+        }
+    }
+
+    val currentTiles by rememberUpdatedState(tiles)
+    val currentRefs by rememberUpdatedState(refs.orEmpty())
+    fun updateSession(change: (EditSession) -> EditSession) {
+        editing = editing?.let { Editing(change(it.session), it.hidden, it.startKey) }
     }
 
     val actions = remember(deps) {
@@ -51,18 +91,40 @@ fun HomeRoute(header: HomeUiState, deps: HomeDependencies) {
             open = { ref ->
                 when (ref) {
                     is FavoriteRef.App -> deps.tvApps.launchIntent(ref.packageName)?.let { intent ->
-                        deps.recent.recordLaunch(ref.packageName)
+                        scope.launch { deps.recent.recordLaunch(ref.packageName) }
                         context.startActivity(intent)
                     }
                     is FavoriteRef.Input -> deps.tvInputs.switchTo(ref.hdmiPort)
                 }
             },
-            toggleFavorite = deps.favorites::toggle,
+            toggleFavorite = { ref ->
+                if (editing != null) updateSession { it.toggle(ref) } else scope.launch { deps.favorites.toggle(ref) }
+            },
             openAllApps = { drawerOpen = true },
             closeAllApps = { drawerOpen = false },
+            startEditing = { ref ->
+                val visible = currentTiles.map { it.ref }
+                val visibleKeys = visible.mapTo(HashSet()) { it.key }
+                editing = Editing(EditSession(visible), currentRefs.filterNot { it.key in visibleKeys }, ref.key)
+            },
+            editPickUpOrDrop = { index -> updateSession { it.pickUpOrDrop(index) } },
+            editMove = { delta -> updateSession { it.moveHeld(delta) } },
+            editRemove = { index -> updateSession { it.remove(index) } },
         )
     }
 
-    BackHandler(enabled = drawerOpen) { drawerOpen = false }
-    HomeScreen(state = header.copy(favorites = tiles), allApps = allApps, actions = actions)
+    BackHandler(enabled = drawerOpen || editing != null) {
+        val e = editing
+        when {
+            drawerOpen -> drawerOpen = false
+            e != null && e.session.held != null -> updateSession { it.drop() }
+            e != null -> {
+                val saved = e.session.draft + e.hidden
+                justSaved = saved
+                editing = null
+                scope.launch { deps.favorites.replace(saved) }
+            }
+        }
+    }
+    HomeScreen(state = header.copy(favorites = tiles), allApps = allApps, edit = edit, actions = actions)
 }

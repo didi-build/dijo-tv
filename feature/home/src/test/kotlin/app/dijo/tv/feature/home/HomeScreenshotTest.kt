@@ -39,12 +39,14 @@ class HomeScreenshotTest {
         timeSeconds: Float = 4f,
         focus: PreviewFocus = PreviewFocus.Favorite(0),
         allApps: AllAppsUiState? = null,
+        edit: EditUiState? = null,
     ) = paparazzi.snapshot {
         val withRow = if (state.favorites.isEmpty()) state.copy(favorites = CanvasFavorites) else state
         DijoTheme {
             HomeScreen(
                 withRow,
                 allApps = allApps,
+                edit = edit,
                 now = now,
                 use24Hour = false,
                 timeSeconds = timeSeconds,
@@ -57,6 +59,12 @@ class HomeScreenshotTest {
 
     /** The All apps drawer as on the canvas: Spotify focused, stars on Kojo's favorites. */
     @Test fun allApps() = snap(snow, focus = PreviewFocus.Drawer("All apps:app:spotify"), allApps = CanvasAllApps)
+
+    /** Edit favorites as on the canvas: YouTube picked up, every other tile mid-jiggle. */
+    @Test fun editHeld() = snap(snow, focus = PreviewFocus.Favorite(1), edit = EditUiState(CanvasFavorites, held = 1))
+
+    /** Up from Crave: its remove badge focused. */
+    @Test fun editRemoveFocused() = snap(snow, focus = PreviewFocus.EditRemove(4), edit = EditUiState(CanvasFavorites))
 
     /** Up from the favorites row: the All apps button focused. */
     @Test fun allAppsButtonFocused() = snap(snow, focus = PreviewFocus.AllAppsButton)

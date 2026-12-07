@@ -30,8 +30,8 @@ import java.time.LocalDateTime
 private const val SHEET_MS = 220
 
 /**
- * The home screen. Stateless: everything comes from [state] and [allApps] (null while the drawer is
- * closed), and every action goes out through [actions].
+ * The home screen. Stateless: everything comes from [state], [allApps] (null while the drawer is
+ * closed) and [edit] (null outside Edit favorites), and every action goes out through [actions].
  * [now], [use24Hour], [timeSeconds] and [previewFocus] are set only by screenshot tests; the app leaves them null.
  */
 @Composable
@@ -40,6 +40,7 @@ fun HomeScreen(
     state: HomeUiState,
     modifier: Modifier = Modifier,
     allApps: AllAppsUiState? = null,
+    edit: EditUiState? = null,
     actions: HomeActions = HomeActions(),
     now: LocalDateTime? = null,
     use24Hour: Boolean? = null,
@@ -50,24 +51,30 @@ fun HomeScreen(
     val h24 = use24Hour ?: rememberUse24Hour()
     val drawerOpen = allApps != null
     val allAppsButton = remember { FocusRequester() }
+    val addFavorite = remember { FocusRequester() }
 
     Box(modifier.fillMaxSize()) {
         AmbientBackground(timeSeconds = timeSeconds)
-        // While the drawer is open, Home stays visible behind the scrim but out of focus order.
-        HomeHeader(
-            state, clock, h24, timeSeconds,
-            onOpenAllApps = actions.openAllApps,
-            allAppsFocus = allAppsButton,
-            enabled = !drawerOpen,
-            previewFocus = previewFocus,
-        )
-        FavoritesRow(
-            state.favorites,
-            onOpen = { actions.open(it.ref) },
-            enabled = !drawerOpen,
-            previewFocusIndex = (previewFocus as? PreviewFocus.Favorite)?.index,
-            modifier = Modifier.align(Alignment.BottomStart).padding(bottom = DijoMetrics.FAVORITES_BOTTOM.cdp),
-        )
+        // While the drawer is open, what is behind it stays visible under the scrim but out of focus order.
+        if (edit != null) {
+            EditFavorites(edit, actions, addFavorite, enabled = !drawerOpen, timeSeconds = timeSeconds, previewFocus = previewFocus)
+        } else {
+            HomeHeader(
+                state, clock, h24, timeSeconds,
+                onOpenAllApps = actions.openAllApps,
+                allAppsFocus = allAppsButton,
+                enabled = !drawerOpen,
+                previewFocus = previewFocus,
+            )
+            FavoritesRow(
+                state.favorites,
+                onOpen = { actions.open(it.ref) },
+                onHold = { actions.startEditing(it.ref) },
+                enabled = !drawerOpen,
+                previewFocusIndex = (previewFocus as? PreviewFocus.Favorite)?.index,
+                modifier = Modifier.align(Alignment.BottomStart).padding(bottom = DijoMetrics.FAVORITES_BOTTOM.cdp),
+            )
+        }
 
         AnimatedVisibility(drawerOpen, enter = fadeIn(tween(SHEET_MS)), exit = fadeOut(tween(SHEET_MS))) {
             Box(Modifier.fillMaxSize().background(DijoColors.Scrim))
@@ -85,10 +92,10 @@ fun HomeScreen(
         }
     }
 
-    // Closing the drawer puts focus back on the button that opened it.
+    // Closing the drawer puts focus back on what opened it: the All apps button, or Add favorite.
     var wasOpen by remember { mutableStateOf(false) }
     LaunchedEffect(drawerOpen) {
-        if (wasOpen && !drawerOpen) allAppsButton.requestWhenAttached()
+        if (wasOpen && !drawerOpen) (if (edit != null) addFavorite else allAppsButton).requestWhenAttached()
         wasOpen = drawerOpen
     }
 }

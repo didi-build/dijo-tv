@@ -10,7 +10,13 @@ data class DrawerItem(val ref: FavoriteRef, val label: String, val isFavorite: B
 
 /** The All apps drawer: Recent (one row), every app A to Z, then the HDMI inputs. */
 @Immutable
-data class AllAppsUiState(val recent: List<DrawerItem>, val apps: List<DrawerItem>, val inputs: List<DrawerItem>) {
+data class AllAppsUiState(
+    val recent: List<DrawerItem>,
+    val apps: List<DrawerItem>,
+    val inputs: List<DrawerItem>,
+    /** Opened from Add favorite in Edit favorites: plain OK adds or removes instead of opening. */
+    val choosingFavorites: Boolean = false,
+) {
     companion object {
         /** Recent is one row of the three-column grid. */
         const val RECENT_COUNT = 3
@@ -26,6 +32,7 @@ fun allAppsState(
     recentPackages: List<String>,
     inputs: List<FavoriteRef.Input>,
     favorites: List<FavoriteRef>,
+    choosingFavorites: Boolean = false,
 ): AllAppsUiState {
     val favoriteKeys = favorites.mapTo(HashSet()) { it.key }
     val byPackage = installed.associateBy { it.packageName }
@@ -40,5 +47,6 @@ fun allAppsState(
             val port = "HDMI ${input.hdmiPort}"
             DrawerItem(input, if (input.name.isNullOrBlank()) port else "${input.name} \u00B7 $port", input.key in favoriteKeys)
         },
+        choosingFavorites = choosingFavorites,
     )
 }

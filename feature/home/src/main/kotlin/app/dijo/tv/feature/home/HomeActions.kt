@@ -12,6 +12,11 @@ class HomeActions(
     val toggleFavorite: (FavoriteRef) -> Unit = {},
     val openAllApps: () -> Unit = {},
     val closeAllApps: () -> Unit = {},
+    /** Hold OK on a Home favorite. */
+    val startEditing: (FavoriteRef) -> Unit = {},
+    val editPickUpOrDrop: (Int) -> Unit = {},
+    val editMove: (Int) -> Unit = {},
+    val editRemove: (Int) -> Unit = {},
 )
 
 /**
@@ -22,4 +27,6 @@ sealed interface PreviewFocus {
     data class Favorite(val index: Int) : PreviewFocus
     data object AllAppsButton : PreviewFocus
     data class Drawer(val key: String) : PreviewFocus
+    data class EditRemove(val index: Int) : PreviewFocus
+    data object EditAdd : PreviewFocus
 }
