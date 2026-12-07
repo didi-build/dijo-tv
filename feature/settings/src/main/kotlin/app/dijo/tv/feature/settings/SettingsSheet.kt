@@ -48,8 +48,8 @@ import java.time.ZoneId
 
 /**
  * The Settings sheet on the right (canvas board "Settings sheet"): the Network card, TV settings and
- * About and help tiles, and the update footer. [tvSettings] and [network] let the caller place focus:
- * TV settings when the sheet opens, the Network card when coming back from its page. Back is handled by the caller (see [SettingsRoute]).
+ * About and help tiles, and the update footer. [tvSettings], [network] and [about] let the caller place
+ * focus: TV settings when the sheet opens, the card or tile that opened a page when coming back from it. Back is handled by the caller (see [SettingsRoute]).
  */
 @Composable
 @Suppress("LongParameterList")
@@ -62,6 +62,7 @@ fun SettingsSheet(
     modifier: Modifier = Modifier,
     tvSettings: FocusRequester = remember { FocusRequester() },
     network: FocusRequester = remember { FocusRequester() },
+    about: FocusRequester = remember { FocusRequester() },
     previewFocus: SettingsFocus? = null,
 ) {
     SideSheet(modifier, spacing = 16.cdp, bottom = 36.cdp) {
@@ -88,7 +89,7 @@ fun SettingsSheet(
                 DijoIcons.Help, "About and help", "Switch back to Google TV",
                 onClick = actions.openAbout,
                 previewFocused = previewFocus == SettingsFocus.ABOUT,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).focusRequester(about),
             )
         }
         Spacer(Modifier.weight(1f))
@@ -109,7 +110,7 @@ fun SettingsSheet(
 
 /** Focused: a 3 px white border, a brighter fill and a soft shadow, like a focused favorite. */
 @Composable
-private fun Modifier.settingsSurface(focused: Boolean, radius: Dp, rest: Color, restBorder: Color): Modifier {
+internal fun Modifier.settingsSurface(focused: Boolean, radius: Dp, rest: Color, restBorder: Color): Modifier {
     val shape = RoundedCornerShape(radius)
     return this
         .then(if (focused) Modifier.dropShadow(radius, 31.cdp, 0.cdp, 16.cdp, 0.35f) else Modifier)

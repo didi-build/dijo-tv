@@ -109,4 +109,26 @@ class SettingsScreenshotTest {
     /** Down from the tiles: the footer's button, and Install when an update is ready. */
     @Test fun checkForUpdatesFocused() = snap(focus = SettingsFocus.FOOTER)
     @Test fun installFocused() = snap(update = UpdateStatus.ReadyToInstall("1.1.0"), focus = SettingsFocus.FOOTER)
+
+    private val deviceLine = "BRAVIA K-55XR8B \u00B7 Android TV 14 \u00B7 device 4F2A"
+
+    @Test fun about() = backdrop {
+        AboutPage("1.0.0", deviceLine, onSwitchBack = {}, modifier = Modifier.align(Alignment.CenterEnd), previewFocused = true)
+    }
+
+    /** Paparazzi can't draw a dialog window, so the backdrop and card are drawn in place. */
+    @Test fun switchBackConfirm() = backdrop {
+        AboutPage("1.0.0", deviceLine, onSwitchBack = {}, modifier = Modifier.align(Alignment.CenterEnd))
+        DialogBackdrop(scrim = 0.6f) { SwitchBackDialog(onKeep = {}, onSwitchBack = {}, previewFocus = DialogFocus.FIRST) }
+    }
+
+    /** Over the ambient background: Home's screenshots live in `:feature:home`. */
+    @Test fun comeBack() = paparazzi.snapshot {
+        DijoTheme {
+            Box(Modifier.fillMaxSize()) {
+                AmbientBackground(timeSeconds = 4f)
+                DialogBackdrop(scrim = 0.7f) { ComeBackDialog(onMakeHome = {}, onLookAround = {}, previewFocus = DialogFocus.FIRST) }
+            }
+        }
+    }
 }

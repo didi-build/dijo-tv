@@ -55,4 +55,14 @@ class SettingsTextTest {
         assertEquals("64%", SettingsText.percent(0.64f))
         assertEquals("1.1.0 is ready to install", SettingsText.readyTitle("1.1.0"))
     }
+
+    @Test fun `device line names the model, Android version and a short code for the TV`() {
+        // SHA-256("abc123") starts 6ca1.
+        assertEquals("BRAVIA K-55XR8B \u00B7 Android TV 14 \u00B7 device 6CA1", SettingsText.deviceLine("BRAVIA K-55XR8B", "14", "abc123"))
+    }
+
+    @Test fun `device line leaves out what the TV does not say`() {
+        assertEquals("BRAVIA K-55XR8B \u00B7 Android TV 14", SettingsText.deviceLine("BRAVIA K-55XR8B", "14", null))
+        assertEquals("Android TV 14", SettingsText.deviceLine(" ", "14", ""))
+    }
 }

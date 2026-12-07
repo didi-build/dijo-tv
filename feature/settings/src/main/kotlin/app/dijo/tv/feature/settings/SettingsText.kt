@@ -2,6 +2,7 @@ package app.dijo.tv.feature.settings
 
 import app.dijo.tv.core.model.UpdateStatus
 import app.dijo.tv.core.network.Connectivity
+import java.security.MessageDigest
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -29,6 +30,23 @@ object SettingsText {
 
     /** "dijo-tv 1.0.0" above the footer line. */
     fun version(version: String) = "dijo-tv $version"
+
+    /**
+     * "BRAVIA K-55XR8B · Android TV 14 · device 4F2A": what support needs to know. The device code is
+     * the start of a hash of the TV's Android ID, enough to tell two TVs apart without showing the ID.
+     */
+    fun deviceLine(model: String, release: String, androidId: String?): String {
+        val parts = listOfNotNull(
+            model.trim().ifEmpty { null },
+            "Android TV ${release.trim()}".takeIf { release.isNotBlank() },
+            androidId?.takeIf { it.isNotBlank() }?.let { "device ${deviceCode(it)}" },
+        )
+        return parts.joinToString(" \u00B7 ")
+    }
+
+    private fun deviceCode(androidId: String): String =
+        MessageDigest.getInstance("SHA-256").digest(androidId.toByteArray()).take(2)
+            .joinToString("") { "%02X".format(Locale.ROOT, it) }
 
     /** The line under the version while up to date: "Up to date · checked today at 6:02". */
     fun upToDate(status: UpdateStatus.UpToDate, offline: Boolean, now: Instant, zone: ZoneId, use24Hour: Boolean): String {

@@ -22,7 +22,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
-import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import app.dijo.tv.core.designsystem.DijoColors
 import app.dijo.tv.core.designsystem.DijoIcons
@@ -62,11 +61,7 @@ fun NetworkPage(
 ) {
     val rows = NetworkText.rows(state, now, zone, use24Hour)
     SideSheet(modifier, spacing = 14.cdp, top = 30.cdp, bottom = 32.cdp) {
-        // A reminder of where Back goes, not a button: Back on the remote does it.
-        Row(horizontalArrangement = Arrangement.spacedBy(6.cdp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(DijoIcons.ChevronLeft, contentDescription = null, tint = DijoColors.TextMuted, modifier = Modifier.size(16.cdp))
-            Text("Settings", style = dijoText(DijoText.CaptionStrong), color = DijoColors.TextMuted)
-        }
+        BackHint()
         Text("Network", style = dijoText(DijoText.SheetTitle), color = DijoColors.TextPrimary, modifier = Modifier.padding(bottom = 4.cdp))
         Text(
             NetworkText.summary(state, rows),

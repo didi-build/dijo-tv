@@ -28,14 +28,14 @@ import app.dijo.tv.core.designsystem.dijoText
 import app.dijo.tv.core.designsystem.dropShadow
 
 /**
- * A pill button with an icon (canvas: Settings footer, Network page). Focused: a 3 px white border,
+ * A pill button, usually with an icon (canvas: Settings footer, Network page, dialogs). Focused: a 3 px white border,
  * by default the focused fill and white content, and with [shadow] a soft shadow below.
  */
 @Composable
 @Suppress("LongParameterList")
 internal fun PillButton(
     label: String,
-    icon: ImageVector,
+    icon: ImageVector?,
     onClick: () -> Unit,
     previewFocused: Boolean,
     padStart: Int,
@@ -50,6 +50,7 @@ internal fun PillButton(
     focusedContent: Color = Color.White,
     bold: Boolean = false,
     shadow: Boolean = false,
+    textStyle: DijoText = if (bold) DijoText.CardLabelStrong else DijoText.Button,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused = (interaction.collectIsFocusedAsState().value || previewFocused) && enabled
@@ -68,8 +69,8 @@ internal fun PillButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val color = if (focused) focusedContent else content
-        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.cdp))
-        Text(label, style = dijoText(if (bold) DijoText.CardLabelStrong else DijoText.Button), color = color)
+        if (icon != null) Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.cdp))
+        Text(label, style = dijoText(textStyle), color = color)
     }
 }
 

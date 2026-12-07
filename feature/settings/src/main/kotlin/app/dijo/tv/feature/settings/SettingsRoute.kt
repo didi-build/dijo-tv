@@ -25,6 +25,7 @@ import app.dijo.tv.data.config.ConfigState
 import app.dijo.tv.data.update.Updates
 import app.dijo.tv.data.weather.WeatherState
 import app.dijo.tv.data.weather.shownWeather
+import app.dijo.tv.system.homecapture.HomeCapture
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -45,15 +46,19 @@ class SettingsDependencies(
     val syncNow: suspend () -> Unit,
     /** The installed version, "1.0.0". */
     val version: String,
+    /** "BRAVIA K-55XR8B · Android TV 14 · device 4F2A", for support (see [SettingsText.deviceLine]). */
+    val deviceLine: String,
+    /** Switch back to Google TV. */
+    val homeCapture: HomeCapture,
 )
 
-/** The pages inside the Settings sheet. About and help arrives in M4 step 3. */
-private enum class Page { SHEET, NETWORK }
+/** The pages inside the Settings sheet. */
+private enum class Page { SHEET, NETWORK, ABOUT }
 
 /**
  * Settings wired to the TV. Back goes from a page to the sheet, then closes it ([onClose]). Focus
  * lands on TV settings when the sheet opens, on the primary button of a page, and back on the card
- * that opened the page when returning.
+ * that opened the page when returning. Switch back asks first; confirming closes Settings.
  */
 @Composable
 @Suppress("LongMethod")
@@ -76,6 +81,10 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
     val tvSettings = remember { FocusRequester() }
     val networkCard = remember { FocusRequester() }
     val networkPrimary = remember { FocusRequester() }
+    val aboutTile = remember { FocusRequester() }
+    val switchBack = remember { FocusRequester() }
+    val keep = remember { FocusRequester() }
+    var confirming by rememberSaveable { mutableStateOf(false) }
 
     BackHandler {
         if (page == Page.SHEET) {
@@ -87,8 +96,13 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
     }
     LaunchedEffect(page) {
         when (page) {
-            Page.SHEET -> (if (returningFrom == Page.NETWORK) networkCard else tvSettings).requestWhenAttached()
+            Page.SHEET -> when (returningFrom) {
+                Page.NETWORK -> networkCard
+                Page.ABOUT -> aboutTile
+                else -> tvSettings
+            }.requestWhenAttached()
             Page.NETWORK -> networkPrimary.requestWhenAttached()
+            Page.ABOUT -> switchBack.requestWhenAttached()
         }
     }
 
@@ -102,6 +116,7 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
                 SettingsActions(
                     openNetwork = { page = Page.NETWORK },
                     openTvSettings = { context.openSystemSettings(Settings.ACTION_SETTINGS) },
+                    openAbout = { page = Page.ABOUT },
                     checkForUpdates = { scope.launch { deps.updates.checkNow() } },
                     install = deps.updates::install,
                 )
@@ -109,6 +124,7 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
             modifier = modifier,
             tvSettings = tvSettings,
             network = networkCard,
+            about = aboutTile,
         )
         Page.NETWORK -> NetworkPage(
             NetworkUiState(
@@ -142,6 +158,32 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
             modifier = modifier,
             primary = networkPrimary,
         )
+        Page.ABOUT -> AboutPage(
+            version = deps.version,
+            deviceLine = deps.deviceLine,
+            onSwitchBack = { confirming = true },
+            modifier = modifier,
+            switchBack = switchBack,
+        )
+    }
+
+    if (confirming) {
+        val keepDijo = {
+            confirming = false
+            scope.launch { switchBack.requestWhenAttached() }
+            Unit
+        }
+        ScrimDialog(scrim = 0.6f, onDismiss = keepDijo, initialFocus = keep) {
+            SwitchBackDialog(
+                onKeep = keepDijo,
+                onSwitchBack = {
+                    confirming = false
+                    deps.homeCapture.switchBack()
+                    onClose()
+                },
+                keep = keep,
+            )
+        }
     }
 }
 
