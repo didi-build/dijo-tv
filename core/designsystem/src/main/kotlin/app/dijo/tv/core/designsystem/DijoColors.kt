@@ -7,7 +7,8 @@ object DijoColors {
     val Background = Color(0xFF0B0F1A)
     val Sheet = Color(0xFF121726)
     val Dialog = Color(0xFF161C2D)
-    val Scrim = Color(0x8C05070E)
+    val ScrimBase = Color(0xFF05070E)
+    val Scrim = ScrimBase.copy(alpha = 0.55f)
 
     val TextPrimary = Color(0xFFF2F4F8)
     val TextOnSurface = Color(0xFFE6EAF3)
@@ -26,8 +27,28 @@ object DijoColors {
     val UpdateBlue = Color(0xFF8EA8FF)
     val UpdateBlueSurface = Color(0xFF1E2A4D)
     val OnUpdateBlue = Color(0xFF0B1230)
+    val UpdateBlueOutline = Color(0xFF8EA8FF).copy(alpha = 0.45f)
+    val OnUpdateBlueSurface = Color(0xFFDCE5FF)
+    val OnUpdateBlueSurfaceMuted = Color(0xFFAEBCE6)
     val Online = Color(0xFF5BD6A5)
     val Idle = Color(0xFF8B93A8)
+
+    /** Connected, but GitHub does not answer: not on the canvas, so a calm amber rather than an alarm. */
+    val Limited = Color(0xFFE8C27A)
+
+    val SettingsTile = Color.White.copy(alpha = 0.05f)
+    val ProgressCard = Color.White.copy(alpha = 0.04f)
+    val Divider = Color.White.copy(alpha = 0.08f)
+    val RowDivider = Color.White.copy(alpha = 0.07f)
+    val OverlineText = Color(0xFF7E879C)
+    val DialogBody = Color(0xFFB4BCCD)
+    val DialogNote = Color(0xFF8B93A8)
+    val DialogOutline = Color.White.copy(alpha = 0.12f)
+    val TipChip = Color.White.copy(alpha = 0.08f)
+    val TipChipOutline = Color.White.copy(alpha = 0.12f)
+    val LogoText = Color(0xFFF2EEFB)
+    val LogoStart = Color(0xFF3B2E5C)
+    val LogoEnd = Color(0xFF1E2A4D)
 
     val FavoriteStar = Color(0xFFFFD27A)
     val DrawerTile = Color.White.copy(alpha = 0.06f)

@@ -8,15 +8,12 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
@@ -29,23 +26,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
+import app.dijo.tv.core.designsystem.requestWhenAttached
 import app.dijo.tv.core.designsystem.DijoColors
 import app.dijo.tv.core.designsystem.DijoIcons
 import app.dijo.tv.core.designsystem.DijoMetrics
 import app.dijo.tv.core.designsystem.DijoText
+import app.dijo.tv.core.designsystem.SideSheet
 import app.dijo.tv.core.designsystem.cdp
 import app.dijo.tv.core.designsystem.dijoText
-import app.dijo.tv.core.designsystem.dropShadow
 
 /** Six grid columns: apps take two (three across), inputs take three (two across), headings all six. */
 private const val COLUMNS = 6
@@ -66,16 +61,7 @@ internal fun AllAppsDrawer(
     val firstKey = listOf("Recent" to state.recent, "All apps" to state.apps, "Inputs" to state.inputs)
         .firstOrNull { it.second.isNotEmpty() }
         ?.let { (title, items) -> itemKey(title, items.first()) }
-    Column(
-        modifier
-            .width(DijoMetrics.SHEET_WIDTH.cdp)
-            .fillMaxHeight()
-            .dropShadow(0.cdp, blur = 51.cdp, offsetX = (-30).cdp, offsetY = 0.cdp, alpha = 0.45f)
-            .background(DijoColors.Sheet)
-            .leftHairline(1.cdp)
-            .padding(start = 40.cdp, end = 40.cdp, top = 34.cdp),
-        verticalArrangement = Arrangement.spacedBy(12.cdp),
-    ) {
+    SideSheet(modifier) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("Apps", style = dijoText(DijoText.SheetTitle), color = DijoColors.TextPrimary, modifier = Modifier.alignByBaseline())
             Text(
@@ -138,10 +124,6 @@ private fun LazyGridScope.section(
 
 /** The same app can be in Recent and in All apps, so a button's key carries its section. */
 internal fun itemKey(section: String, item: DrawerItem): String = "$section:${item.ref.key}"
-
-private fun Modifier.leftHairline(width: Dp): Modifier = drawBehind {
-    drawLine(DijoColors.Hairline, Offset(0f, 0f), Offset(0f, size.height), width.toPx())
-}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

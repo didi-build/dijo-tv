@@ -4,4 +4,5 @@ plugins {
 
 // The accessibility service that brings dijo-tv forward on Home.
 dependencies {
+    implementation(libs.kotlinx.coroutines.core)
 }

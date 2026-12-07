@@ -1,6 +1,8 @@
 package app.dijo.tv
 
 import android.app.Application
+import android.os.Build
+import android.provider.Settings
 import app.dijo.tv.core.network.AndroidNetworkMonitor
 import app.dijo.tv.core.network.Connectivity
 import app.dijo.tv.core.network.NetworkMonitor
@@ -13,13 +15,21 @@ import app.dijo.tv.data.config.builtInConfigText
 import app.dijo.tv.data.favorites.StoredFavorites
 import app.dijo.tv.data.favorites.StoredRecentApps
 import app.dijo.tv.data.favorites.homeStore
+import app.dijo.tv.data.update.NoReleasesYet
+import app.dijo.tv.data.update.Updates
 import app.dijo.tv.data.weather.FileWeatherCache
 import app.dijo.tv.data.weather.WeatherRepository
 import app.dijo.tv.data.weather.WeatherSync
 import app.dijo.tv.feature.home.HomeDependencies
+import app.dijo.tv.feature.settings.SettingsDependencies
+import app.dijo.tv.feature.settings.SettingsText
+import app.dijo.tv.system.homecapture.HomeCapture
+import app.dijo.tv.system.homecapture.HomeCaptureUntilM5
 import app.dijo.tv.system.tv.NotYetSupportedInputs
 import app.dijo.tv.system.tv.PackageManagerTvApps
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.StateFlow
@@ -57,6 +67,9 @@ class DijoApp : Application() {
         WeatherSync(weather, config.state.map { it.config.weather }.distinctUntilChanged(), network.networkUp)
     }
 
+    /** Until M5 there is nothing to download: see [NoReleasesYet]. */
+    val updates: Updates by lazy { NoReleasesYet() }
+
     /** Online, Limited or Offline: Android's network plus whether GitHub answered last time. */
     val connectivity: StateFlow<Connectivity> by lazy {
         connectivityFlow(network.networkUp, config.state.map { it.githubReachable != false })
@@ -72,6 +85,36 @@ class DijoApp : Application() {
             config = config.state,
             connectivity = connectivity,
             weather = weather.state,
+            updates = updates.status,
         )
+    }
+
+    val settings: SettingsDependencies by lazy {
+        SettingsDependencies(
+            connectivity = connectivity,
+            networkKind = network.kind,
+            offlineSince = network.offlineSince,
+            config = config.state,
+            weather = weather.state,
+            updates = updates,
+            syncNow = ::syncNow,
+            version = BuildConfig.VERSION_NAME,
+            deviceLine = SettingsText.deviceLine(
+                Build.MODEL,
+                Build.VERSION.RELEASE,
+                Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID),
+            ),
+            homeCapture = homeCapture,
+        )
+    }
+
+    /** Whether the Home button opens dijo-tv. A stand-in until the accessibility service lands in M5. */
+    val homeCapture: HomeCapture by lazy { HomeCaptureUntilM5(this) }
+
+    /** Settings › Network's Sync now / Try again: everything that uses the internet, at once. */
+    private suspend fun syncNow() = coroutineScope {
+        launch { config.refresh() }
+        launch { weather.refresh(config.state.value.config.weather) }
+        launch { updates.checkNow() }
     }
 }

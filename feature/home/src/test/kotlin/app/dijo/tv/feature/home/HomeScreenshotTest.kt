@@ -63,6 +63,9 @@ class HomeScreenshotTest {
     /** Up from Crave: its remove badge focused. */
     @Test fun editRemoveFocused() = snap(snow, focus = PreviewFocus.EditRemove(4), edit = EditUiState(CanvasFavorites))
 
+    /** Right from All apps: the gear focused. */
+    @Test fun settingsButtonFocused() = snap(snow, focus = PreviewFocus.SettingsButton)
+
     /** Up from the favorites row: the All apps button focused. */
     @Test fun allAppsButtonFocused() = snap(snow, focus = PreviewFocus.AllAppsButton)
 
