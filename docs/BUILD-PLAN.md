@@ -76,6 +76,18 @@ Buffer: Dec 24. Nothing new ships on Christmas Day.
 - About and help page, Switch back confirm (Keep is the default), and the Come back screen.
 - **Done when:** every Settings board on the canvas can be reached with the remote and matches the design.
 
+**How it is built (planned Dec 7):**
+
+- `:feature:settings` never depends on `:feature:home` (same layer). Home gets the sheet as a slot: `HomeRoute(deps, settings = { onClose -> SettingsRoute(...) })`, filled in by `:app`.
+- What M5 delivers is behind interfaces now, with honest stand-ins: `UpdateStatus` (up to date, downloading, ready) comes from `:data:update`, which reports "up to date" until M5; `HomeCapture` (is it on, switch back, open Accessibility settings) comes from `:system:homecapture`, which reports "on" until M5. Screenshots cover every state from given values.
+- Real now: Sony settings and Wi-Fi settings intents, the config and weather status, Sync now, the version and the device line.
+
+**Steps:**
+
+1. **Settings sheet.** Gear opens it over Home; Back closes it and focus returns to the gear. Network card (summary from connectivity), TV settings tile (opens Sony settings), About and help tile, update footer in all three states. Screenshots: Settings, Settings offline, downloading, ready to install.
+2. **Network page.** Four rows (Internet, Home screen setup, Updates, Weather) with status from the real config, weather and connectivity state; Sync now (online) / Try again (offline) refreshes config and weather; Wi-Fi settings. Screenshots online and offline.
+3. **About and help, Switch back, Come back.** Version, remote tips, device line; Switch back opens the confirm with Keep focused, then calls `HomeCapture.switchBack()`; the Come back screen shows when dijo-tv is opened while Home capture is off. Screenshots of all three.
+
 ### M5. System integration (needs spike results)
 
 - `:system:homecapture`: the Home capture method Spike 002 proves. Switch back calls `disableSelf()`. Come back opens Accessibility settings.
