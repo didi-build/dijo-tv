@@ -11,9 +11,7 @@ import app.dijo.tv.core.model.WeatherCondition
 import app.dijo.tv.core.model.WeatherNow
 import app.dijo.tv.feature.home.HomeRoute
 import app.dijo.tv.feature.home.HomeUiState
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.time.Duration
 
 /**
  * Single Activity. Favorites, Recent, installed apps and the config are real; the header's weather
@@ -32,26 +30,14 @@ class MainActivity : ComponentActivity() {
         syncConfigWhileVisible()
     }
 
-    /**
-     * Config fetch schedule (ARCHITECTURE.md 8.1): on start and on every return to Home if GitHub has
-     * not answered for 5 minutes, then every 30 minutes while Home is on screen. Fetching on network
-     * return and "Sync now" come with the connectivity state and Settings.
-     */
+    /** Fetches the config on its schedule while Home is on screen (see [app.dijo.tv.data.config.ConfigSync]). */
     private fun syncConfigWhileVisible() {
         lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                app.config.refreshIfOlderThan(STALE_AFTER)
-                while (true) {
-                    delay(SYNC_EVERY.toMillis())
-                    app.config.refresh()
-                }
-            }
+            repeatOnLifecycle(Lifecycle.State.STARTED) { app.configSync.run() }
         }
     }
 
     private companion object {
         val SampleState = HomeUiState(weather = WeatherNow(WeatherCondition.SNOW, -3, "Light snow"))
-        val STALE_AFTER: Duration = Duration.ofMinutes(5)
-        val SYNC_EVERY: Duration = Duration.ofMinutes(30)
     }
 }

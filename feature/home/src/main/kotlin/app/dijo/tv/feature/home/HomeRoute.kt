@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import app.dijo.tv.core.model.FavoriteRef
+import app.dijo.tv.core.network.Connectivity
 import app.dijo.tv.data.config.ConfigState
 import app.dijo.tv.data.favorites.FavoritesRepository
 import app.dijo.tv.data.favorites.RecentApps
@@ -33,6 +34,8 @@ class HomeDependencies(
     val tvInputs: TvInputs,
     /** The config from GitHub (cached): inputs and their names come from here. */
     val config: StateFlow<ConfigState>,
+    /** Only Offline shows on Home, as the header pill (ARCHITECTURE.md 9.2). */
+    val connectivity: StateFlow<Connectivity>,
 )
 
 /** An Edit favorites session in progress, plus what it needs to save correctly on Done. */
@@ -56,6 +59,7 @@ fun HomeRoute(header: HomeUiState, deps: HomeDependencies) {
     val stored by deps.favorites.favorites.collectAsState(initial = null)
     val config by deps.config.collectAsState()
     val inputs = config.config.inputs
+    val connectivity by deps.connectivity.collectAsState()
     val recent by deps.recent.recent.collectAsState(initial = emptyList())
     val installed by produceState<List<TvApp>?>(null, deps.tvApps) {
         value = withContext(Dispatchers.Default) { deps.tvApps.installed() }
@@ -132,5 +136,5 @@ fun HomeRoute(header: HomeUiState, deps: HomeDependencies) {
             }
         }
     }
-    HomeScreen(state = header.copy(favorites = tiles), allApps = allApps, edit = edit, actions = actions)
+    HomeScreen(state = header.copy(favorites = tiles, isOffline = connectivity == Connectivity.OFFLINE), allApps = allApps, edit = edit, actions = actions)
 }

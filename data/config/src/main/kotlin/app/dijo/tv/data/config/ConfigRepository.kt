@@ -26,7 +26,16 @@ data class ConfigState(
     val origin: ConfigOrigin,
     val lastSuccess: Instant? = null,
     val lastError: String? = null,
+    /** False after a fetch that could not reach GitHub; null before the first fetch. Feeds Limited. */
+    val githubReachable: Boolean? = null,
 )
+
+/** How one fetch went. A rejected config still means GitHub was reachable. */
+sealed interface RefreshResult {
+    data object Updated : RefreshResult
+    data class Unreachable(val reason: String) : RefreshResult
+    data class Rejected(val errors: List<String>) : RefreshResult
+}
 
 /**
  * Cache first, then GitHub (ARCHITECTURE.md 8.1). The first value is ready on construction, from the
@@ -56,29 +65,35 @@ class ConfigRepository(
         state = _state.asStateFlow()
     }
 
-    /** Fetches now ("Sync now", app start, connectivity back). Returns the problem, or null on success. */
-    suspend fun refresh(): String? = mutex.withLock {
-        val error = when (val result = fetcher.get(url, etag)) {
-            is FetchResult.NotModified -> null
-            is FetchResult.Failed -> "Could not reach GitHub (${result.reason})"
-            is FetchResult.Ok -> when (val parsed = ConfigParser.parse(result.body)) {
-                is ConfigResult.Invalid -> "The config on GitHub has problems: ${parsed.errors.joinToString("; ")}"
+    /** Fetches now ("Sync now", app start, network back). */
+    suspend fun refresh(): RefreshResult = mutex.withLock {
+        val result = when (val fetched = fetcher.get(url, etag)) {
+            is FetchResult.NotModified -> RefreshResult.Updated
+            is FetchResult.Failed -> RefreshResult.Unreachable(fetched.reason)
+            is FetchResult.Ok -> when (val parsed = ConfigParser.parse(fetched.body)) {
+                is ConfigResult.Invalid -> RefreshResult.Rejected(parsed.errors)
                 is ConfigResult.Valid -> {
-                    cache.write(CachedConfig(result.body, result.etag))
-                    etag = result.etag
+                    cache.write(CachedConfig(fetched.body, fetched.etag))
+                    etag = fetched.etag
                     _state.update { it.copy(config = parsed.config, origin = ConfigOrigin.GITHUB) }
-                    null
+                    RefreshResult.Updated
                 }
             }
         }
         _state.update {
-            if (error == null) it.copy(lastSuccess = clock(), lastError = null) else it.copy(lastError = error)
+            when (result) {
+                RefreshResult.Updated -> it.copy(lastSuccess = clock(), lastError = null, githubReachable = true)
+                is RefreshResult.Unreachable ->
+                    it.copy(lastError = "Could not reach GitHub (${result.reason})", githubReachable = false)
+                is RefreshResult.Rejected ->
+                    it.copy(lastError = "The config on GitHub has problems: ${result.errors.joinToString("; ")}", githubReachable = true)
+            }
         }
-        error
+        result
     }
 
-    /** Fetches only if GitHub has not answered for [maxAge] (on every return to Home). */
-    suspend fun refreshIfOlderThan(maxAge: Duration): String? {
+    /** Fetches only if GitHub has not answered for [maxAge] (on every return to Home); null when skipped. */
+    suspend fun refreshIfOlderThan(maxAge: Duration): RefreshResult? {
         val last = _state.value.lastSuccess
         return if (last != null && Duration.between(last, clock()) < maxAge) null else refresh()
     }

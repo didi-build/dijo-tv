@@ -13,6 +13,7 @@ dependencies {
     implementation(project(":system:tv"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:model"))
+    implementation(project(":core:network"))
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.androidx.activity.compose)
 }

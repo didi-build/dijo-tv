@@ -8,7 +8,7 @@ import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -42,7 +42,7 @@ class ConfigRepositoryTest {
     @Test fun `a valid fetch is used, cached, and loaded first on the next start`() = runBlocking {
         server.enqueue(MockResponse().setBody(edited("from-github")).setHeader("ETag", "\"v2\""))
         val first = repo()
-        assertNull(first.refresh())
+        assertEquals(RefreshResult.Updated, first.refresh())
         assertEquals("from-github", first.state.value.config.configVersion)
         assertEquals(ConfigOrigin.GITHUB, first.state.value.origin)
 
@@ -58,7 +58,7 @@ class ConfigRepositoryTest {
 
         server.enqueue(MockResponse().setResponseCode(304))
         val restarted = repo()
-        assertNull(restarted.refresh())
+        assertEquals(RefreshResult.Updated, restarted.refresh())
         assertEquals("\"v2\"", server.takeRequest().getHeader("If-None-Match"))
         assertEquals("v2", restarted.state.value.config.configVersion)
         assertEquals(now, restarted.state.value.lastSuccess)
@@ -69,8 +69,9 @@ class ConfigRepositoryTest {
         val repo = repo()
         repo.refresh()
         server.enqueue(MockResponse().setBody(builtIn.replace("\"hdmiPort\": 3", "\"hdmiPort\": 42")))
-        val error = repo.refresh()
-        assertNotNull(error)
+        assertTrue(repo.refresh() is RefreshResult.Rejected)
+        assertEquals(true, repo.state.value.githubReachable) // GitHub answered; the file was the problem
+        assertNotNull(repo.state.value.lastError)
         assertEquals("good", repo.state.value.config.configVersion)
         assertEquals("good", repo().state.value.config.configVersion) // the cache was not overwritten
     }
@@ -78,10 +79,10 @@ class ConfigRepositoryTest {
     @Test fun `a network failure keeps the config and records the error`() = runBlocking {
         server.enqueue(MockResponse().setResponseCode(500))
         val repo = repo()
-        val error = repo.refresh()
-        assertEquals("Could not reach GitHub (HTTP 500)", error)
+        assertEquals(RefreshResult.Unreachable("HTTP 500"), repo.refresh())
         assertEquals(ConfigOrigin.BUILT_IN, repo.state.value.origin)
-        assertEquals(error, repo.state.value.lastError)
+        assertEquals("Could not reach GitHub (HTTP 500)", repo.state.value.lastError)
+        assertEquals(false, repo.state.value.githubReachable)
     }
 
     @Test fun `a broken cache file falls back to the built-in config`() {

@@ -14,6 +14,7 @@ dependencies {
     implementation(project(":core:network"))
     implementation(libs.kotlinx.coroutines.core)
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
 
 tasks.withType<Test>().configureEach {

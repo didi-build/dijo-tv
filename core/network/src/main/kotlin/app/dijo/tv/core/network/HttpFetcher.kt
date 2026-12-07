@@ -41,11 +41,14 @@ class OkHttpFetcher(private val client: OkHttpClient = defaultClient()) : HttpFe
     companion object {
         private const val HTTP_NOT_MODIFIED = 304
 
-        /** Short timeouts: the TV shows cached data meanwhile, so a slow network should fail fast and retry. */
+        /**
+         * Short timeouts (ARCHITECTURE.md 9.3): the TV shows cached data meanwhile, so a slow network
+         * should fail fast and retry.
+         */
         fun defaultClient(): OkHttpClient = OkHttpClient.Builder()
-            .connectTimeout(10, TimeUnit.SECONDS)
-            .readTimeout(15, TimeUnit.SECONDS)
-            .callTimeout(30, TimeUnit.SECONDS)
+            .connectTimeout(5, TimeUnit.SECONDS)
+            .readTimeout(10, TimeUnit.SECONDS)
+            .callTimeout(20, TimeUnit.SECONDS)
             .build()
     }
 }
