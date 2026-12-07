@@ -210,7 +210,7 @@ No tile needed. Google Cast is built into the TV and works from phones at any ti
 - Nothing in it is secret. The repo is public.
 - When it fetches: on app start, on every return to Home if the last check is older than 5 minutes, every 30 minutes while the screen is visible, when connectivity comes back, and on "Sync now" in Settings › Network.
 
-### 8.2 Schema (v1, illustrative)
+### 8.2 Schema (v1)
 
 ```json
 {
@@ -240,7 +240,7 @@ No tile needed. Google Cast is built into the TV and works from phones at any ti
 }
 ```
 
-Package names and coordinates are confirmed during the build; the values above are placeholders.
+The live file is [`tv-config/config.json`](../tv-config/config.json), with its rules in [`config.schema.json`](../tv-config/config.schema.json) and in `:core:model` (`ConfigParser`). The Dijo Games package and the weather coordinates are still placeholders there.
 
 ### 8.3 Validation and versioning
 

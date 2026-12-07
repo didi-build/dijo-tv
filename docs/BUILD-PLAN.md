@@ -27,7 +27,7 @@ Each milestone ends with something you can see working. Order matters: each one 
 |---|---|---|---|---|
 | M0 | Docs match the design | Architecture describes the screens on the canvas | D1, D2 | Done Dec 7 |
 | M1 | Foundation | Empty app builds in CI, design tokens in code | M0 | Done Dec 7 (signing key moved to M6) |
-| M2 | Home screen (local data) | Home, All apps drawer and Edit favorites run on the emulator from a bundled config | M1 | Dec 9–11 |
+| M2 | Home screen (local data) | Home, All apps drawer and Edit favorites run on the emulator from a bundled config | M1 | Code done Dec 7 (remote checks on the TV list) |
 | M3 | Config and resilience | Home renders from the cached GitHub config; offline state works | M2 | Dec 11–13 |
 | M4 | Settings | Settings sheet, Network, About and help, Switch back and Come back screens | M3 | Dec 13–15 |
 | M5 | System integration | Home capture, input switching and background updates, built on spike results | M4, spike visit | Dec 15–17 |
@@ -61,11 +61,11 @@ Buffer: Dec 24. Nothing new ships on Christmas Day.
 
 ### M3. Config and resilience
 
-- `:core:model` schema v1 and validation (pure Kotlin, unit tested). Unknown types are skipped.
+- `:core:model` schema v1 and validation (pure Kotlin, unit tested). Unknown types are skipped. *(Step 1, done Dec 7.)*
 - `:data:config`: cache first, ETag, keeps the last good config.
 - `:core:network` connectivity state (Online, Limited, Offline).
 - Offline home: the pill and "3 h ago" weather.
-- `tv-config/config.json` and its JSON Schema in this repo; CI validates the config on every push.
+- `tv-config/config.json` and its JSON Schema in this repo; CI validates the config on every push. *(Step 1, done Dec 7: checked by the JSON Schema and by the app's own parser.)*
 - Tested against a fake HTTP server (MockWebServer).
 - **Done when:** with the network off, the app opens instantly from cache, matches the Offline board, and recovers on its own when the network returns.
 
