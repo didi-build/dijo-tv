@@ -31,7 +31,7 @@ Each milestone ends with something you can see working. Order matters: each one 
 | M3 | Config and resilience | Home renders from the cached GitHub config; offline state works | M2 | Done Dec 7 |
 | M4 | Settings | Settings sheet, Network, About and help, Switch back and Come back screens | M3 | Done Dec 7 (remote checks on the TV list) |
 | M5 | System integration | Home capture, input switching and background updates, built on spike results | M4, spike visit | Dec 15–17 |
-| M6 | Release pipeline | Pushing a tag publishes a signed release the emulator installs | M1, D4 | Dec 14–17 (parallel) |
+| M6 | Release pipeline | Pushing a tag publishes a signed release a device installs | M1, D4 | Steps 1–2 done Dec 7 (`v1.0.0` live); step 3 needs the TV |
 | M7 | Hardening and install | On-device checklist passed, installed on Kojo's TV, handover note | M5, M6 | Dec 18–23 |
 
 Buffer: Dec 24. Nothing new ships on Christmas Day.
@@ -111,8 +111,8 @@ Buffer: Dec 24. Nothing new ships on Christmas Day.
 
 **How it is built (planned Dec 7, moved ahead of M5 step 3):** remote updates only reach a dijo-tv installed with the release key, so the sooner a release-signed build is on the TV, the sooner every fix ships without a visit.
 
-1. **Release workflow.** `release.yml` on tags `vX.Y.Z` (full release) and `vX.Y.Z-label` (pre-release, never "latest", so the TV never sees it): the same checks as CI, a release build signed with the key from secrets, the signature checked, `update.json` written by a tested Gradle task from the same version the APK carries, then a GitHub Release with both files. Fails with a clear message while the key is missing. Proven here with a throwaway key; never the real one.
-2. **Release key.** Generated on your computer (never in a cloud session), saved in GitHub secrets, a password manager and one offline copy. Then a pre-release tag proves the pipeline end to end.
+1. **Release workflow.** `release.yml` on tags `vX.Y.Z` (full release) and `vX.Y.Z-label` (pre-release, never "latest", so the TV never sees it): the same checks as CI, a release build signed with the key from secrets, the signature checked, `update.json` written by a tested Gradle task from the same version the APK carries, then a GitHub Release with both files. Fails with a clear message while the key is missing. Proven here with a throwaway key; never the real one. *(Done Dec 7.)*
+2. **Release key.** Generated on your computer (never in a cloud session), saved in GitHub secrets, a password manager and one offline copy. Then a pre-release tag proves the pipeline end to end. *(Done Dec 7: key made with `scripts/new-release-key.ps1`; fingerprint `41c89b84…51c3f1` pinned and cross-checked between the backup and the APK GitHub built. `v1.0.0-rc1` found a bug in the signature check (GitHub's newer apksigner prints a different label), fixed and proven by `v1.0.0-rc2`. `v1.0.0` published as the first full release.)*
 3. **First release and update cycle.** `v1.0.0` installed on the TV (with Kojo's OK), then `v1.0.1` published: the TV downloads it quietly, shows the dot, and installs it. This is also the first run of a release (shrunk) build on a real device.
 
 ### M7. Hardening and install

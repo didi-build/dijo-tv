@@ -6,6 +6,7 @@ How a new version reaches Kojo's TV, and how the release key is made and kept. S
 
 1. Merge to `main` with CI green.
 2. Tag and push: `git tag v1.0.1 && git push origin v1.0.1`.
+   Or without a local clone (also how Claude's cloud sessions hand it over, since they can't push tags): `gh api repos/didi-build/dijo-tv/git/refs -f ref=refs/tags/v1.0.1 -f sha=<commit on main>`.
 3. The **Release** workflow runs the same checks as CI, builds a release APK signed with the release key, checks it was signed by the pinned key, writes `update.json`, and publishes a GitHub Release with both files.
 4. The TV checks every 12 hours (or right away with Settings › Check for updates), downloads quietly, and shows the gear dot. Kojo presses Install when he likes.
 
