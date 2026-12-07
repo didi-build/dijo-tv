@@ -1,7 +1,5 @@
 package app.dijo.tv.feature.home
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +25,7 @@ import app.dijo.tv.core.designsystem.DijoColors
 import app.dijo.tv.core.designsystem.DijoMetrics
 import app.dijo.tv.core.designsystem.DijoText
 import app.dijo.tv.core.designsystem.cdp
+import app.dijo.tv.core.designsystem.holdableClickable
 import app.dijo.tv.core.designsystem.dijoText
 
 /**
@@ -34,7 +33,7 @@ import app.dijo.tv.core.designsystem.dijoText
  * holding OK starts Edit favorites. The first tile takes focus when Home opens; coming back to the
  * row returns to the last tile focused.
  */
-@OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun FavoritesRow(
     tiles: List<FavoriteTile>,
@@ -70,11 +69,10 @@ internal fun FavoritesRow(
                     tile,
                     if (focused) TileLook.Focused else TileLook.Rest,
                     modifier = (if (index == 0) Modifier.focusRequester(first) else Modifier)
-                        .combinedClickable(
+                        .holdableClickable(
                             interaction,
-                            indication = null,
                             enabled = enabled,
-                            onLongClick = { onHold(tile) },
+                            onHold = { onHold(tile) },
                             onClick = { onOpen(tile) },
                         ),
                 )
