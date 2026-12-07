@@ -6,7 +6,11 @@ import androidx.activity.compose.setContent
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
 import app.dijo.tv.core.designsystem.DijoTheme
+import app.dijo.tv.core.designsystem.navigationSounds
 import app.dijo.tv.feature.home.HomeRoute
 import app.dijo.tv.feature.settings.ComeBackRoute
 import app.dijo.tv.feature.settings.SettingsRoute
@@ -20,8 +24,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             DijoTheme {
-                HomeRoute(app.home, settings = { onClose -> SettingsRoute(app.settings, onClose) })
-                ComeBackRoute(app.homeCapture)
+                Box(Modifier.fillMaxSize().navigationSounds()) {
+                    HomeRoute(app.home, settings = { onClose -> SettingsRoute(app.settings, onClose) })
+                    ComeBackRoute(app.homeCapture)
+                }
             }
         }
         syncWhileVisible()

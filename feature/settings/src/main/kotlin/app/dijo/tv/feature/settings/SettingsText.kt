@@ -57,6 +57,8 @@ object SettingsText {
         }
     }
 
+    const val CHECKING = "Looking for a newer version…"
+
     fun downloadingTitle(version: String) = "Getting dijo-tv $version ready"
     fun percent(progress: Float) = "${(progress.coerceIn(0f, 1f) * 100).toInt()}%"
     fun readyTitle(version: String) = "$version is ready to install"

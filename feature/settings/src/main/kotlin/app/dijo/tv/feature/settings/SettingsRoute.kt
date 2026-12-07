@@ -52,6 +52,9 @@ class SettingsDependencies(
     val homeCapture: HomeCapture,
 )
 
+/** How long Check for updates shows "Checking…" at least. */
+private const val MIN_CHECKING_MS = 900L
+
 /** The pages inside the Settings sheet. */
 private enum class Page { SHEET, NETWORK, ABOUT }
 
@@ -78,6 +81,7 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
     var page by rememberSaveable { mutableStateOf(Page.SHEET) }
     var returningFrom by remember { mutableStateOf<Page?>(null) }
     var syncing by remember { mutableStateOf(false) }
+    var checking by remember { mutableStateOf(false) }
     val tvSettings = remember { FocusRequester() }
     val networkCard = remember { FocusRequester() }
     val networkPrimary = remember { FocusRequester() }
@@ -108,7 +112,7 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
 
     when (page) {
         Page.SHEET -> SettingsSheet(
-            SettingsUiState(connectivity, config.lastSuccess, update, deps.version),
+            SettingsUiState(connectivity, config.lastSuccess, update, deps.version, checking = checking),
             now = now,
             zone = zone,
             use24Hour = use24Hour,
@@ -117,7 +121,21 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
                     openNetwork = { page = Page.NETWORK },
                     openTvSettings = { context.openSystemSettings(Settings.ACTION_SETTINGS) },
                     openAbout = { page = Page.ABOUT },
-                    checkForUpdates = { scope.launch { deps.updates.checkNow() } },
+                    checkForUpdates = {
+                        if (!checking) {
+                            scope.launch {
+                                checking = true
+                                try {
+                                    // At least a moment of "Checking…", so even an instant answer visibly registers.
+                                    val minimum = launch { delay(MIN_CHECKING_MS) }
+                                    deps.updates.checkNow()
+                                    minimum.join()
+                                } finally {
+                                    checking = false
+                                }
+                            }
+                        }
+                    },
                     install = { scope.launch { deps.updates.install() } },
                 )
             },

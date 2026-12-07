@@ -11,6 +11,8 @@ data class SettingsUiState(
     val lastSynced: Instant?,
     val update: UpdateStatus,
     val version: String,
+    /** Check for updates was pressed and the answer isn't in yet: the button spins. */
+    val checking: Boolean = false,
 )
 
 /** What the sheet's buttons do. Defaults do nothing, for screenshots. */

@@ -57,9 +57,10 @@ class SettingsScreenshotTest {
         update: UpdateStatus = UpdateStatus.UpToDate(checkedAt),
         synced: Duration = Duration.ofMinutes(2),
         focus: SettingsFocus = SettingsFocus.TV_SETTINGS,
+        checking: Boolean = false,
     ) = backdrop {
         SettingsSheet(
-            SettingsUiState(connectivity, now.minus(synced), update, "1.0.0"),
+            SettingsUiState(connectivity, now.minus(synced), update, "1.0.0", checking = checking),
             now = now,
             zone = zone,
             use24Hour = false,
@@ -108,6 +109,7 @@ class SettingsScreenshotTest {
 
     /** Down from the tiles: the footer's button, and Install when an update is ready. */
     @Test fun checkForUpdatesFocused() = snap(focus = SettingsFocus.FOOTER)
+    @Test fun checking() = snap(focus = SettingsFocus.FOOTER, checking = true)
     @Test fun installFocused() = snap(update = UpdateStatus.ReadyToInstall("1.1.0"), focus = SettingsFocus.FOOTER)
 
     private val deviceLine = "BRAVIA K-55XR8B \u00B7 Android TV 14 \u00B7 device 4F2A"

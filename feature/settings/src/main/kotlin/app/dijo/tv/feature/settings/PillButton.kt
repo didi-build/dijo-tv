@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.tv.material3.Icon
@@ -51,6 +52,8 @@ internal fun PillButton(
     bold: Boolean = false,
     shadow: Boolean = false,
     textStyle: DijoText = if (bold) DijoText.CardLabelStrong else DijoText.Button,
+    /** Degrees, for an icon that turns while something is in progress. */
+    iconRotation: Float = 0f,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused = (interaction.collectIsFocusedAsState().value || previewFocused) && enabled
@@ -69,7 +72,7 @@ internal fun PillButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val color = if (focused) focusedContent else content
-        if (icon != null) Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.cdp))
+        if (icon != null) Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.cdp).rotate(iconRotation))
         Text(label, style = dijoText(textStyle), color = color)
     }
 }
