@@ -1,0 +1,44 @@
+package app.dijo.tv.core.designsystem
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.unit.dp
+
+/** Stroke icons copied path for path from the design canvas (24 x 24 viewport). */
+object DijoIcons {
+    val AllApps = stroke("all_apps", 1.6f, "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z")
+    val Settings = stroke(
+        "settings", 1.6f,
+        "M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0z",
+        "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 " +
+            "1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06" +
+            "a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09" +
+            "A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 " +
+            "9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33" +
+            "l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 " +
+            "0 4h-.09a1.65 1.65 0 0 0-1.51 1z",
+    )
+    val WifiOff = stroke(
+        "wifi_off", 1.7f,
+        "M2 9a15 15 0 0 1 6.5-3.6M22 9a15 15 0 0 0-9-3.9M5 12.5a10 10 0 0 1 3.6-2.2M19 12.5a10 10 0 0 0-2.4-1.6" +
+            "M8.5 16a5 5 0 0 1 7 0M12 19.5h.01M3 3l18 18",
+    )
+
+    private fun stroke(name: String, width: Float, vararg paths: String): ImageVector =
+        ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
+            paths.forEach {
+                addPath(
+                    pathData = addPathNodes(it),
+                    fill = null,
+                    stroke = SolidColor(Color.White),
+                    strokeLineWidth = width,
+                    strokeLineCap = StrokeCap.Round,
+                    strokeLineJoin = StrokeJoin.Round,
+                )
+            }
+        }.build()
+}

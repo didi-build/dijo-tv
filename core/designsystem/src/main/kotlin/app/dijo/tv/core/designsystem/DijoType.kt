@@ -1,6 +1,7 @@
 package app.dijo.tv.core.designsystem
 
 import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -37,4 +38,9 @@ enum class DijoText(val canvasSize: Float, val weight: FontWeight, val letterSpa
     Overline(13f, FontWeight.Bold, letterSpacingPx = 1f),
 }
 
-internal fun DijoText.baseStyle(): TextStyle = TextStyle(fontFamily = Manrope, fontWeight = weight)
+/** No extra font padding: browsers don't add it, so text sits where the canvas draws it. */
+internal fun DijoText.baseStyle(): TextStyle = TextStyle(
+    fontFamily = Manrope,
+    fontWeight = weight,
+    platformStyle = PlatformTextStyle(includeFontPadding = false),
+)

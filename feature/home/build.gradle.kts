@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.dijo.android.library)
     alias(libs.plugins.dijo.android.compose)
+    alias(libs.plugins.paparazzi)
 }
 
 // Home screen, All apps drawer, Edit favorites mode, offline state.
