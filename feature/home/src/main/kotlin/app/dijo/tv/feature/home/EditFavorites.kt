@@ -92,6 +92,11 @@ internal fun EditFavorites(
     fun tipRequester(key: String) = tipFocus.getOrPut(key) { FocusRequester() }
     // After a removal, focus moves to the tile that took its place (or Add favorite when none are left).
     var refocusIndex by remember { mutableStateOf<Int?>(null) }
+    // What has focus, for the footer. Focus leaving one part clears it before the next part sets it.
+    var liveFocus by remember { mutableStateOf(EditFocus.NONE) }
+    fun focusReport(part: EditFocus) = { focused: Boolean ->
+        if (focused) liveFocus = part else if (liveFocus == part) liveFocus = EditFocus.NONE
+    }
 
     Box(modifier.fillMaxSize()) {
         Column(
@@ -128,6 +133,8 @@ internal fun EditFavorites(
                     tileFocus = tileRequester(key),
                     tipFocus = tipRequester(key),
                     previewFocus = previewFocus,
+                    onTileFocus = focusReport(EditFocus.TILE),
+                    onTipFocus = focusReport(EditFocus.REMOVE),
                     onOk = { actions.editPickUpOrDrop(index) },
                     onMove = actions.editMove,
                     onRemove = {
@@ -141,6 +148,7 @@ internal fun EditFavorites(
                     AddFavoriteTile(
                         enabled = enabled && state.held == null,
                         focus = addFocus,
+                        onFocus = focusReport(EditFocus.ADD),
                         previewFocused = previewFocus == PreviewFocus.EditAdd,
                         onClick = actions.openAllApps,
                     )
@@ -148,7 +156,14 @@ internal fun EditFavorites(
             }
         }
 
-        EditFooter(Modifier.align(Alignment.BottomStart).padding(start = 64.cdp, end = 64.cdp, bottom = 40.cdp))
+        val focus = when (previewFocus) {
+            null -> liveFocus
+            is PreviewFocus.Favorite -> EditFocus.TILE
+            is PreviewFocus.EditRemove -> EditFocus.REMOVE
+            PreviewFocus.EditAdd -> EditFocus.ADD
+            else -> EditFocus.NONE
+        }
+        EditFooter(editHints(focus, holding = state.held != null), Modifier.align(Alignment.BottomStart).padding(start = 64.cdp, end = 64.cdp, bottom = 40.cdp))
     }
 
     LaunchedEffect(Unit) {
@@ -189,6 +204,8 @@ private fun EditTile(
     tileFocus: FocusRequester,
     tipFocus: FocusRequester,
     previewFocus: PreviewFocus?,
+    onTileFocus: (Boolean) -> Unit,
+    onTipFocus: (Boolean) -> Unit,
     onOk: () -> Unit,
     onMove: (Int) -> Unit,
     onRemove: () -> Unit,
@@ -219,7 +236,10 @@ private fun EditTile(
                 focus = tipFocus,
                 tileFocus = tileFocus,
                 previewFocused = previewTip,
-                onFocusChanged = { tipFocused = it },
+                onFocusChanged = {
+                    tipFocused = it
+                    onTipFocus(it)
+                },
                 onClick = onRemove,
             )
         },
@@ -243,7 +263,10 @@ private fun EditTile(
                             up = FocusRequester.Cancel
                             down = if (anyHeld) FocusRequester.Cancel else tipFocus
                         }
-                        .onFocusChanged { tileFocused = it.isFocused }
+                        .onFocusChanged {
+                            tileFocused = it.isFocused
+                            onTileFocus(it.isFocused)
+                        }
                         .onPreviewKeyEvent { event ->
                             val delta = when (event.key.nativeKeyCode) {
                                 AndroidKeyEvent.KEYCODE_DPAD_LEFT -> -1
@@ -335,7 +358,13 @@ private fun RemoveTip(
 
 /** The last tile: a dashed outline with "+ Add favorite" that opens All apps. */
 @Composable
-private fun AddFavoriteTile(enabled: Boolean, focus: FocusRequester, previewFocused: Boolean, onClick: () -> Unit) {
+private fun AddFavoriteTile(
+    enabled: Boolean,
+    focus: FocusRequester,
+    onFocus: (Boolean) -> Unit,
+    previewFocused: Boolean,
+    onClick: () -> Unit,
+) {
     val interaction = remember { MutableInteractionSource() }
     val focused = interaction.collectIsFocusedAsState().value || previewFocused
     val look = if (focused) TileLook.Focused else TileLook.Rest
@@ -349,6 +378,7 @@ private fun AddFavoriteTile(enabled: Boolean, focus: FocusRequester, previewFocu
                 else Modifier.dashedBorder(2.cdp, DijoColors.DashedOutline, DijoMetrics.TILE_RADIUS.cdp)
             )
             .focusRequester(focus)
+            .onFocusChanged { onFocus(it.isFocused) }
             .remoteClickable(interaction, enabled = enabled, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(10.cdp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
@@ -370,9 +400,9 @@ private fun Modifier.dashedBorder(width: Dp, color: Color, radius: Dp): Modifier
     )
 }
 
-/** The key legend at the bottom (canvas footer). */
+/** The key legend at the bottom (canvas footer): only the keys that do something right now. */
 @Composable
-private fun EditFooter(modifier: Modifier = Modifier) {
+private fun EditFooter(hints: EditHints, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(16.cdp)
     Row(
         modifier
@@ -383,11 +413,9 @@ private fun EditFooter(modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(30.cdp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        KeyHint("OK", "Pick up / drop")
-        KeyHint("◀ ▶", "Move")
-        KeyHint("▼", "Remove")
+        hints.keys.forEach { KeyHint(it.key, it.label) }
         Spacer(Modifier.weight(1f))
-        KeyHint("Back", "Done")
+        KeyHint(hints.back.key, hints.back.label)
     }
 }
 
