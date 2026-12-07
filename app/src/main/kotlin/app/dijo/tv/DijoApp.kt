@@ -13,11 +13,15 @@ import app.dijo.tv.data.config.builtInConfigText
 import app.dijo.tv.data.favorites.StoredFavorites
 import app.dijo.tv.data.favorites.StoredRecentApps
 import app.dijo.tv.data.favorites.homeStore
+import app.dijo.tv.data.weather.FileWeatherCache
+import app.dijo.tv.data.weather.WeatherRepository
+import app.dijo.tv.data.weather.WeatherSync
 import app.dijo.tv.feature.home.HomeDependencies
 import app.dijo.tv.system.tv.NotYetSupportedInputs
 import app.dijo.tv.system.tv.PackageManagerTvApps
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -32,16 +36,26 @@ class DijoApp : Application() {
 
     val network: NetworkMonitor by lazy { AndroidNetworkMonitor(this) }
 
+    /** One HTTP client for every download: shared connection pool and threads. */
+    private val fetcher by lazy { OkHttpFetcher() }
+
     val config: ConfigRepository by lazy {
         ConfigRepository(
             builtInText = builtInConfigText(this),
             cache = FileConfigCache(filesDir.resolve("config")),
-            fetcher = OkHttpFetcher(),
+            fetcher = fetcher,
             url = ConfigRepository.GITHUB_URL,
         )
     }
 
     val configSync: ConfigSync by lazy { ConfigSync(config, network.networkUp) }
+
+    val weather: WeatherRepository by lazy { WeatherRepository(FileWeatherCache(filesDir.resolve("weather")), fetcher) }
+
+    /** Follows the config: a new location or unit in it fetches at once. */
+    val weatherSync: WeatherSync by lazy {
+        WeatherSync(weather, config.state.map { it.config.weather }.distinctUntilChanged(), network.networkUp)
+    }
 
     /** Online, Limited or Offline: Android's network plus whether GitHub answered last time. */
     val connectivity: StateFlow<Connectivity> by lazy {
@@ -57,6 +71,7 @@ class DijoApp : Application() {
             tvInputs = NotYetSupportedInputs,
             config = config.state,
             connectivity = connectivity,
+            weather = weather.state,
         )
     }
 }

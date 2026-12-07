@@ -18,6 +18,8 @@ import app.dijo.tv.core.network.Connectivity
 import app.dijo.tv.data.config.ConfigState
 import app.dijo.tv.data.favorites.FavoritesRepository
 import app.dijo.tv.data.favorites.RecentApps
+import app.dijo.tv.data.weather.WeatherState
+import app.dijo.tv.data.weather.shownWeather
 import app.dijo.tv.system.tv.TvApp
 import app.dijo.tv.system.tv.TvApps
 import app.dijo.tv.system.tv.TvInputs
@@ -25,6 +27,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.ZoneId
 
 /** Where Home's data comes from and how it reaches the TV. Built once by the app. */
 class HomeDependencies(
@@ -36,6 +39,8 @@ class HomeDependencies(
     val config: StateFlow<ConfigState>,
     /** Only Offline shows on Home, as the header pill (ARCHITECTURE.md 9.2). */
     val connectivity: StateFlow<Connectivity>,
+    /** The last good Open-Meteo reading (cached); the offline rules decide what the header shows. */
+    val weather: StateFlow<WeatherState>,
 )
 
 /** An Edit favorites session in progress, plus what it needs to save correctly on Done. */
@@ -53,13 +58,19 @@ private class Editing(
  */
 @Composable
 @Suppress("LongMethod")
-fun HomeRoute(header: HomeUiState, deps: HomeDependencies) {
+fun HomeRoute(deps: HomeDependencies) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val stored by deps.favorites.favorites.collectAsState(initial = null)
     val config by deps.config.collectAsState()
     val inputs = config.config.inputs
     val connectivity by deps.connectivity.collectAsState()
+    val weatherState by deps.weather.collectAsState()
+    // Re-checked every minute so "3 h ago" counts up and old weather disappears on time, even offline.
+    val minute = rememberMinuteClock()
+    val shown = remember(weatherState, config.config.weather, minute) {
+        shownWeather(weatherState.reading, config.config.weather, minute.atZone(ZoneId.systemDefault()).toInstant())
+    }
     val recent by deps.recent.recent.collectAsState(initial = emptyList())
     val installed by produceState<List<TvApp>?>(null, deps.tvApps) {
         value = withContext(Dispatchers.Default) { deps.tvApps.installed() }
@@ -136,5 +147,11 @@ fun HomeRoute(header: HomeUiState, deps: HomeDependencies) {
             }
         }
     }
-    HomeScreen(state = header.copy(favorites = tiles, isOffline = connectivity == Connectivity.OFFLINE), allApps = allApps, edit = edit, actions = actions)
+    val state = HomeUiState(
+        weather = shown?.weather,
+        weatherStaleLabel = shown?.staleFor?.let(HeaderText::staleLabel),
+        isOffline = connectivity == Connectivity.OFFLINE,
+        favorites = tiles,
+    )
+    HomeScreen(state = state, allApps = allApps, edit = edit, actions = actions)
 }

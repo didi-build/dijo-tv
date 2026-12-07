@@ -21,6 +21,13 @@ internal fun keyframes(values: List<Float>, t: Float, easing: Easing = EaseInOut
     return lerp(values[i], values[i + 1], easing.transform(local))
 }
 
+/** Keyframes at uneven [stops] (0..1), linear between them like the canvas's `linear` timing. */
+fun keyframes(stops: List<Float>, values: List<Float>, t: Float): Float {
+    val i = (1 until stops.size).firstOrNull { t <= stops[it] } ?: (stops.size - 1)
+    val local = (t - stops[i - 1]) / (stops[i] - stops[i - 1])
+    return lerp(values[i - 1], values[i], local.coerceIn(0f, 1f))
+}
+
 /** Ping-pong progress (CSS `alternate`): 0 -> 1 over [periodSeconds], then back. */
 fun alternate(timeSeconds: Float, periodSeconds: Float): Float {
     val cycle = timeSeconds / periodSeconds

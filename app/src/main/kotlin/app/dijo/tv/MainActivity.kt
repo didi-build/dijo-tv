@@ -7,16 +7,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import app.dijo.tv.core.designsystem.DijoTheme
-import app.dijo.tv.core.model.WeatherCondition
-import app.dijo.tv.core.model.WeatherNow
 import app.dijo.tv.feature.home.HomeRoute
-import app.dijo.tv.feature.home.HomeUiState
 import kotlinx.coroutines.launch
 
-/**
- * Single Activity. Favorites, Recent, installed apps and the config are real; the header's weather
- * is a fixed sample until M3 step 4.
- */
+/** Single Activity. Everything Home shows comes from [DijoApp]'s data sources. */
 class MainActivity : ComponentActivity() {
     private val app get() = application as DijoApp
 
@@ -24,20 +18,22 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             DijoTheme {
-                HomeRoute(SampleState, app.home)
+                HomeRoute(app.home)
             }
         }
-        syncConfigWhileVisible()
+        syncWhileVisible()
     }
 
-    /** Fetches the config on its schedule while Home is on screen (see [app.dijo.tv.data.config.ConfigSync]). */
-    private fun syncConfigWhileVisible() {
+    /**
+     * Fetches the config and the weather on their schedules while Home is on screen
+     * (see [app.dijo.tv.data.config.ConfigSync] and [app.dijo.tv.data.weather.WeatherSync]).
+     */
+    private fun syncWhileVisible() {
         lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) { app.configSync.run() }
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { app.configSync.run() }
+                launch { app.weatherSync.run() }
+            }
         }
-    }
-
-    private companion object {
-        val SampleState = HomeUiState(weather = WeatherNow(WeatherCondition.SNOW, -3, "Light snow"))
     }
 }

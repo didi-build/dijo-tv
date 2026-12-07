@@ -1,6 +1,5 @@
 package app.dijo.tv.feature.home
 
-import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -13,8 +12,6 @@ import app.dijo.tv.core.model.FavoriteRef
 import app.dijo.tv.system.tv.TvApp
 import app.dijo.tv.core.model.WeatherCondition
 import app.dijo.tv.core.model.WeatherNow
-import com.android.resources.Density
-import com.android.resources.ScreenOrientation
 import org.junit.Rule
 import org.junit.Test
 import java.time.LocalDateTime
@@ -71,7 +68,7 @@ class HomeScreenshotTest {
 
     @Test fun snow() = snap(HomeUiState(WeatherNow(WeatherCondition.SNOW, -3, "Light snow")))
     @Test fun rain() = snap(HomeUiState(WeatherNow(WeatherCondition.RAIN, 7, "Rain")))
-    @Test fun sunny() = snap(HomeUiState(WeatherNow(WeatherCondition.SUNNY, 12, "Sunny")))
+    @Test fun sunny() = snap(HomeUiState(WeatherNow(WeatherCondition.CLEAR_DAY, 12, "Sunny")))
     @Test fun cloudy() = snap(HomeUiState(WeatherNow(WeatherCondition.CLOUDY, 4, "Cloudy")))
 
     @Test fun offline() = snap(
@@ -144,15 +141,5 @@ class HomeScreenshotTest {
             c.drawRoundRect(RectF(200f, 150f, 440f, 210f), 30f, 30f, paint)
             return bmp.asImageBitmap()
         }
-
-        val TV_1080P = DeviceConfig.PIXEL_5.copy(
-            screenWidth = 1920,
-            screenHeight = 1080,
-            xdpi = 320,
-            ydpi = 320,
-            density = Density.XHIGH,
-            orientation = ScreenOrientation.LANDSCAPE,
-            softButtons = false,
-        )
     }
 }

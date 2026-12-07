@@ -64,9 +64,9 @@ Buffer: Dec 24. Nothing new ships on Christmas Day.
 - `:core:model` schema v1 and validation (pure Kotlin, unit tested). Unknown types are skipped. *(Step 1, done Dec 7.)*
 - `:data:config`: cache first, ETag, keeps the last good config. *(Step 2, done Dec 7: built-in copy in the APK, favorites seed and input names from the config. The TV can only fetch it once the repo is public, D4.)*
 - `:core:network` connectivity state (Online, Limited, Offline). *(Step 3, done Dec 7: config checks pause offline, fetch when the network returns, back off while GitHub fails.)*
-- Offline home: the pill and "3 h ago" weather.
+- Offline home: the pill and "3 h ago" weather. *(Step 4, done Dec 7: live Open-Meteo weather for High Park, cached, "3 h ago" after an hour, hidden after 12 h; 15 weather looks drawn and screenshot-checked against the canvas board. The live API call is first checked on the TV: this build sandbox cannot reach Open-Meteo.)*
 - `tv-config/config.json` and its JSON Schema in this repo; CI validates the config on every push. *(Step 1, done Dec 7: checked by the JSON Schema and by the app's own parser.)*
-- Tested against a fake HTTP server (MockWebServer). *(Done for config loading.)*
+- Tested against a fake HTTP server (MockWebServer). *(Done for config and weather.)*
 - **Done when:** with the network off, the app opens instantly from cache, matches the Offline board, and recovers on its own when the network returns.
 
 ### M4. Settings
