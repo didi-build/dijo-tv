@@ -46,7 +46,8 @@ class SettingsTextTest {
     @Test fun `older checks say yesterday or the date`() {
         val yesterday = checked.minus(Duration.ofDays(1))
         assertEquals("yesterday at 6:02", SettingsText.at(yesterday, now, zone, use24Hour = false, Locale.CANADA))
-        assertEquals("Dec 5 at 18:02", SettingsText.at(checked.minus(Duration.ofDays(2)).plus(Duration.ofHours(12)), now, zone, use24Hour = true, Locale.CANADA))
+        // Locale.US: JDK versions disagree on Canadian month abbreviations ("Dec" or "Dec.").
+        assertEquals("Dec 5 at 18:02", SettingsText.at(checked.minus(Duration.ofDays(2)).plus(Duration.ofHours(12)), now, zone, use24Hour = true, Locale.US))
     }
 
     @Test fun `download progress and ready titles`() {
