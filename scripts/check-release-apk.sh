@@ -8,7 +8,16 @@ expected_file="$2"
 
 apksigner=$(ls -d "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/android-sdk}}"/build-tools/*/apksigner | sort -V | tail -1)
 "$apksigner" verify "$apk"
-actual=$("$apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr -d ' :' | tr 'A-F' 'a-f')
+echo "Using $apksigner"
+certs=$("$apksigner" verify --print-certs "$apk")
+# The label differs between apksigner versions ("Signer #1 certificate SHA-256 digest:",
+# "Signer (minSdkVersion=...) certificate SHA-256 digest:"), so match only its end.
+actual=$(printf '%s\n' "$certs" | grep -i 'certificate SHA-256 digest:' | head -1 | sed 's/.*[Dd]igest:[[:space:]]*//' | tr -d ' :' | tr 'A-F' 'a-f' || true)
+if [[ ! "$actual" =~ ^[0-9a-f]{64}$ ]]; then
+  echo "::error::Could not read the signing certificate's SHA-256. apksigner said:"
+  printf '%s\n' "$certs"
+  exit 1
+fi
 echo "Signing certificate SHA-256: $actual"
 
 if [[ ! -f "$expected_file" ]]; then
