@@ -54,6 +54,8 @@ Installed apps seen on the home screen: Netflix, Prime Video, a TV/inputs app, Y
 | Dijo Games is an ordinary installed app to the launcher (launched by package name; no WebView, no link, no special offline state). Designed in its own project | Decided 2026-12-07 |
 | Remotely configurable: inputs, weather location, theme and seed favorites come from the config file | Decided 2026-12-07 |
 | Network resilient: never waits on the network, renders from cache, shows a calm offline state and disables only what needs the internet | Decided 2026-12-06 |
+| Weather location: High Park, Toronto (near Keele station), stored rounded to 43.66, -79.46 | Decided 2026-12-07 |
+| Dijo Games is a regular app tile: shown only when installed, no special styling | Decided 2026-12-07 |
 
 ## Backlog (not v1 priority)
 

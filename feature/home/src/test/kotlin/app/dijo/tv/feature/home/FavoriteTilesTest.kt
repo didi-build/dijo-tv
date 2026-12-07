@@ -30,6 +30,12 @@ class FavoriteTilesTest {
         assertEquals("HDMI 3", tile.caption)
     }
 
+    @Test fun `the config's name for a port wins over the saved one`() {
+        val tile = favoriteTiles(listOf(FavoriteRef.Input(3, "PlayStation")), emptyList(), listOf(FavoriteRef.Input(3, "PS5")))
+            .single() as FavoriteTile.Input
+        assertEquals("PS5", tile.label)
+    }
+
     @Test fun `unnamed input shows the port alone`() {
         val tile = favoriteTiles(listOf(FavoriteRef.Input(1)), emptyList()).single() as FavoriteTile.Input
         assertEquals("HDMI 1", tile.label)

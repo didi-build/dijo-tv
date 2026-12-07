@@ -25,9 +25,12 @@ sealed interface FavoriteTile {
 /**
  * Builds the row from Kojo's saved favorites and the apps installed on the TV.
  * A favorite whose app is no longer installed is left out (it comes back if the app is reinstalled).
+ * Input names come from the config's [inputs] when it lists the port, so renaming a device in the
+ * config renames its tile too.
  */
-fun favoriteTiles(refs: List<FavoriteRef>, installed: List<TvApp>): List<FavoriteTile> {
+fun favoriteTiles(refs: List<FavoriteRef>, installed: List<TvApp>, inputs: List<FavoriteRef.Input> = emptyList()): List<FavoriteTile> {
     val byPackage = installed.associateBy { it.packageName }
+    val nameByPort = inputs.associate { it.hdmiPort to it.name }
     return refs.mapNotNull { ref ->
         when (ref) {
             is FavoriteRef.App -> byPackage[ref.packageName]?.let { app ->
@@ -35,8 +38,9 @@ fun favoriteTiles(refs: List<FavoriteRef>, installed: List<TvApp>): List<Favorit
             }
             is FavoriteRef.Input -> {
                 val port = "HDMI ${ref.hdmiPort}"
-                if (ref.name.isNullOrBlank()) FavoriteTile.Input(ref, port, caption = null)
-                else FavoriteTile.Input(ref, ref.name!!, caption = port)
+                val name = nameByPort[ref.hdmiPort] ?: ref.name
+                if (name.isNullOrBlank()) FavoriteTile.Input(ref, port, caption = null)
+                else FavoriteTile.Input(ref, name, caption = port)
             }
         }
     }

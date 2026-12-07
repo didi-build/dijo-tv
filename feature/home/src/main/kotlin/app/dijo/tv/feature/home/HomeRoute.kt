@@ -14,12 +14,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import app.dijo.tv.core.model.FavoriteRef
+import app.dijo.tv.data.config.ConfigState
 import app.dijo.tv.data.favorites.FavoritesRepository
 import app.dijo.tv.data.favorites.RecentApps
 import app.dijo.tv.system.tv.TvApp
 import app.dijo.tv.system.tv.TvApps
 import app.dijo.tv.system.tv.TvInputs
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -29,8 +31,8 @@ class HomeDependencies(
     val recent: RecentApps,
     val tvApps: TvApps,
     val tvInputs: TvInputs,
-    /** The HDMI inputs shown in All apps, with Kojo's names for them. */
-    val inputs: List<FavoriteRef.Input>,
+    /** The config from GitHub (cached): inputs and their names come from here. */
+    val config: StateFlow<ConfigState>,
 )
 
 /** An Edit favorites session in progress, plus what it needs to save correctly on Done. */
@@ -52,6 +54,8 @@ fun HomeRoute(header: HomeUiState, deps: HomeDependencies) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val stored by deps.favorites.favorites.collectAsState(initial = null)
+    val config by deps.config.collectAsState()
+    val inputs = config.config.inputs
     val recent by deps.recent.recent.collectAsState(initial = emptyList())
     val installed by produceState<List<TvApp>?>(null, deps.tvApps) {
         value = withContext(Dispatchers.Default) { deps.tvApps.installed() }
@@ -64,19 +68,21 @@ fun HomeRoute(header: HomeUiState, deps: HomeDependencies) {
 
     val refs = justSaved ?: stored
     // Until favorites and apps have loaded, show no tiles rather than a row that fills in one at a time.
-    val tiles = remember(refs, installed) {
+    val tiles = remember(refs, installed, inputs) {
         val apps = installed
-        if (refs == null || apps == null) emptyList() else favoriteTiles(refs, apps)
+        if (refs == null || apps == null) emptyList() else favoriteTiles(refs, apps, inputs)
     }
     val edit = editing?.let { e ->
-        remember(e, installed) { EditUiState(favoriteTiles(e.session.draft, installed.orEmpty()), e.session.held, e.startKey) }
+        remember(e, installed, inputs) {
+            EditUiState(favoriteTiles(e.session.draft, installed.orEmpty(), inputs), e.session.held, e.startKey)
+        }
     }
-    val allApps = remember(drawerOpen, installed, recent, refs, editing) {
+    val allApps = remember(drawerOpen, installed, recent, refs, editing, inputs) {
         if (!drawerOpen) {
             null
         } else {
             val current = editing?.session?.draft ?: refs.orEmpty()
-            allAppsState(installed.orEmpty(), recent, deps.inputs, current, choosingFavorites = editing != null)
+            allAppsState(installed.orEmpty(), recent, inputs, current, choosingFavorites = editing != null)
         }
     }
 

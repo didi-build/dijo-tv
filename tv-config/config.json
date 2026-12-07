@@ -21,9 +21,9 @@
   "weather": {
     "provider": "open-meteo",
     "url": "https://api.open-meteo.com/v1/forecast",
-    "lat": 0.0,
-    "lon": 0.0,
-    "label": "Home",
+    "lat": 43.66,
+    "lon": -79.46,
+    "label": "High Park",
     "units": "celsius",
     "refreshMinutes": 30
   },

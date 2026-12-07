@@ -17,7 +17,7 @@ When they disagree, the newest decision wins, and the older document is fixed in
 | D1 | Favorites are local; the config only seeds them | **Decided 2026-12-07** |
 | D2 | No server: config raw from GitHub, updates on GitHub Releases, weather from Open-Meteo. Repo goes public. Signing key as a GitHub secret | **Decided 2026-12-07** |
 | D3 | Dates at Kojo's TV: spike visit by **Dec 12**, install day **Dec 20–23** | Open (your calendar) |
-| D4 | Make `didi-build/dijo-tv` public | Decided; you flip it any time before M6. History checked: no keys or passwords on any branch |
+| D4 | Make `didi-build/dijo-tv` public | Decided; needed before the TV can fetch the config (M3) or updates (M6). History checked: no keys or passwords on any branch |
 
 ## Milestones
 
@@ -62,11 +62,11 @@ Buffer: Dec 24. Nothing new ships on Christmas Day.
 ### M3. Config and resilience
 
 - `:core:model` schema v1 and validation (pure Kotlin, unit tested). Unknown types are skipped. *(Step 1, done Dec 7.)*
-- `:data:config`: cache first, ETag, keeps the last good config.
+- `:data:config`: cache first, ETag, keeps the last good config. *(Step 2, done Dec 7: built-in copy in the APK, favorites seed and input names from the config. The TV can only fetch it once the repo is public, D4.)*
 - `:core:network` connectivity state (Online, Limited, Offline).
 - Offline home: the pill and "3 h ago" weather.
 - `tv-config/config.json` and its JSON Schema in this repo; CI validates the config on every push. *(Step 1, done Dec 7: checked by the JSON Schema and by the app's own parser.)*
-- Tested against a fake HTTP server (MockWebServer).
+- Tested against a fake HTTP server (MockWebServer). *(Done for config loading.)*
 - **Done when:** with the network off, the app opens instantly from cache, matches the Offline board, and recovers on its own when the network returns.
 
 ### M4. Settings

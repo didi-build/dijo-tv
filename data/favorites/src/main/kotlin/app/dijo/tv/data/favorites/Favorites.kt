@@ -3,12 +3,15 @@ package app.dijo.tv.data.favorites
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.dijo.tv.core.model.FavoriteCodec
 import app.dijo.tv.core.model.FavoriteRef
+import app.dijo.tv.core.model.config.FavoritesSeed
 import app.dijo.tv.core.model.toggled
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 
 /** Kojo's favorites, in his order. Stored on the TV; never overwritten by a config sync. */
 interface FavoritesRepository {
@@ -21,45 +24,48 @@ interface FavoritesRepository {
     suspend fun replace(refs: List<FavoriteRef>)
 }
 
-/** Favorites saved on the TV. Until Kojo changes anything, the row shows [seed]. */
+/**
+ * Favorites saved on the TV, seeded from the config's `favorites.seed` (ARCHITECTURE.md 7.1):
+ * until Kojo changes anything the row follows the seed; after that his list wins, unless the
+ * config raises `favoritesVersion` above the version his list was saved under (a deliberate reset).
+ */
 class StoredFavorites(
     private val store: DataStore<Preferences>,
-    private val seed: List<FavoriteRef>,
+    private val seed: Flow<FavoritesSeed>,
 ) : FavoritesRepository {
-    override val favorites: Flow<List<FavoriteRef>> = store.data.map { it.favorites() }
+    override val favorites: Flow<List<FavoriteRef>> =
+        combine(store.data, seed) { prefs, seed -> effectiveFavorites(prefs[LIST], prefs[SEED_VERSION], seed) }
 
     override suspend fun toggle(ref: FavoriteRef) {
-        store.edit { it[KEY] = FavoriteCodec.encode(it.favorites().toggled(ref)) }
+        val current = seed.first()
+        store.edit { prefs ->
+            val list = effectiveFavorites(prefs[LIST], prefs[SEED_VERSION], current)
+            prefs.save(list.toggled(ref), current.version)
+        }
     }
 
     override suspend fun replace(refs: List<FavoriteRef>) {
-        store.edit { it[KEY] = FavoriteCodec.encode(refs) }
+        val current = seed.first()
+        store.edit { it.save(refs, current.version) }
     }
 
-    private fun Preferences.favorites(): List<FavoriteRef> = this[KEY]?.let(FavoriteCodec::decode) ?: seed
+    private fun androidx.datastore.preferences.core.MutablePreferences.save(refs: List<FavoriteRef>, version: Int) {
+        this[LIST] = FavoriteCodec.encode(refs)
+        this[SEED_VERSION] = version
+    }
 
     private companion object {
-        val KEY = stringPreferencesKey("favorites")
+        val LIST = stringPreferencesKey("favorites")
+        val SEED_VERSION = intPreferencesKey("favoritesSeedVersion")
     }
 }
 
-/** The starting favorites and inputs from the canvas. From M3 these come from the config. */
-object DefaultFavorites {
-    /** Dijo Games' package name is set by its own project; a placeholder until then (hidden if not installed). */
-    const val DIJO_GAMES = "app.dijo.games"
-
-    val seed: List<FavoriteRef> = listOf(
-        FavoriteRef.App("com.netflix.ninja"),
-        FavoriteRef.App("com.google.android.youtube.tv"),
-        FavoriteRef.App(DIJO_GAMES),
-        FavoriteRef.Input(3, "PlayStation"),
-        FavoriteRef.App("ca.bellmedia.cravetv"),
-        FavoriteRef.App("com.amazon.amazonvideo.livingroom"),
-    )
-
-    /** The HDMI inputs Kojo uses, with his names for them. Which ports exist is confirmed at the spike visit. */
-    val inputs: List<FavoriteRef.Input> = listOf(
-        FavoriteRef.Input(3, "PlayStation"),
-        FavoriteRef.Input(1, "Laptop"),
-    )
+/**
+ * Which list the row shows. Kojo's saved list, unless he has never saved one or the config's
+ * seed version is newer than the one his list was saved under.
+ */
+internal fun effectiveFavorites(savedText: String?, savedVersion: Int?, seed: FavoritesSeed): List<FavoriteRef> {
+    if (savedText == null) return seed.refs
+    // Lists saved before versions were recorded count as version 1, so they are never reset by accident.
+    return if (seed.version > (savedVersion ?: 1)) seed.refs else FavoriteCodec.decode(savedText)
 }
