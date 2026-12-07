@@ -22,6 +22,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.tv.material3.Text
+import app.dijo.tv.core.designsystem.requestWhenAttached
 import app.dijo.tv.core.designsystem.DijoColors
 import app.dijo.tv.core.designsystem.DijoMetrics
 import app.dijo.tv.core.designsystem.DijoText

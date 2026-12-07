@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import app.dijo.tv.core.designsystem.requestWhenAttached
 import app.dijo.tv.core.designsystem.AmbientBackground
 import app.dijo.tv.core.designsystem.DijoColors
 import app.dijo.tv.core.designsystem.DijoMetrics
@@ -31,7 +32,8 @@ private const val SHEET_MS = 220
 
 /**
  * The home screen. Stateless: everything comes from [state], [allApps] (null while the drawer is
- * closed) and [edit] (null outside Edit favorites), and every action goes out through [actions].
+ * closed), [edit] (null outside Edit favorites) and [settings] (the Settings sheet, null while closed;
+ * it comes from `:feature:settings` through the app), and every action goes out through [actions].
  * [now], [use24Hour], [timeSeconds] and [previewFocus] are set only by screenshot tests; the app leaves them null.
  */
 @Composable
@@ -41,6 +43,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     allApps: AllAppsUiState? = null,
     edit: EditUiState? = null,
+    settings: (@Composable () -> Unit)? = null,
     actions: HomeActions = HomeActions(),
     now: LocalDateTime? = null,
     use24Hour: Boolean? = null,
@@ -50,7 +53,10 @@ fun HomeScreen(
     val clock = now ?: rememberMinuteClock()
     val h24 = use24Hour ?: rememberUse24Hour()
     val drawerOpen = allApps != null
+    val settingsOpen = settings != null
+    val sheetOpen = drawerOpen || settingsOpen
     val allAppsButton = remember { FocusRequester() }
+    val settingsButton = remember { FocusRequester() }
     val addFavorite = remember { FocusRequester() }
 
     Box(modifier.fillMaxSize()) {
@@ -63,20 +69,22 @@ fun HomeScreen(
                 state, clock, h24, timeSeconds,
                 onOpenAllApps = actions.openAllApps,
                 allAppsFocus = allAppsButton,
-                enabled = !drawerOpen,
+                onOpenSettings = actions.openSettings,
+                settingsFocus = settingsButton,
+                enabled = !sheetOpen,
                 previewFocus = previewFocus,
             )
             FavoritesRow(
                 state.favorites,
                 onOpen = { actions.open(it.ref) },
                 onHold = { actions.startEditing(it.ref) },
-                enabled = !drawerOpen,
+                enabled = !sheetOpen,
                 previewFocusIndex = (previewFocus as? PreviewFocus.Favorite)?.index,
                 modifier = Modifier.align(Alignment.BottomStart).padding(bottom = DijoMetrics.FAVORITES_BOTTOM.cdp),
             )
         }
 
-        AnimatedVisibility(drawerOpen, enter = fadeIn(tween(SHEET_MS)), exit = fadeOut(tween(SHEET_MS))) {
+        AnimatedVisibility(sheetOpen, enter = fadeIn(tween(SHEET_MS)), exit = fadeOut(tween(SHEET_MS))) {
             Box(Modifier.fillMaxSize().background(DijoColors.Scrim))
         }
         // Keeps the last drawer contents so the sheet still has something to draw while sliding out.
@@ -90,6 +98,23 @@ fun HomeScreen(
         ) {
             shown?.let { AllAppsDrawer(it, actions, previewFocusKey = (previewFocus as? PreviewFocus.Drawer)?.key) }
         }
+        var shownSettings by remember { mutableStateOf(settings) }
+        if (settings != null) shownSettings = settings
+        AnimatedVisibility(
+            settingsOpen,
+            modifier = Modifier.align(Alignment.CenterEnd),
+            enter = slideInHorizontally(tween(SHEET_MS, easing = EaseInOut)) { it },
+            exit = slideOutHorizontally(tween(SHEET_MS, easing = EaseInOut)) { it },
+        ) {
+            shownSettings?.invoke()
+        }
+    }
+
+    // Closing Settings puts focus back on the gear.
+    var settingsWasOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(settingsOpen) {
+        if (settingsWasOpen && !settingsOpen) settingsButton.requestWhenAttached()
+        settingsWasOpen = settingsOpen
     }
 
     // Closing the drawer puts focus back on what opened it: the All apps button, or Add favorite.

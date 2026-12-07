@@ -13,10 +13,13 @@ import app.dijo.tv.data.config.builtInConfigText
 import app.dijo.tv.data.favorites.StoredFavorites
 import app.dijo.tv.data.favorites.StoredRecentApps
 import app.dijo.tv.data.favorites.homeStore
+import app.dijo.tv.data.update.NoReleasesYet
+import app.dijo.tv.data.update.Updates
 import app.dijo.tv.data.weather.FileWeatherCache
 import app.dijo.tv.data.weather.WeatherRepository
 import app.dijo.tv.data.weather.WeatherSync
 import app.dijo.tv.feature.home.HomeDependencies
+import app.dijo.tv.feature.settings.SettingsDependencies
 import app.dijo.tv.system.tv.NotYetSupportedInputs
 import app.dijo.tv.system.tv.PackageManagerTvApps
 import kotlinx.coroutines.MainScope
@@ -57,6 +60,9 @@ class DijoApp : Application() {
         WeatherSync(weather, config.state.map { it.config.weather }.distinctUntilChanged(), network.networkUp)
     }
 
+    /** Until M5 there is nothing to download: see [NoReleasesYet]. */
+    val updates: Updates by lazy { NoReleasesYet() }
+
     /** Online, Limited or Offline: Android's network plus whether GitHub answered last time. */
     val connectivity: StateFlow<Connectivity> by lazy {
         connectivityFlow(network.networkUp, config.state.map { it.githubReachable != false })
@@ -72,6 +78,16 @@ class DijoApp : Application() {
             config = config.state,
             connectivity = connectivity,
             weather = weather.state,
+            updates = updates.status,
+        )
+    }
+
+    val settings: SettingsDependencies by lazy {
+        SettingsDependencies(
+            connectivity = connectivity,
+            config = config.state,
+            updates = updates,
+            version = BuildConfig.VERSION_NAME,
         )
     }
 }

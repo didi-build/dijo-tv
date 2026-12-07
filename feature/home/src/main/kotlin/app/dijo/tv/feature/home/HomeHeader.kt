@@ -44,6 +44,8 @@ internal fun HomeHeader(
     timeSeconds: Float?,
     onOpenAllApps: () -> Unit,
     allAppsFocus: FocusRequester,
+    onOpenSettings: () -> Unit,
+    settingsFocus: FocusRequester,
     enabled: Boolean,
     previewFocus: PreviewFocus?,
 ) {
@@ -97,7 +99,6 @@ internal fun HomeHeader(
                 onClick = onOpenAllApps,
                 modifier = Modifier.focusRequester(allAppsFocus),
             )
-            // Opens the Settings sheet in M4; focusable now so the remote can already reach it.
             RoundIconButton(
                 DijoIcons.Settings,
                 label = "Settings",
@@ -105,6 +106,9 @@ internal fun HomeHeader(
                 badge = state.updateReady,
                 timeSeconds = timeSeconds,
                 enabled = enabled,
+                previewFocused = previewFocus == PreviewFocus.SettingsButton,
+                onClick = onOpenSettings,
+                modifier = Modifier.focusRequester(settingsFocus),
             )
         }
     }

@@ -49,6 +49,7 @@ dependencies {
     implementation(project(":data:config"))
     implementation(project(":data:favorites"))
     implementation(project(":data:weather"))
+    implementation(project(":data:update"))
     implementation(project(":system:homecapture"))
     implementation(project(":system:tv"))
     implementation(project(":core:designsystem"))

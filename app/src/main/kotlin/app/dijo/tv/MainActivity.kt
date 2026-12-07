@@ -8,6 +8,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import app.dijo.tv.core.designsystem.DijoTheme
 import app.dijo.tv.feature.home.HomeRoute
+import app.dijo.tv.feature.settings.SettingsRoute
 import kotlinx.coroutines.launch
 
 /** Single Activity. Everything Home shows comes from [DijoApp]'s data sources. */
@@ -18,7 +19,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             DijoTheme {
-                HomeRoute(app.home)
+                HomeRoute(app.home, settings = { onClose -> SettingsRoute(app.settings, onClose) })
             }
         }
         syncWhileVisible()

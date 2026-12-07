@@ -17,6 +17,7 @@ import app.dijo.tv.core.model.FavoriteRef
 import app.dijo.tv.core.network.Connectivity
 import app.dijo.tv.data.config.ConfigState
 import app.dijo.tv.data.favorites.FavoritesRepository
+import app.dijo.tv.core.model.UpdateStatus
 import app.dijo.tv.data.favorites.RecentApps
 import app.dijo.tv.data.weather.WeatherState
 import app.dijo.tv.data.weather.shownWeather
@@ -41,6 +42,8 @@ class HomeDependencies(
     val connectivity: StateFlow<Connectivity>,
     /** The last good Open-Meteo reading (cached); the offline rules decide what the header shows. */
     val weather: StateFlow<WeatherState>,
+    /** Only "ready to install" shows on Home, as the gear's pulsing dot. */
+    val updates: StateFlow<UpdateStatus>,
 )
 
 /** An Edit favorites session in progress, plus what it needs to save correctly on Done. */
@@ -54,11 +57,12 @@ private class Editing(
 /**
  * Home wired to the TV: loads installed apps off the main thread, opens what Kojo picks, and owns
  * the drawer and Edit favorites. Back closes the drawer, then drops a held tile, then saves and
- * leaves Edit favorites.
+ * leaves Edit favorites. [settings] draws the Settings sheet (from `:feature:settings`, passed in by
+ * the app so the two features stay independent); it handles its own Back and calls onClose.
  */
 @Composable
 @Suppress("LongMethod")
-fun HomeRoute(deps: HomeDependencies) {
+fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit) -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val stored by deps.favorites.favorites.collectAsState(initial = null)
@@ -76,6 +80,8 @@ fun HomeRoute(deps: HomeDependencies) {
         value = withContext(Dispatchers.Default) { deps.tvApps.installed() }
     }
     var drawerOpen by rememberSaveable { mutableStateOf(false) }
+    var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    val update by deps.updates.collectAsState()
     var editing by remember { mutableStateOf<Editing?>(null) }
     // Shown from Done until the store reports the saved list, so the row never flashes the old order.
     var justSaved by remember { mutableStateOf<List<FavoriteRef>?>(null) }
@@ -123,6 +129,7 @@ fun HomeRoute(deps: HomeDependencies) {
             },
             openAllApps = { drawerOpen = true },
             closeAllApps = { drawerOpen = false },
+            openSettings = { settingsOpen = true },
             startEditing = { ref ->
                 val visible = currentTiles.map { it.ref }
                 val visibleKeys = visible.mapTo(HashSet()) { it.key }
@@ -151,7 +158,9 @@ fun HomeRoute(deps: HomeDependencies) {
         weather = shown?.weather,
         weatherStaleLabel = shown?.staleFor?.let(HeaderText::staleLabel),
         isOffline = connectivity == Connectivity.OFFLINE,
+        updateReady = update is UpdateStatus.ReadyToInstall,
         favorites = tiles,
     )
-    HomeScreen(state = state, allApps = allApps, edit = edit, actions = actions)
+    val settingsSheet: (@Composable () -> Unit)? = if (settingsOpen) ({ settings { settingsOpen = false } }) else null
+    HomeScreen(state = state, allApps = allApps, edit = edit, settings = settingsSheet, actions = actions)
 }
