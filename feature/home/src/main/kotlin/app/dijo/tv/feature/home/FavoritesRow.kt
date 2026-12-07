@@ -12,6 +12,11 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -45,6 +50,8 @@ internal fun FavoritesRow(
 ) {
     if (tiles.isEmpty()) return
     val first = remember { FocusRequester() }
+    var rowHasFocus by remember { mutableStateOf(false) }
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
     Column(modifier) {
         Text(
             "Favorites",
@@ -60,6 +67,7 @@ internal fun FavoritesRow(
             modifier = Modifier
                 .overlapVertically(SHADOW_ROOM.cdp)
                 .height((DijoMetrics.TILE_HEIGHT_FOCUSED + 2 * SHADOW_ROOM).cdp)
+                .onFocusChanged { rowHasFocus = it.hasFocus }
                 .focusRestorer { first },
         ) {
             itemsIndexed(tiles, key = { _, tile -> tile.ref.key }) { index, tile ->
@@ -79,5 +87,11 @@ internal fun FavoritesRow(
             }
         }
     }
-    LaunchedEffect(Unit) { first.requestWhenAttached() }
+    // When Home opens, and whenever the launcher comes back to the front, the first tile takes focus.
+    // Favorites load a moment after the first frame, so Android has usually focused the All apps
+    // button by then; the window gaining focus can also undo a request made before it. Coming back
+    // with focus already in the row keeps the tile Kojo was on; an open sheet keeps its own focus.
+    LaunchedEffect(windowFocused) {
+        if (windowFocused && enabled && !rowHasFocus) first.requestWhenAttached()
+    }
 }

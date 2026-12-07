@@ -57,7 +57,7 @@ internal fun AllAppsDrawer(
 ) {
     val first = remember { FocusRequester() }
     // The first button of the first non-empty section takes focus when the sheet opens.
-    val firstKey = listOf("Recent" to state.recent, "All apps" to state.apps, "Inputs" to state.inputs)
+    val firstKey = listOf("Recent" to state.recent, "Inputs" to state.inputs, "All apps" to state.apps)
         .firstOrNull { it.second.isNotEmpty() }
         ?.let { (title, items) -> itemKey(title, items.first()) }
     SideSheet(modifier) {
@@ -78,8 +78,8 @@ internal fun AllAppsDrawer(
         ) {
             val choosing = state.choosingFavorites
             section("Recent", state.recent, span = 2, actions, previewFocusKey, firstKey, first, choosing)
-            section("All apps", state.apps, span = 2, actions, previewFocusKey, firstKey, first, choosing)
             section("Inputs", state.inputs, span = 3, actions, previewFocusKey, firstKey, first, choosing, compact = true)
+            section("All apps", state.apps, span = 2, actions, previewFocusKey, firstKey, first, choosing)
         }
     }
     LaunchedEffect(Unit) { first.requestWhenAttached() }

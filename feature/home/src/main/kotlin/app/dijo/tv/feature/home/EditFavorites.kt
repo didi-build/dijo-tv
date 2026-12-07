@@ -6,7 +6,6 @@ import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +25,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -37,11 +35,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
@@ -63,6 +62,7 @@ import app.dijo.tv.core.designsystem.DijoText
 import app.dijo.tv.core.designsystem.cdp
 import app.dijo.tv.core.designsystem.dijoText
 import app.dijo.tv.core.designsystem.jiggle
+import app.dijo.tv.core.designsystem.remoteClickable
 import app.dijo.tv.core.designsystem.rememberAmbientTime
 
 /** What Edit favorites shows: the draft as tiles, the tile held (if any), and where focus starts. */
@@ -71,7 +71,7 @@ data class EditUiState(val tiles: List<FavoriteTile>, val held: Int? = null, val
 
 /**
  * Edit favorites (canvas: "Editing favorites"). Every tile jiggles; OK picks one up and drops it,
- * left and right carry the held tile, up reaches a tile's remove badge, and the last tile adds a
+ * left and right carry the held tile, down reaches the focused tile's Remove tip, and the last tile adds a
  * favorite through All apps. Back (drop, then Done) is handled by [HomeRoute].
  */
 @Composable
@@ -87,11 +87,16 @@ internal fun EditFavorites(
 ) {
     val time = rememberAmbientTime(timeSeconds)
     val tileFocus = remember { mutableMapOf<String, FocusRequester>() }
-    val badgeFocus = remember { mutableMapOf<String, FocusRequester>() }
+    val tipFocus = remember { mutableMapOf<String, FocusRequester>() }
     fun tileRequester(key: String) = tileFocus.getOrPut(key) { FocusRequester() }
-    fun badgeRequester(key: String) = badgeFocus.getOrPut(key) { FocusRequester() }
+    fun tipRequester(key: String) = tipFocus.getOrPut(key) { FocusRequester() }
     // After a removal, focus moves to the tile that took its place (or Add favorite when none are left).
     var refocusIndex by remember { mutableStateOf<Int?>(null) }
+    // What has focus, for the footer. Focus leaving one part clears it before the next part sets it.
+    var liveFocus by remember { mutableStateOf(EditFocus.NONE) }
+    fun focusReport(part: EditFocus) = { focused: Boolean ->
+        if (focused) liveFocus = part else if (liveFocus == part) liveFocus = EditFocus.NONE
+    }
 
     Box(modifier.fillMaxSize()) {
         Column(
@@ -108,13 +113,13 @@ internal fun EditFavorites(
 
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(20.cdp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
             contentPadding = PaddingValues(horizontal = DijoMetrics.SCREEN_PADDING_H.cdp, vertical = SHADOW_ROOM.cdp),
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(bottom = 144.cdp)
+                .padding(bottom = 112.cdp)
                 .overlapVertically(SHADOW_ROOM.cdp)
-                .height((DijoMetrics.TILE_HEIGHT_HELD + 2 * SHADOW_ROOM).cdp),
+                .height((DijoMetrics.TILE_HEIGHT_HELD + TIP_ROOM + 2 * SHADOW_ROOM).cdp),
         ) {
             itemsIndexed(state.tiles, key = { _, tile -> tile.ref.key }) { index, tile ->
                 val key = tile.ref.key
@@ -126,8 +131,10 @@ internal fun EditFavorites(
                     enabled = enabled,
                     time = time,
                     tileFocus = tileRequester(key),
-                    badgeFocus = badgeRequester(key),
+                    tipFocus = tipRequester(key),
                     previewFocus = previewFocus,
+                    onTileFocus = focusReport(EditFocus.TILE),
+                    onTipFocus = focusReport(EditFocus.REMOVE),
                     onOk = { actions.editPickUpOrDrop(index) },
                     onMove = actions.editMove,
                     onRemove = {
@@ -137,16 +144,26 @@ internal fun EditFavorites(
                 )
             }
             item(key = "add") {
-                AddFavoriteTile(
-                    enabled = enabled && state.held == null,
-                    focus = addFocus,
-                    previewFocused = previewFocus == PreviewFocus.EditAdd,
-                    onClick = actions.openAllApps,
-                )
+                TileSlot {
+                    AddFavoriteTile(
+                        enabled = enabled && state.held == null,
+                        focus = addFocus,
+                        onFocus = focusReport(EditFocus.ADD),
+                        previewFocused = previewFocus == PreviewFocus.EditAdd,
+                        onClick = actions.openAllApps,
+                    )
+                }
             }
         }
 
-        EditFooter(Modifier.align(Alignment.BottomStart).padding(start = 64.cdp, end = 64.cdp, bottom = 40.cdp))
+        val focus = when (previewFocus) {
+            null -> liveFocus
+            is PreviewFocus.Favorite -> EditFocus.TILE
+            is PreviewFocus.EditRemove -> EditFocus.REMOVE
+            PreviewFocus.EditAdd -> EditFocus.ADD
+            else -> EditFocus.NONE
+        }
+        EditFooter(editHints(focus, holding = state.held != null), Modifier.align(Alignment.BottomStart).padding(start = 64.cdp, end = 64.cdp, bottom = 40.cdp))
     }
 
     LaunchedEffect(Unit) {
@@ -162,6 +179,18 @@ internal fun EditFavorites(
     }
 }
 
+/** Below each tile: room for its Remove tip, so the row does not move when the tip appears. */
+private const val TIP_ROOM = 60
+
+/** A tile's place in the row: the tile centred in the held tile's height, then the tip's room. */
+@Composable
+private fun TileSlot(tip: @Composable () -> Unit = {}, tile: @Composable () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.height(DijoMetrics.TILE_HEIGHT_HELD.cdp), contentAlignment = Alignment.Center) { tile() }
+        Box(Modifier.height(TIP_ROOM.cdp), contentAlignment = Alignment.TopCenter) { tip() }
+    }
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 @Suppress("LongParameterList")
@@ -173,107 +202,169 @@ private fun EditTile(
     enabled: Boolean,
     time: androidx.compose.runtime.State<Float>,
     tileFocus: FocusRequester,
-    badgeFocus: FocusRequester,
+    tipFocus: FocusRequester,
     previewFocus: PreviewFocus?,
+    onTileFocus: (Boolean) -> Unit,
+    onTipFocus: (Boolean) -> Unit,
     onOk: () -> Unit,
     onMove: (Int) -> Unit,
     onRemove: () -> Unit,
 ) {
-    val interaction = remember { MutableInteractionSource() }
-    val focused = interaction.collectIsFocusedAsState().value || previewFocus == PreviewFocus.Favorite(index)
+    // Read in onFocusChanged, which runs as focus moves: the tip stays focusable while focus passes
+    // from the tile down to it.
+    var tileFocused by remember { mutableStateOf(false) }
+    var tipFocused by remember { mutableStateOf(false) }
+    val previewTip = previewFocus == PreviewFocus.EditRemove(index)
+    val focused = tileFocused || previewFocus == PreviewFocus.Favorite(index)
+    val showTip = enabled && !anyHeld && (focused || tipFocused || previewTip)
     val look = when {
         held -> TileLook.Held
-        focused -> TileLook.Focused
+        focused || tipFocused || previewTip -> TileLook.Focused
         else -> TileLook.Rest
     }
     val bringIntoView = remember { BringIntoViewRequester() }
     val pxPerCanvasPx = with(androidx.compose.ui.platform.LocalDensity.current) { 1.cdp.toPx() }
+    val interaction = remember { MutableInteractionSource() }
 
     // The held tile keeps its place on screen as it moves along the row.
     if (held) LaunchedEffect(index) { bringIntoView.bringIntoView() }
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.cdp),
-        modifier = Modifier.bringIntoViewRequester(bringIntoView),
-    ) {
-        if (held) Icon(DijoIcons.ChevronLeft, null, tint = Color.White, modifier = Modifier.size(22.cdp))
-        Box(
-            // Held: lifted 10 px and still. Otherwise every tile jiggles, out of step with its neighbours.
-            if (held) Modifier.offset(y = (-10).cdp) else Modifier.jiggle(time, index, pxPerCanvasPx),
-        ) {
-            TileFace(
-                tile,
-                look,
-                modifier = Modifier
-                    .focusRequester(tileFocus)
-                    .focusProperties { up = if (anyHeld) FocusRequester.Cancel else badgeFocus }
-                    .onPreviewKeyEvent { event ->
-                        val delta = when (event.key.nativeKeyCode) {
-                            AndroidKeyEvent.KEYCODE_DPAD_LEFT -> -1
-                            AndroidKeyEvent.KEYCODE_DPAD_RIGHT -> +1
-                            else -> 0
-                        }
-                        if (!held || delta == 0) return@onPreviewKeyEvent false
-                        if (event.type == KeyEventType.KeyDown) onMove(delta)
-                        true
-                    }
-                    .clickable(interaction, indication = null, enabled = enabled, onClick = onOk),
-            )
-            RemoveBadge(
-                focus = badgeFocus,
+    TileSlot(
+        tip = {
+            RemoveTip(
+                visible = showTip,
+                focus = tipFocus,
                 tileFocus = tileFocus,
-                enabled = enabled && !anyHeld,
-                previewFocused = previewFocus == PreviewFocus.EditRemove(index),
+                previewFocused = previewTip,
+                onFocusChanged = {
+                    tipFocused = it
+                    onTipFocus(it)
+                },
                 onClick = onRemove,
-                modifier = Modifier.align(Alignment.TopEnd).offset(x = 10.cdp, y = (-10).cdp),
             )
+        },
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.cdp),
+            modifier = Modifier.bringIntoViewRequester(bringIntoView),
+        ) {
+            if (held) Icon(DijoIcons.ChevronLeft, null, tint = Color.White, modifier = Modifier.size(22.cdp))
+            Box(
+                // Held: lifted 10 px and still. Otherwise every tile jiggles, out of step with its neighbours.
+                if (held) Modifier.offset(y = (-10).cdp) else Modifier.jiggle(time, index, pxPerCanvasPx),
+            ) {
+                TileFace(
+                    tile,
+                    look,
+                    modifier = Modifier
+                        .focusRequester(tileFocus)
+                        .focusProperties {
+                            up = FocusRequester.Cancel
+                            down = if (anyHeld) FocusRequester.Cancel else tipFocus
+                        }
+                        .onFocusChanged {
+                            tileFocused = it.isFocused
+                            onTileFocus(it.isFocused)
+                        }
+                        .onPreviewKeyEvent { event ->
+                            val delta = when (event.key.nativeKeyCode) {
+                                AndroidKeyEvent.KEYCODE_DPAD_LEFT -> -1
+                                AndroidKeyEvent.KEYCODE_DPAD_RIGHT -> +1
+                                else -> 0
+                            }
+                            if (!held || delta == 0) return@onPreviewKeyEvent false
+                            if (event.type == KeyEventType.KeyDown) onMove(delta)
+                            true
+                        }
+                        .remoteClickable(interaction, enabled = enabled, onClick = onOk),
+                )
+            }
+            if (held) Icon(DijoIcons.ChevronRight, null, tint = Color.White, modifier = Modifier.size(22.cdp))
         }
-        if (held) Icon(DijoIcons.ChevronRight, null, tint = Color.White, modifier = Modifier.size(22.cdp))
     }
 }
 
 /**
- * The round "–" on each tile's corner (canvas: 30 px, #2A3046, 2 px outline). Focused it takes the
- * white focus ring like every other control; the canvas does not draw that state.
+ * "Remove" under the focused tile: a small tip pointing up at it. Down from the tile selects it
+ * (red, with the focus ring), OK removes the tile, up goes back. Hidden, it cannot take focus.
  */
 @Composable
-private fun RemoveBadge(
+@Suppress("LongParameterList")
+private fun RemoveTip(
+    visible: Boolean,
     focus: FocusRequester,
     tileFocus: FocusRequester,
-    enabled: Boolean,
     previewFocused: Boolean,
+    onFocusChanged: (Boolean) -> Unit,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val focused = interaction.collectIsFocusedAsState().value || previewFocused
-    Box(
-        modifier
-            .size(30.cdp)
-            .clip(CircleShape)
-            .background(DijoColors.BadgeSurface)
-            .border(
-                if (focused) DijoMetrics.FOCUS_BORDER.cdp else 2.cdp,
-                if (focused) DijoColors.FocusBorder else DijoColors.BadgeOutline,
-                CircleShape,
-            )
+    var hasFocus by remember { mutableStateOf(false) }
+    val selected = hasFocus || previewFocused
+    val fill = if (selected) DijoColors.Danger else DijoColors.BadgeSurface
+    val shape = RoundedCornerShape(12.cdp)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .padding(top = 6.cdp)
+            .alpha(if (visible) 1f else 0f)
             .focusRequester(focus)
             .focusProperties {
-                down = tileFocus
+                canFocus = visible
+                up = tileFocus
+                down = FocusRequester.Cancel
                 left = FocusRequester.Cancel
                 right = FocusRequester.Cancel
             }
-            .clickable(interaction, indication = null, enabled = enabled, onClickLabel = "Remove", onClick = onClick),
-        contentAlignment = Alignment.Center,
+            .onFocusChanged {
+                hasFocus = it.isFocused
+                onFocusChanged(it.isFocused)
+            }
+            .remoteClickable(interaction, enabled = visible, onClick = onClick),
     ) {
-        Icon(DijoIcons.Minus, contentDescription = "Remove", tint = Color.White, modifier = Modifier.size(14.cdp))
+        // The caret: a small triangle pointing up at the tile.
+        Box(
+            Modifier
+                .size(width = 16.cdp, height = 8.cdp)
+                .drawBehind {
+                    val path = androidx.compose.ui.graphics.Path().apply {
+                        moveTo(size.width / 2, 0f)
+                        lineTo(size.width, size.height)
+                        lineTo(0f, size.height)
+                        close()
+                    }
+                    drawPath(path, fill)
+                },
+        )
+        Row(
+            Modifier
+                .height(38.cdp)
+                .background(fill, shape)
+                .border(
+                    if (selected) DijoMetrics.FOCUS_BORDER.cdp else 1.cdp,
+                    if (selected) DijoColors.FocusBorder else DijoColors.BadgeOutline,
+                    shape,
+                )
+                .padding(horizontal = 14.cdp),
+            horizontalArrangement = Arrangement.spacedBy(8.cdp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(DijoIcons.Trash, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.cdp))
+            Text("Remove", style = dijoText(DijoText.KeyChip), color = Color.White)
+        }
     }
 }
 
 /** The last tile: a dashed outline with "+ Add favorite" that opens All apps. */
 @Composable
-private fun AddFavoriteTile(enabled: Boolean, focus: FocusRequester, previewFocused: Boolean, onClick: () -> Unit) {
+private fun AddFavoriteTile(
+    enabled: Boolean,
+    focus: FocusRequester,
+    onFocus: (Boolean) -> Unit,
+    previewFocused: Boolean,
+    onClick: () -> Unit,
+) {
     val interaction = remember { MutableInteractionSource() }
     val focused = interaction.collectIsFocusedAsState().value || previewFocused
     val look = if (focused) TileLook.Focused else TileLook.Rest
@@ -287,7 +378,8 @@ private fun AddFavoriteTile(enabled: Boolean, focus: FocusRequester, previewFocu
                 else Modifier.dashedBorder(2.cdp, DijoColors.DashedOutline, DijoMetrics.TILE_RADIUS.cdp)
             )
             .focusRequester(focus)
-            .clickable(interaction, indication = null, enabled = enabled, onClick = onClick),
+            .onFocusChanged { onFocus(it.isFocused) }
+            .remoteClickable(interaction, enabled = enabled, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(10.cdp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -308,9 +400,9 @@ private fun Modifier.dashedBorder(width: Dp, color: Color, radius: Dp): Modifier
     )
 }
 
-/** The key legend at the bottom (canvas footer). */
+/** The key legend at the bottom (canvas footer): only the keys that do something right now. */
 @Composable
-private fun EditFooter(modifier: Modifier = Modifier) {
+private fun EditFooter(hints: EditHints, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(16.cdp)
     Row(
         modifier
@@ -321,11 +413,9 @@ private fun EditFooter(modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(30.cdp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        KeyHint("OK", "Pick up / drop")
-        KeyHint("◀ ▶", "Move")
-        KeyHint("▲", "Select remove")
+        hints.keys.forEach { KeyHint(it.key, it.label) }
         Spacer(Modifier.weight(1f))
-        KeyHint("Back", "Done")
+        KeyHint(hints.back.key, hints.back.label)
     }
 }
 

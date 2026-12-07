@@ -66,4 +66,22 @@ class HoldGestureTest {
         gesture.keyDown(0, false); gesture.keyUp()
         assertEquals(listOf("hold", "click"), events)
     }
+
+    private val plain = HoldGesture(onClick = { events += "click" }, onHold = null)
+
+    @Test fun `a plain button ignores repeats from a hold that began elsewhere`() {
+        plain.keyDown(5, false)
+        plain.keyDown(6, true)
+        plain.keyUp()
+        assertEquals(emptyList<String>(), events)
+    }
+
+    @Test fun `a plain button clicks on release even after a long press`() {
+        assertFalse(plain.keyDown(0, false))
+        plain.keyDown(1, false)
+        plain.keyDown(2, true)
+        plain.holdTimeReached()
+        plain.keyUp()
+        assertEquals(listOf("click"), events)
+    }
 }
