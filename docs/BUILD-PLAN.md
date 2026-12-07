@@ -16,8 +16,8 @@ When they disagree, the newest decision wins, and the older document is fixed in
 |---|---|---|
 | D1 | Favorites are local; the config only seeds them | **Decided 2026-12-07** |
 | D2 | No server: config raw from GitHub, updates on GitHub Releases, weather from Open-Meteo. Repo goes public. Signing key as a GitHub secret | **Decided 2026-12-07** |
-| D3 | Dates at Kojo's TV: spike visit by **Dec 12**, install day **Dec 20–23** | Open (your calendar) |
-| D4 | Make `didi-build/dijo-tv` public | Decided; needed before the TV can fetch the config (M3) or updates (M6). History checked: no keys or passwords on any branch |
+| D3 | Dates at Kojo's TV: spike visit **Dec 7**, install day **Dec 20–23** | Spike visit decided 2026-12-07; install day open |
+| D4 | Make `didi-build/dijo-tv` public | **Done 2026-12-07.** History checked first: no keys or passwords on any branch |
 
 ## Milestones
 
@@ -28,8 +28,8 @@ Each milestone ends with something you can see working. Order matters: each one 
 | M0 | Docs match the design | Architecture describes the screens on the canvas | D1, D2 | Done Dec 7 |
 | M1 | Foundation | Empty app builds in CI, design tokens in code | M0 | Done Dec 7 (signing key moved to M6) |
 | M2 | Home screen (local data) | Home, All apps drawer and Edit favorites run on the emulator from a bundled config | M1 | Code done Dec 7 (remote checks on the TV list) |
-| M3 | Config and resilience | Home renders from the cached GitHub config; offline state works | M2 | Dec 11–13 |
-| M4 | Settings | Settings sheet, Network, About and help, Switch back and Come back screens | M3 | Dec 13–15 |
+| M3 | Config and resilience | Home renders from the cached GitHub config; offline state works | M2 | Done Dec 7 |
+| M4 | Settings | Settings sheet, Network, About and help, Switch back and Come back screens | M3 | Done Dec 7 (remote checks on the TV list) |
 | M5 | System integration | Home capture, input switching and background updates, built on spike results | M4, spike visit | Dec 15–17 |
 | M6 | Release pipeline | Pushing a tag publishes a signed release the emulator installs | M1, D4 | Dec 14–17 (parallel) |
 | M7 | Hardening and install | On-device checklist passed, installed on Kojo's TV, handover note | M5, M6 | Dec 18–23 |
@@ -94,6 +94,12 @@ Buffer: Dec 24. Nothing new ships on Christmas Day.
 - `:system:tv`: input switching, as Spike 004 proves. If Sony blocks it, the fallback opens Sony's own input picker.
 - `:data:update`: check every 12 h, download quietly in the background, verify the SHA-256, then show the gear dot and the Install card. The confirm dialog depends on what Spike 003 shows.
 - **Done when:** on Kojo's TV (or the spike visit's notes), Home, inputs and one full update cycle work.
+
+**How it is built (planned Dec 7):** ordered by how much each part depends on the spike results, so work never waits on the visit.
+
+1. **Background updates** (`:data:update`). Replaces `NoReleasesYet`. Reads `update.json` (§10.2) from `releases/latest/download`, every 12 h and on Check for updates; downloads a newer APK quietly, checks its SHA-256, then reports Ready to install (gear dot, Install card). Install hands the APK to Android's `PackageInstaller`. The manifest format is fixed here, so M6 only has to produce it. Tested against a fake server: no update, newer version, bad checksum, failed download that retries on the next check. *Spike 003 only changes what Install looks like (system dialog or not).*
+2. **Input switching** (`:system:tv`). Lists HDMI inputs from `TvInputManager` and switches with the passthrough channel intent; if Sony refuses, opens Sony's own input picker. Both paths built; *Spike 004 picks the default.*
+3. **Home capture** (`:system:homecapture`). The accessibility service with the method *Spike 002 proves*; Switch back calls `disableSelf()`; Come back shows when the service is off. Replaces `HomeCaptureUntilM5`. Starts once the spike results are recorded.
 
 ### M6. Release pipeline
 
