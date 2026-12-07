@@ -28,7 +28,7 @@ import app.dijo.tv.feature.home.HomeDependencies
 import app.dijo.tv.feature.settings.SettingsDependencies
 import app.dijo.tv.feature.settings.SettingsText
 import app.dijo.tv.system.homecapture.HomeCapture
-import app.dijo.tv.system.homecapture.HomeCaptureUntilM5
+import app.dijo.tv.system.homecapture.AccessibilityHomeCapture
 import app.dijo.tv.system.tv.PackageManagerTvApps
 import app.dijo.tv.system.tv.TvInputManagerInputs
 import kotlinx.coroutines.MainScope
@@ -139,7 +139,7 @@ class DijoApp : Application() {
     }
 
     /** Whether the Home button opens dijo-tv. A stand-in until the accessibility service lands in M5. */
-    val homeCapture: HomeCapture by lazy { HomeCaptureUntilM5(this) }
+    val homeCapture: HomeCapture by lazy { AccessibilityHomeCapture(this) }
 
     /** Settings › Network's Sync now / Try again: everything that uses the internet, at once. */
     private suspend fun syncNow() = coroutineScope {
