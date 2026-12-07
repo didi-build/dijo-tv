@@ -4,11 +4,13 @@ How a new version reaches Kojo's TV, and how the release key is made and kept. S
 
 ## Publishing a version
 
-1. Merge to `main` with CI green.
-2. Tag and push: `git tag v1.0.1 && git push origin v1.0.1`.
-   Or without a local clone (also how Claude's cloud sessions hand it over, since they can't push tags): `gh api repos/didi-build/dijo-tv/git/refs -f ref=refs/tags/v1.0.1 -f sha=<commit on main>`.
-3. The **Release** workflow runs the same checks as CI, builds a release APK signed with the release key, checks it was signed by the pinned key, writes `update.json`, and publishes a GitHub Release with both files.
-4. The TV checks every 12 hours (or right away with Settings › Check for updates), downloads quietly, and shows the gear dot. Kojo presses Install when he likes.
+A release happens in one of three ways. Each runs the same checks as CI, builds a release APK signed with the release key, checks it was signed by the pinned key, writes `update.json`, and publishes a GitHub Release with both files:
+
+1. **Merge to `main`** a change to the app. The version is the last full release plus one patch (1.0.4 → 1.0.5). Changes to docs, `tv-config/` (the TV fetches the config itself), scripts and workflows never make a release.
+2. **Run workflow:** repo **Actions › Release › Run workflow**, also from a phone. Same next-patch version, from `main` as it is.
+3. **A tag** for a chosen version: `gh api repos/didi-build/dijo-tv/git/refs -f ref=refs/tags/v1.1.0 -f sha=<commit on main>` (or `git tag v1.1.0 && git push origin v1.1.0`). Use it for a new minor or major version; Claude's cloud sessions can't push tags, so they hand this command over.
+
+The TV checks every 12 hours (or right away with Settings › Check for updates), downloads quietly, and shows the gear dot. Kojo presses Install when he likes. Because merging means shipping, nothing is merged to `main` without your OK.
 
 A tag with a label, such as `v1.0.1-rc1`, publishes a **pre-release**. Pre-releases are never "latest", so the TV never sees them: use them to try the pipeline or a build.
 
