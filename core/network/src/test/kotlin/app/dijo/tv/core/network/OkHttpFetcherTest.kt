@@ -29,7 +29,7 @@ class OkHttpFetcherTest {
 
     @Test fun `an error status is a failure, not an exception`() = runBlocking {
         server.enqueue(MockResponse().setResponseCode(404))
-        assertEquals(FetchResult.Failed("HTTP 404"), fetcher.get(url))
+        assertEquals(FetchResult.Failed("HTTP 404", 404), fetcher.get(url))
     }
 
     @Test fun `no server is a failure, not an exception`() = runBlocking {

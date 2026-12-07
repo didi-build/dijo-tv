@@ -118,7 +118,7 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
                     openTvSettings = { context.openSystemSettings(Settings.ACTION_SETTINGS) },
                     openAbout = { page = Page.ABOUT },
                     checkForUpdates = { scope.launch { deps.updates.checkNow() } },
-                    install = deps.updates::install,
+                    install = { scope.launch { deps.updates.install() } },
                 )
             },
             modifier = modifier,

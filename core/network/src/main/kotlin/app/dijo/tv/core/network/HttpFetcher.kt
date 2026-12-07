@@ -12,7 +12,8 @@ sealed interface FetchResult {
     data class Ok(val body: String, val etag: String?) : FetchResult
     /** The server's copy matches [etag] sent with the request (HTTP 304). */
     data object NotModified : FetchResult
-    data class Failed(val reason: String) : FetchResult
+    /** [httpCode] is set when the server answered with an error status, null for network failures. */
+    data class Failed(val reason: String, val httpCode: Int? = null) : FetchResult
 }
 
 /** Small text downloads (config, weather) with ETag support. An interface so callers are tested with fakes. */
@@ -28,7 +29,7 @@ class OkHttpFetcher(private val client: OkHttpClient = defaultClient()) : HttpFe
                 when {
                     response.code == HTTP_NOT_MODIFIED -> FetchResult.NotModified
                     response.isSuccessful -> FetchResult.Ok(response.body?.string().orEmpty(), response.header("ETag"))
-                    else -> FetchResult.Failed("HTTP ${response.code}")
+                    else -> FetchResult.Failed("HTTP ${response.code}", response.code)
                 }
             }
         } catch (e: IOException) {
