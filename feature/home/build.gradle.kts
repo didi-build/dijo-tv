@@ -1,0 +1,15 @@
+plugins {
+    alias(libs.plugins.dijo.android.library)
+    alias(libs.plugins.dijo.android.compose)
+}
+
+// Home screen, All apps drawer, Edit favorites mode, offline state.
+dependencies {
+    implementation(project(":data:config"))
+    implementation(project(":data:weather"))
+    implementation(project(":data:favorites"))
+    implementation(project(":data:update"))
+    implementation(project(":system:tv"))
+    implementation(project(":core:designsystem"))
+    implementation(project(":core:model"))
+}

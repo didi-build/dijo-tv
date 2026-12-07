@@ -1,0 +1,38 @@
+package app.dijo.tv.core.designsystem
+
+import androidx.compose.ui.graphics.Color
+
+/** Colors from the design canvas. Blue means one thing only: an update is ready to act on. */
+object DijoColors {
+    val Background = Color(0xFF0B0F1A)
+    val Sheet = Color(0xFF121726)
+    val Dialog = Color(0xFF161C2D)
+    val Scrim = Color(0x8C05070E)
+
+    val TextPrimary = Color(0xFFF2F4F8)
+    val TextOnSurface = Color(0xFFE6EAF3)
+    val TextSecondary = Color(0xFFC3CADB)
+    val TextMuted = Color(0xFF9AA3B8)
+    val TextFaint = Color(0xFF6F788D)
+
+    val TileSurface = Color.White.copy(alpha = 0.07f)
+    val TileSurfaceFocused = Color.White.copy(alpha = 0.16f)
+    val CardSurface = Color.White.copy(alpha = 0.035f)
+    val Hairline = Color.White.copy(alpha = 0.10f)
+    val ButtonOutline = Color.White.copy(alpha = 0.14f)
+    val FocusBorder = Color.White
+
+    val UpdateBlue = Color(0xFF8EA8FF)
+    val UpdateBlueSurface = Color(0xFF1E2A4D)
+    val OnUpdateBlue = Color(0xFF0B1230)
+    val Online = Color(0xFF5BD6A5)
+    val Idle = Color(0xFF8B93A8)
+
+    val GamesTile = Color(0xFF3B2E5C)
+    val InputTile = Color(0xFF20263A)
+
+    /** Ambient background orbs; each drifts and shifts hue on its own. */
+    val OrbViolet = Color(0xFF6258C4).copy(alpha = 0.52f)
+    val OrbTeal = Color(0xFF2882A5).copy(alpha = 0.40f)
+    val OrbPlum = Color(0xFF8C48A0).copy(alpha = 0.30f)
+}

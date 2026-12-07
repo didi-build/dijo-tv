@@ -1,0 +1,40 @@
+package app.dijo.tv.core.designsystem
+
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
+
+/**
+ * Manrope, bundled (variable weight 200-800) so text never depends on the network.
+ * Variation settings are still marked experimental in Compose; this is their only use.
+ */
+@OptIn(ExperimentalTextApi::class)
+val Manrope: FontFamily = FontFamily(
+    listOf(300, 400, 500, 600, 700).map { w ->
+        Font(
+            resId = R.font.manrope,
+            weight = FontWeight(w),
+            variationSettings = FontVariation.Settings(FontVariation.weight(w)),
+        )
+    },
+)
+
+/** Text roles from the canvas, sizes in canvas pixels (see [cdp]). */
+enum class DijoText(val canvasSize: Float, val weight: FontWeight, val letterSpacingPx: Float = 0f) {
+    Clock(88f, FontWeight.Light, letterSpacingPx = -3f),
+    Date(19f, FontWeight.Medium),
+    SheetTitle(30f, FontWeight.SemiBold),
+    DialogTitle(28f, FontWeight.SemiBold),
+    CardTitle(22f, FontWeight.SemiBold),
+    TileLabel(19f, FontWeight.SemiBold),
+    TileLabelFocused(21f, FontWeight.Bold),
+    Body(17f, FontWeight.Normal),
+    Button(16f, FontWeight.SemiBold),
+    Caption(14f, FontWeight.Normal),
+    Overline(13f, FontWeight.Bold, letterSpacingPx = 1f),
+}
+
+internal fun DijoText.baseStyle(): TextStyle = TextStyle(fontFamily = Manrope, fontWeight = weight)
