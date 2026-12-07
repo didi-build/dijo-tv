@@ -7,6 +7,7 @@ import app.dijo.tv.core.network.AndroidNetworkMonitor
 import app.dijo.tv.core.network.Connectivity
 import app.dijo.tv.core.network.NetworkMonitor
 import app.dijo.tv.core.network.OkHttpFetcher
+import app.dijo.tv.core.network.OkHttpFileDownloader
 import app.dijo.tv.core.network.connectivityFlow
 import app.dijo.tv.data.config.ConfigRepository
 import app.dijo.tv.data.config.ConfigSync
@@ -15,7 +16,10 @@ import app.dijo.tv.data.config.builtInConfigText
 import app.dijo.tv.data.favorites.StoredFavorites
 import app.dijo.tv.data.favorites.StoredRecentApps
 import app.dijo.tv.data.favorites.homeStore
-import app.dijo.tv.data.update.NoReleasesYet
+import app.dijo.tv.data.update.PackageInstallerApkInstaller
+import app.dijo.tv.data.update.UpdateEngine
+import app.dijo.tv.data.update.UpdateFiles
+import app.dijo.tv.data.update.UpdateSync
 import app.dijo.tv.data.update.Updates
 import app.dijo.tv.data.weather.FileWeatherCache
 import app.dijo.tv.data.weather.WeatherRepository
@@ -25,8 +29,8 @@ import app.dijo.tv.feature.settings.SettingsDependencies
 import app.dijo.tv.feature.settings.SettingsText
 import app.dijo.tv.system.homecapture.HomeCapture
 import app.dijo.tv.system.homecapture.HomeCaptureUntilM5
-import app.dijo.tv.system.tv.NotYetSupportedInputs
 import app.dijo.tv.system.tv.PackageManagerTvApps
+import app.dijo.tv.system.tv.TvInputManagerInputs
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -35,6 +39,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import java.time.Duration
 
 /**
  * Builds the app's long-lived objects once per process, so the config, its cache and the DataStore
@@ -67,8 +72,33 @@ class DijoApp : Application() {
         WeatherSync(weather, config.state.map { it.config.weather }.distinctUntilChanged(), network.networkUp)
     }
 
-    /** Until M5 there is nothing to download: see [NoReleasesYet]. */
-    val updates: Updates by lazy { NoReleasesYet() }
+    private val updateEngine: UpdateEngine by lazy {
+        UpdateEngine(
+            installedVersionCode = BuildConfig.VERSION_CODE.toLong(),
+            manifestUrl = { config.state.value.config.updates.manifestUrl },
+            fetcher = fetcher,
+            downloader = OkHttpFileDownloader(),
+            files = UpdateFiles.forApp(this),
+            installer = PackageInstallerApkInstaller(this),
+        )
+    }
+
+    /** Checked every 12 h; a newer version downloads quietly and waits for Install in Settings. */
+    val updates: Updates get() = updateEngine
+
+    private val updateSync: UpdateSync by lazy {
+        UpdateSync(
+            updateEngine,
+            config.state.map { Duration.ofHours(it.config.updates.checkHours.toLong()) },
+            network.networkUp,
+        )
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        // For the whole process, not just while Home is on screen: a download carries on during a show.
+        appScope.launch { updateSync.run() }
+    }
 
     /** Online, Limited or Offline: Android's network plus whether GitHub answered last time. */
     val connectivity: StateFlow<Connectivity> by lazy {
@@ -81,7 +111,7 @@ class DijoApp : Application() {
             favorites = StoredFavorites(homeStore, config.state.map { it.config.favorites }),
             recent = StoredRecentApps(homeStore),
             tvApps = PackageManagerTvApps(this),
-            tvInputs = NotYetSupportedInputs,
+            tvInputs = TvInputManagerInputs(this),
             config = config.state,
             connectivity = connectivity,
             weather = weather.state,

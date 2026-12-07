@@ -16,8 +16,8 @@ When they disagree, the newest decision wins, and the older document is fixed in
 |---|---|---|
 | D1 | Favorites are local; the config only seeds them | **Decided 2026-12-07** |
 | D2 | No server: config raw from GitHub, updates on GitHub Releases, weather from Open-Meteo. Repo goes public. Signing key as a GitHub secret | **Decided 2026-12-07** |
-| D3 | Dates at Kojo's TV: spike visit by **Dec 12**, install day **Dec 20–23** | Open (your calendar) |
-| D4 | Make `didi-build/dijo-tv` public | Decided; needed before the TV can fetch the config (M3) or updates (M6). History checked: no keys or passwords on any branch |
+| D3 | Dates at Kojo's TV: spike visit **Dec 7**, install day **Dec 20–23** | Spike visit decided 2026-12-07; install day open |
+| D4 | Make `didi-build/dijo-tv` public | **Done 2026-12-07.** History checked first: no keys or passwords on any branch |
 
 ## Milestones
 
@@ -28,8 +28,8 @@ Each milestone ends with something you can see working. Order matters: each one 
 | M0 | Docs match the design | Architecture describes the screens on the canvas | D1, D2 | Done Dec 7 |
 | M1 | Foundation | Empty app builds in CI, design tokens in code | M0 | Done Dec 7 (signing key moved to M6) |
 | M2 | Home screen (local data) | Home, All apps drawer and Edit favorites run on the emulator from a bundled config | M1 | Code done Dec 7 (remote checks on the TV list) |
-| M3 | Config and resilience | Home renders from the cached GitHub config; offline state works | M2 | Dec 11–13 |
-| M4 | Settings | Settings sheet, Network, About and help, Switch back and Come back screens | M3 | Dec 13–15 |
+| M3 | Config and resilience | Home renders from the cached GitHub config; offline state works | M2 | Done Dec 7 |
+| M4 | Settings | Settings sheet, Network, About and help, Switch back and Come back screens | M3 | Done Dec 7 (remote checks on the TV list) |
 | M5 | System integration | Home capture, input switching and background updates, built on spike results | M4, spike visit | Dec 15–17 |
 | M6 | Release pipeline | Pushing a tag publishes a signed release the emulator installs | M1, D4 | Dec 14–17 (parallel) |
 | M7 | Hardening and install | On-device checklist passed, installed on Kojo's TV, handover note | M5, M6 | Dec 18–23 |
@@ -95,13 +95,25 @@ Buffer: Dec 24. Nothing new ships on Christmas Day.
 - `:data:update`: check every 12 h, download quietly in the background, verify the SHA-256, then show the gear dot and the Install card. The confirm dialog depends on what Spike 003 shows.
 - **Done when:** on Kojo's TV (or the spike visit's notes), Home, inputs and one full update cycle work.
 
+**How it is built (planned Dec 7):** ordered by how much each part depends on the spike results, so work never waits on the visit.
+
+1. **Background updates** (`:data:update`). Replaces `NoReleasesYet`. Reads `update.json` (§10.2) from `releases/latest/download`, every 12 h and on Check for updates; downloads a newer APK quietly, checks its SHA-256, then reports Ready to install (gear dot, Install card). Install hands the APK to Android's `PackageInstaller`. The manifest format is fixed here, so M6 only has to produce it. Tested against a fake server: no update, newer version, bad checksum, failed download that retries on the next check. *Spike 003 only changes what Install looks like (system dialog or not).* *(Done Dec 7: no release yet (404) counts as up to date; the APK's checksum is checked again just before Install; a ready APK survives restarts; the checks run for the whole process, so a download carries on during a show; after an update dijo-tv reopens itself. A real update cycle needs the release key and pipeline (M6).)*
+2. **Input switching** (`:system:tv`). Lists HDMI inputs from `TvInputManager` and switches with the passthrough channel intent; if Sony refuses, opens Sony's own input picker. Both paths built; *Spike 004 picks the default.* *(Done Dec 7: ports are matched by their label ("HDMI 3"), never guessed; the picker actions are reported by developers, not documented, so they are checked on the TV. If Spike 004 shows the TV ignores direct switching, `tryDirect = false` makes the picker the default.)*
+3. **Home capture** (`:system:homecapture`). The accessibility service with the method *Spike 002 proves*; Switch back calls `disableSelf()`; Come back shows when the service is off. Replaces `HomeCaptureUntilM5`. Starts once the spike results are recorded.
+
 ### M6. Release pipeline
 
 - First: create the **release signing key**. Store it as GitHub Actions secrets **and** in a password manager plus one offline copy (secrets cannot be read back), never in the repo (§10.3).
 - GitHub Actions workflow on tag `vX.Y.Z`: test, build, sign with the release key from secrets, compute SHA-256, generate `update.json`, publish a GitHub Release with both files.
 - `versionCode` derived from the tag, so it always increases.
 - Pre-releases for testing; only full releases reach the TV.
-- **Done when:** pushing a tag produces a release, and an older build on the emulator downloads it in the background, shows the gear dot, and installs it.
+- **Done when:** pushing a tag produces a release, and an older build on a device downloads it in the background, shows the gear dot, and installs it.
+
+**How it is built (planned Dec 7, moved ahead of M5 step 3):** remote updates only reach a dijo-tv installed with the release key, so the sooner a release-signed build is on the TV, the sooner every fix ships without a visit.
+
+1. **Release workflow.** `release.yml` on tags `vX.Y.Z` (full release) and `vX.Y.Z-label` (pre-release, never "latest", so the TV never sees it): the same checks as CI, a release build signed with the key from secrets, the signature checked, `update.json` written by a tested Gradle task from the same version the APK carries, then a GitHub Release with both files. Fails with a clear message while the key is missing. Proven here with a throwaway key; never the real one.
+2. **Release key.** Generated on your computer (never in a cloud session), saved in GitHub secrets, a password manager and one offline copy. Then a pre-release tag proves the pipeline end to end.
+3. **First release and update cycle.** `v1.0.0` installed on the TV (with Kojo's OK), then `v1.0.1` published: the TV downloads it quietly, shows the dot, and installs it. This is also the first run of a release (shrunk) build on a real device.
 
 ### M7. Hardening and install
 

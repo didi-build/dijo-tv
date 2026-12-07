@@ -177,7 +177,8 @@ The feasibility test showed a third-party launcher can take over the Home button
 - Inputs are defined in config by a label and an HDMI port number (laptop = HDMI 1, PlayStation = HDMI 3), mapped to Android TV input IDs via `TvInputManager`.
 - They appear in the drawer's Inputs section and can be favorited like apps.
 - Selecting one switches with the standard passthrough-input intent (`TvContract.buildChannelUriForPassthroughInput`).
-- _To verify (Spike 004): that Sony allows a third-party app to list and switch HDMI inputs this way on this TV._ Fallback: open Sony's own input picker.
+- The input for a port is the HDMI port (not a device behind it) whose label names that port, such as "HDMI 3" or "HDMI 3/ARC". When no label does, dijo-tv opens the picker rather than guess.
+- _To verify (Spike 004): that Sony allows a third-party app to list and switch HDMI inputs this way on this TV._ Fallback: open the TV's input picker: Sony's (`com.sony.dtv.tvx.inputselect.intent.action.SHOW`), else the generic Android TV one (`com.android.tv.action.VIEW_INPUTS`). Neither action is documented; both are reported by developers, so only one the TV resolves is started. _To verify on the TV._
 
 ### 7.3 Weather
 
@@ -326,7 +327,8 @@ sequenceDiagram
 - **Manifest:** `update.json` holds `versionCode`, `versionName`, `apkUrl`, `sha256` and release notes. CI generates it; nobody edits it by hand.
 - **Install permission:** dijo-tv declares `REQUEST_INSTALL_PACKAGES`. On install day, "Install unknown apps" is allowed for dijo-tv once.
 - **Confirmation:** Android 12+ can skip the system dialog when an app updates itself and it was the previous installer (`USER_ACTION_NOT_REQUIRED`). _To verify (Spike 003): whether that works on this TV after the first self-update._
-- **Verification:** the APK is installed only if its SHA-256 matches the manifest. Android also refuses any APK not signed with the same key. The host does not need to be trusted.
+- **Verification:** the APK is installed only if its SHA-256 matches the manifest, checked after the download and again just before Install. Android also refuses any APK not signed with the same key. The host does not need to be trusted.
+- **No release yet:** while the manifest URL answers 404 (before the first release), a check counts as up to date.
 - **Quiet download:** a newer version downloads and verifies in the background with no prompt. Kojo never presses "Download". If he opens Settings mid-download, he sees passive progress only. A failed download retries on the next check, still silently.
 - **Ready signal:** a small pulsing blue dot on the Settings gear; inside Settings, an Install card at the bottom of the sheet. No card or popup on Home.
 - **No auto-install while in use:** v1 waits for Kojo to choose Install. A "silent update at 4 AM" option is backlog and depends on Spike 003.
