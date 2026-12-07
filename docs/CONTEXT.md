@@ -1,6 +1,6 @@
 # Context and decisions
 
-Last updated: 2026-12-06. Deadline: 2026-12-25 (Christmas).
+Last updated: 2026-12-07. Deadline: 2026-12-25 (Christmas).
 
 ## Goal
 
@@ -40,13 +40,19 @@ Installed apps seen on the home screen: Netflix, Prime Video, a TV/inputs app, Y
 | The launcher is the real home screen (Home button), not just an app in a list | Decided |
 | Wake from standby keeps Sony's resume-last-app behavior for v1 | Decided |
 | Casting stays built-in Google Cast; available from every screen without a tile | Decided |
-| Remote updates for the launcher: push to the cloud, "Check for updates" on the TV, install | Decided (goal) |
+| Remote updates for the launcher: push to the cloud, "Check for updates" on the TV, install | Decided (goal); hosting = GitHub Releases |
 | Most-used apps row is dynamic | Decided, nice-to-have |
 | Nothing changes on the TV without the owner's OK | Decided |
 | How the app is built: **native Kotlin + Compose for TV** (Spike 001: native felt clearly better on the TV) | Decided 2026-12-06 |
 | Updates install remotely from inside the app (check → download → install), never by visiting or plugging in | Decided (requirement) |
 | Updates download quietly in the background; Kojo only ever sees "ready to install" (a pulsing dot on the Settings gear, then an Install card in Settings) | Decided 2026-12-06 |
-| Everything the launcher shows (rows, tiles, app order, widgets, Games link, theme) comes from a configuration file on my server | Decided 2026-12-06 |
+| ~~Everything the launcher shows comes from a configuration file on my server~~ | Superseded 2026-12-07 (no server, see below) |
+| **No server of my own.** Config is a file in this repo (`tv-config/config.json`, fetched raw from GitHub); updates are GitHub Releases; weather is Open-Meteo called directly | Decided 2026-12-07 |
+| The dijo-tv repo becomes **public**, so the TV downloads config and updates without credentials. Nothing secret is ever committed | Decided 2026-12-07 |
+| The release signing key is stored as a GitHub Actions secret, plus a password-manager and offline backup (secrets cannot be read back) | Decided 2026-12-07 |
+| Favorites are **local**: Kojo edits them on the TV; the config only seeds them on first run | Decided 2026-12-07 |
+| Dijo Games is an ordinary installed app to the launcher (launched by package name; no WebView, no link, no special offline state). Designed in its own project | Decided 2026-12-07 |
+| Remotely configurable: inputs, weather location, theme and seed favorites come from the config file | Decided 2026-12-07 |
 | Network resilient: never waits on the network, renders from cache, shows a calm offline state and disables only what needs the internet | Decided 2026-12-06 |
 
 ## Backlog (not v1 priority)
