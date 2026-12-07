@@ -3,6 +3,9 @@ package app.dijo.tv.system.homecapture
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,20 +27,54 @@ interface HomeCapture {
 }
 
 /**
- * Until M5 (Spike 002 decides the service): reports "on", since there is nothing to turn off yet,
- * so Switch back does nothing. Opening Accessibility settings is already real.
+ * The real Home capture: on when Android lists [HomeCaptureService] as an enabled accessibility
+ * service. The setting is watched, so turning it on in Accessibility settings (or Switch back)
+ * updates [isOn] straight away and the Come back card reacts.
  */
-class HomeCaptureUntilM5(private val context: Context) : HomeCapture {
-    private val on = MutableStateFlow(true)
+class AccessibilityHomeCapture(context: Context) : HomeCapture {
+    private val app = context.applicationContext
+    private val on = MutableStateFlow(read())
     override val isOn: StateFlow<Boolean> = on.asStateFlow()
 
-    override fun switchBack() = Unit
+    init {
+        instances += this
+        app.contentResolver.registerContentObserver(
+            Settings.Secure.getUriFor(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES),
+            false,
+            object : ContentObserver(Handler(Looper.getMainLooper())) {
+                override fun onChange(selfChange: Boolean) = refresh()
+            },
+        )
+    }
+
+    override fun switchBack() {
+        // Android turns the service off and removes it from the setting; the observer updates isOn.
+        HomeCaptureService.running?.disableSelf()
+        refresh()
+    }
 
     override fun openAccessibilitySettings() {
         try {
-            context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            app.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (e: ActivityNotFoundException) {
             // A TV without that page: the Come back card stays, nothing crashes.
         }
+    }
+
+    private fun refresh() {
+        on.value = read()
+    }
+
+    private fun read(): Boolean = isServiceEnabled(
+        Settings.Secure.getString(app.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES),
+        app.packageName,
+        HomeCaptureService::class.java.name,
+    )
+
+    internal companion object {
+        private val instances = java.util.concurrent.CopyOnWriteArrayList<AccessibilityHomeCapture>()
+
+        /** The service connected or went away: re-read now rather than wait for the setting to change. */
+        fun refreshAll() = instances.forEach { it.refresh() }
     }
 }

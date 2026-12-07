@@ -1,0 +1,4 @@
+<resources>
+    <string name="home_capture_label">dijo-tv home button</string>
+    <string name="home_capture_description">Opens dijo-tv when you press Home. It only watches for the Home button and the Google TV home screen; it never reads what is on screen. Turn it off, or use Switch back in dijo-tv, to return to Google TV.</string>
+</resources>
