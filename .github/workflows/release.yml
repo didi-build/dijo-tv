@@ -1,16 +1,30 @@
 name: Release
 
-# Tag vX.Y.Z publishes a full release, which the TV picks up within 12 hours.
-# Tag vX.Y.Z-label (e.g. v1.0.1-rc1) publishes a pre-release: never "latest", so the TV never sees it.
+# Publishes a release, which the TV picks up within 12 hours (or at once with Check for updates):
+# - a push to main that changes the app: the next patch version (1.0.3 -> 1.0.4);
+# - "Run workflow" (Actions tab, also from a phone): the next patch version;
+# - tag vX.Y.Z: exactly that version. Tag vX.Y.Z-label (v1.1.0-rc1) publishes a pre-release,
+#   never "latest", so the TV never sees it.
+# Docs, the TV config (fetched by the TV itself), scripts and workflows never make a release:
+# only a change to the app does. Path filters don't apply to tags.
 on:
   push:
+    branches: [main]
     tags: ['v*']
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'tv-config/**'
+      - 'scripts/**'
+      - '.github/**'
+  workflow_dispatch:
 
 permissions:
   contents: write
 
+# One release at a time, so two quick pushes never pick the same version number.
 concurrency:
-  group: release-${{ github.ref }}
+  group: release
   cancel-in-progress: false
 
 jobs:
@@ -19,18 +33,22 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # tags, to find the last version
 
       - uses: gradle/actions/wrapper-validation@v6
 
-      - name: Version from the tag
+      - name: Version
         id: version
         run: |
-          tag="$GITHUB_REF_NAME"
-          if [[ ! "$tag" =~ ^v([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3})(-[0-9A-Za-z.]+)?$ ]]; then
-            echo "::error::Tag $tag is not vX.Y.Z or vX.Y.Z-label"; exit 1
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            scripts/release-version.sh tag "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          else
+            if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then echo "::error::Releases only come from main (this is $GITHUB_REF_NAME)"; exit 1; fi
+            git fetch --tags --force --quiet
+            scripts/release-version.sh next $(git tag --list 'v*') >> "$GITHUB_OUTPUT"
           fi
-          echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
-          if [[ -n "${BASH_REMATCH[2]}" ]]; then echo "prerelease=true" >> "$GITHUB_OUTPUT"; else echo "prerelease=false" >> "$GITHUB_OUTPUT"; fi
+          cat "$GITHUB_OUTPUT"
 
       - name: Release key is configured
         env:
@@ -64,7 +82,7 @@ jobs:
         run: |
           ./gradlew :app:writeUpdateManifest \
             -Pdijo.version=${{ steps.version.outputs.version }} \
-            -Pdijo.apkUrl=https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/dijo-tv-${{ steps.version.outputs.version }}.apk
+            -Pdijo.apkUrl=https://github.com/${{ github.repository }}/releases/download/${{ steps.version.outputs.tag }}/dijo-tv-${{ steps.version.outputs.version }}.apk
 
       - name: Signed with the release key
         run: scripts/check-release-apk.sh app/build/outputs/apk/release/app-release.apk release/signing-cert-sha256.txt
@@ -77,9 +95,10 @@ jobs:
           mkdir -p out
           cp app/build/outputs/apk/release/app-release.apk "out/dijo-tv-$version.apk"
           cp app/build/release/update.json out/update.json
-          flags=(--title "dijo-tv $version" --generate-notes --verify-tag)
+          # For a push or Run workflow, this also creates the tag on the commit that was built.
+          flags=(--title "dijo-tv $version" --generate-notes --target "$GITHUB_SHA")
           if [[ "${{ steps.version.outputs.prerelease }}" == "true" ]]; then flags+=(--prerelease); else flags+=(--latest); fi
-          gh release create "$GITHUB_REF_NAME" "out/dijo-tv-$version.apk" out/update.json "${flags[@]}"
+          gh release create "${{ steps.version.outputs.tag }}" "out/dijo-tv-$version.apk" out/update.json "${flags[@]}"
 
       - name: Remove the key from the runner
         if: always()
