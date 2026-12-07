@@ -57,6 +57,8 @@ object DijoColors {
     val TileSurfaceHeld = Color.White.copy(alpha = 0.20f)
     val BadgeSurface = Color(0xFF2A3046)
     val BadgeOutline = Color.White.copy(alpha = 0.35f)
+    /** Remove, selected. */
+    val Danger = Color(0xFFD9434B)
     val DashedOutline = Color.White.copy(alpha = 0.35f)
     val FooterSurface = Color(0xB80A0D18)
     val FooterText = Color(0xFFD7DCE8)

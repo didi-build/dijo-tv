@@ -60,8 +60,11 @@ class HomeScreenshotTest {
     /** Edit favorites as on the canvas: YouTube picked up, every other tile mid-jiggle. */
     @Test fun editHeld() = snap(snow, focus = PreviewFocus.Favorite(1), edit = EditUiState(CanvasFavorites, held = 1))
 
-    /** Up from Crave: its remove badge focused. */
-    @Test fun editRemoveFocused() = snap(snow, focus = PreviewFocus.EditRemove(4), edit = EditUiState(CanvasFavorites))
+    /** Dijo Games focused: its Remove tip shows underneath. */
+    @Test fun editTileFocused() = snap(snow, focus = PreviewFocus.Favorite(2), edit = EditUiState(CanvasFavorites))
+
+    /** Down from Dijo Games: its Remove tip selected. */
+    @Test fun editRemoveFocused() = snap(snow, focus = PreviewFocus.EditRemove(2), edit = EditUiState(CanvasFavorites))
 
     /** Right from All apps: the gear focused. */
     @Test fun settingsButtonFocused() = snap(snow, focus = PreviewFocus.SettingsButton)
