@@ -117,6 +117,7 @@ function New-ReleaseKey([string]$repo, [string]$keytool) {
         }
         $secretsSet = $true
         Write-Host "Secrets set on ${repo}: DIJO_KEYSTORE_BASE64, DIJO_KEYSTORE_PASSWORD"
+        Write-Host "Fingerprint (public, send this on): $fingerprint" -ForegroundColor Green
 
         # The backup: GitHub secrets can't be read back, so this is the only chance to keep a copy.
         Write-Host ""
@@ -131,6 +132,8 @@ function New-ReleaseKey([string]$repo, [string]$keytool) {
         } while ($answer -ne "saved")
         $backedUp = $true
         Clear-Host
+        Write-Host "${repo}: key made, secrets set, backup confirmed."
+        Write-Host "Fingerprint (public, send this on): $fingerprint" -ForegroundColor Green
         return $fingerprint
     } finally {
         if ($secretsSet -and -not $backedUp) {
