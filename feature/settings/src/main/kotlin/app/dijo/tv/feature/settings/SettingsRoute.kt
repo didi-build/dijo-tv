@@ -1,11 +1,16 @@
 package app.dijo.tv.feature.settings
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.os.SystemClock
 import android.provider.Settings
 import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -18,11 +23,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.dijo.tv.core.designsystem.requestWhenAttached
 import app.dijo.tv.core.network.Connectivity
 import app.dijo.tv.core.network.NetworkKind
 import app.dijo.tv.data.config.ConfigState
 import app.dijo.tv.data.update.Updates
+import app.dijo.tv.core.model.config.WeatherConfig
+import app.dijo.tv.data.weather.WeatherLocation
 import app.dijo.tv.data.weather.WeatherState
 import app.dijo.tv.data.weather.shownWeather
 import app.dijo.tv.system.homecapture.HomeCapture
@@ -50,6 +58,10 @@ class SettingsDependencies(
     val deviceLine: String,
     /** Switch back to Google TV. */
     val homeCapture: HomeCapture,
+    /** The "Use this TV's location" switch. */
+    val weatherLocation: WeatherLocation,
+    /** The weather location in use (the TV's or the config's), for the Network page's weather row. */
+    val weatherConfig: StateFlow<WeatherConfig>,
 )
 
 /** How long Check for updates shows "Checking…" at least. */
@@ -74,6 +86,8 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
     val config by deps.config.collectAsState()
     val weather by deps.weather.collectAsState()
     val update by deps.updates.status.collectAsState()
+    val location by deps.weatherLocation.state.collectAsState()
+    val weatherConfig by deps.weatherConfig.collectAsState()
     val now = rememberMinuteInstant()
     val zone = ZoneId.systemDefault()
     val use24Hour = DateFormat.is24HourFormat(context)
@@ -89,6 +103,19 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
     val switchBack = remember { FocusRequester() }
     val keep = remember { FocusRequester() }
     var confirming by rememberSaveable { mutableStateOf(false) }
+    val locationRow = remember { FocusRequester() }
+
+    // Android's location prompt. If it never showed (said no for good), the app's settings page opens.
+    var askedAt by remember { mutableStateOf(0L) }
+    val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (promptWasSkipped(granted, SystemClock.uptimeMillis() - askedAt)) context.openAppSettings()
+        scope.launch { deps.weatherLocation.locate() }
+    }
+    // Back from Android's prompt or a settings page: look again, so the row shows the fix worked.
+    LifecycleResumeEffect(deps) {
+        if (deps.weatherLocation.state.value.problem != null) scope.launch { deps.weatherLocation.locate() }
+        onPauseOrDispose { }
+    }
 
     BackHandler {
         if (page == Page.SHEET) {
@@ -112,7 +139,12 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
 
     when (page) {
         Page.SHEET -> SettingsSheet(
-            SettingsUiState(connectivity, config.lastSuccess, update, deps.version, checking = checking),
+            SettingsUiState(
+                connectivity, config.lastSuccess, update, deps.version,
+                checking = checking,
+                location = location,
+                configPlace = config.config.weather.label,
+            ),
             now = now,
             zone = zone,
             use24Hour = use24Hour,
@@ -137,12 +169,29 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
                         }
                     },
                     install = { scope.launch { deps.updates.install() } },
+                    toggleLocation = {
+                        scope.launch {
+                            val turningOn = !deps.weatherLocation.state.value.useDevice
+                            deps.weatherLocation.setUseDevice(turningOn)
+                            if (turningOn) {
+                                when (fixAfterTurningOn(deps.weatherLocation.state.value)) {
+                                    LocationFix.ASK_PERMISSION -> {
+                                        askedAt = SystemClock.uptimeMillis()
+                                        askPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                                    }
+                                    LocationFix.OPEN_LOCATION_SETTINGS -> context.openSystemSettings(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+                                    LocationFix.NONE -> Unit
+                                }
+                            }
+                        }
+                    },
                 )
             },
             modifier = modifier,
             tvSettings = tvSettings,
             network = networkCard,
             about = aboutTile,
+            location = locationRow,
         )
         Page.NETWORK -> NetworkPage(
             NetworkUiState(
@@ -152,7 +201,7 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
                 configSynced = config.lastSuccess,
                 configProblem = config.problem(),
                 update = update,
-                weather = weatherHealth(weather, config, now),
+                weather = weatherHealth(weather, weatherConfig, now),
                 syncing = syncing,
             ),
             now = now,
@@ -213,13 +262,25 @@ internal fun ConfigState.problem(): ConfigProblem? = when {
 }
 
 /** The weather row follows the same offline rules as the header (`shownWeather`). */
-internal fun weatherHealth(weather: WeatherState, config: ConfigState, now: Instant): WeatherHealth {
+internal fun weatherHealth(weather: WeatherState, config: WeatherConfig, now: Instant): WeatherHealth {
     val reading = weather.reading ?: return WeatherHealth.None
-    val shown = shownWeather(reading, config.config.weather, now) ?: return WeatherHealth.None
+    val shown = shownWeather(reading, config, now) ?: return WeatherHealth.None
     return shown.staleFor?.let { WeatherHealth.Stale(it) } ?: WeatherHealth.Fresh(reading.fetchedAt)
 }
 
 /** Opens a page of the TV's own settings. A TV without that page does nothing rather than crash. */
+/** This app's page in the TV's settings (Apps › dijo-tv), where a refused permission can be allowed. */
+internal fun Context.openAppSettings() {
+    try {
+        startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    } catch (e: ActivityNotFoundException) {
+        openSystemSettings(Settings.ACTION_SETTINGS)
+    }
+}
+
 internal fun Context.openSystemSettings(action: String) {
     try {
         startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

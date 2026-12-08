@@ -69,6 +69,7 @@ fun SettingsSheet(
     tvSettings: FocusRequester = remember { FocusRequester() },
     network: FocusRequester = remember { FocusRequester() },
     about: FocusRequester = remember { FocusRequester() },
+    location: FocusRequester = remember { FocusRequester() },
     previewFocus: SettingsFocus? = null,
 ) {
     SideSheet(modifier, spacing = 16.cdp, bottom = 36.cdp) {
@@ -98,6 +99,13 @@ fun SettingsSheet(
                 modifier = Modifier.weight(1f).focusRequester(about),
             )
         }
+        LocationRow(
+            on = state.location.useDevice,
+            detail = SettingsText.locationDetail(state.location, state.configPlace),
+            onClick = actions.toggleLocation,
+            previewFocused = previewFocus == SettingsFocus.LOCATION,
+            modifier = Modifier.focusRequester(location),
+        )
         Spacer(Modifier.weight(1f))
         val footerFocused = previewFocus == SettingsFocus.FOOTER
         when (val update = state.update) {
@@ -169,6 +177,44 @@ private fun NetworkCard(text: NetworkCardText, onClick: () -> Unit, previewFocus
             Text(text.title, style = dijoText(DijoText.CardTitle), color = textColor(focused))
             Text(text.detail, style = dijoText(DijoText.Caption), color = if (focused) DijoColors.TextSecondary else DijoColors.TextMuted)
         }
+    }
+}
+
+/** "Use this TV's location": a pin, the title and its status, and a switch. OK flips the switch. */
+@Composable
+private fun LocationRow(on: Boolean, detail: String, onClick: () -> Unit, previewFocused: Boolean, modifier: Modifier = Modifier) {
+    val interaction = remember { MutableInteractionSource() }
+    val focused = interaction.collectIsFocusedAsState().value || previewFocused
+    Row(
+        modifier
+            .fillMaxWidth()
+            .settingsSurface(focused, 18.cdp, DijoColors.SettingsTile, DijoColors.DrawerTileOutline)
+            .clickable(interaction, indication = null, onClickLabel = if (on) "Turn off" else "Turn on", onClick = onClick)
+            .padding(horizontal = 20.cdp, vertical = 16.cdp),
+        horizontalArrangement = Arrangement.spacedBy(16.cdp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(DijoIcons.Pin, contentDescription = null, tint = textColor(focused), modifier = Modifier.size(26.cdp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.cdp)) {
+            Text("Use this TV's location", style = dijoText(DijoText.TileLabel), color = textColor(focused))
+            Text(detail, style = dijoText(DijoText.TileDetail), color = if (focused) DijoColors.TextSecondary else DijoColors.TextMuted)
+        }
+        SwitchPill(on)
+    }
+}
+
+/** A 44 × 26 switch: green with the knob right when on, grey with it left when off. */
+@Composable
+private fun SwitchPill(on: Boolean) {
+    Box(
+        Modifier
+            .size(width = 44.cdp, height = 26.cdp)
+            .clip(CircleShape)
+            .background(if (on) DijoColors.Online else DijoColors.TileSurface)
+            .padding(3.cdp),
+        contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart,
+    ) {
+        Box(Modifier.size(20.cdp).clip(CircleShape).background(Color.White))
     }
 }
 

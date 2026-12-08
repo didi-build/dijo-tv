@@ -1,5 +1,7 @@
 package app.dijo.tv.feature.settings
 
+import app.dijo.tv.data.weather.LocationProblem
+import app.dijo.tv.data.weather.WeatherLocationState
 import app.dijo.tv.core.model.UpdateStatus
 import app.dijo.tv.core.network.Connectivity
 import java.security.MessageDigest
@@ -88,4 +90,23 @@ object SettingsText {
     }
 
     private fun plural(n: Long, unit: String) = if (n == 1L) "1 $unit" else "$n ${unit}s"
+
+    /** The location row's second line: what the weather uses now, or what is in the way and how to fix it. */
+    fun locationDetail(location: WeatherLocationState, configPlace: String): String = when {
+        !location.useDevice -> "Off · weather for $configPlace"
+        location.locating && location.device == null -> "Finding this TV…"
+        location.device != null && location.problem != LocationProblem.NO_PERMISSION &&
+            location.problem != LocationProblem.LOCATION_OFF -> "On · ${devicePlace(location)}"
+        location.problem == LocationProblem.NO_PERMISSION -> "Needs permission · weather for $configPlace"
+        location.problem == LocationProblem.LOCATION_OFF -> "Location is off on this TV · weather for $configPlace"
+        location.device == null -> "Couldn't find this TV · weather for $configPlace"
+        else -> "On · ${devicePlace(location)}"
+    }
+
+    /** Exactly what the weather uses: the area's name, or the rounded coordinates when the TV cannot name it. */
+    private fun devicePlace(location: WeatherLocationState): String {
+        location.place?.let { return "$it (approximate)" }
+        val at = location.device ?: return "approximate"
+        return String.format(Locale.ROOT, "near %.2f, %.2f", at.latitude, at.longitude)
+    }
 }

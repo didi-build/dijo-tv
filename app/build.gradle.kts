@@ -60,6 +60,7 @@ dependencies {
     implementation(project(":data:weather"))
     implementation(project(":data:update"))
     implementation(project(":system:homecapture"))
+    implementation(project(":system:location"))
     implementation(project(":system:tv"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:model"))
