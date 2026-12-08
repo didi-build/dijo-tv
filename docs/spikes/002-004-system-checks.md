@@ -52,4 +52,4 @@ The screen shows a colored bar with the running version: **blue = v1, orange = v
 
 - **002 (Dec 7):** tested with Projectivy, which takes over Home through an accessibility service the same way. Catching Home works reliably on this TV. Coming out of standby there is no Google TV flash; after a full restart the Google TV logo shows briefly, which is accepted (no app runs that early). dijo-tv's own service ships in v1.0.3. Confirmed working on the TV Dec 8, after the one-time restricted-settings unlock over adb (Google TV blocks accessibility for apps installed from a file; see BUILD-PLAN M7).
 - **003:** proven by the real app instead: v1.0.0 → 1.0.1 → 1.0.2 installed from inside dijo-tv and reopened itself.
-- **004:** _to record._
+- **004 (Dec 8):** confirmed in the real app (v1.0.3): selecting an input favorite switches the TV to that HDMI input. Direct switching stays the default (`tryDirect = true`); Sony's input picker remains the fallback.
