@@ -1,0 +1,41 @@
+# Lo-fi theme: design source
+
+These files draw the Lo-fi home screen: an anime-style cozy room with a window. They are design work only. Nothing here is built into the app yet.
+
+## What's locked
+
+| Board | File | Status |
+|---|---|---|
+| Lo-fi D · Anime cozy room (base layout) | `boards/LofiAnimeRoom.dc.html` | Locked |
+| Lo-fi · Time of day (dawn → day → dusk → night, 24 s loop) | `boards/LofiTimeOfDay.dc.html` | Locked |
+
+The locked time-of-day board includes:
+- the room lighting for each time of day
+- the real moon phase
+- shadows on the beanbag and the dog
+- the beanbag blocking the window light on the floor
+- the coffee steam
+- the dog breathing
+
+## Rebuilding the boards
+
+Both scripts read the template board and write a finished board. The template is `boards/LofiPanorama.dc.html`.
+
+```sh
+python3 -I anime_room.py boards/LofiPanorama.dc.html boards/LofiAnimeRoom.dc.html
+python3 -I tod.py        boards/LofiPanorama.dc.html boards/LofiTimeOfDay.dc.html
+```
+
+- `anime_room.py` draws the base room.
+- `tod.py` is the base room plus time of day, lighting, shadows and the moon.
+
+The random layout is seeded (`random.Random(7)`), so every run draws exactly the same room. Detail added later uses a separate seed (`Random(99)`), so it never shifts the locked layout.
+
+## Checking renders
+
+`check/` holds the Playwright scripts used to review the boards. Each one renders stills or a video of a board.
+
+- `tod.js` renders a still for each time of day.
+- `todvid.js` records one full loop as a video.
+
+Run them from the folder that contains `project/`.
