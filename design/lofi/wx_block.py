@@ -41,6 +41,13 @@ WEATHERS = {
                     snow=[(80, 1.4, .6, 10), (60, 2.3, .8, 8), (28, 3.4, .95, 6.5)], snowcap=1, mound=11, slant=10,
                     text=['−6° Heavy snow', '−5° Heavy snow', '−5° Heavy snow', '−7° Heavy snow']),
 }
+# Round 2: sun and moon stay findable through weather, and their light still reaches the floor (softly).
+#   sunvis  crisp sun/moon/stars behind the cloud     direct  floor light patches     thru  soft glow seen through the cloud
+#   wind    how fast the clouds drift across
+for _k, (_sv, _d, _t, _w) in {'cloudy': (.3, .3, .75, 1), 'fog': (.4, .3, .7, .7), 'drizzle': (.3, .28, .7, 1.1),
+                              'rain': (.2, .2, .55, 1.3), 'heavyrain': (.14, .14, .4, 1.6), 'storm': (.12, .12, .35, 2),
+                              'sleet': (.2, .2, .5, 1.3), 'flurries': (.55, .5, .8, 1), 'snow': (.3, .3, .65, 1), 'heavysnow': (.2, .2, .45, 1.3)}.items():
+    WEATHERS[_k].update(sunvis=_sv, direct=_d, thru=_t, wind=_w)
 WXKEY = _os.environ.get('WEATHER', 'rain')
 WX = WEATHERS[WXKEY]
 G = WX['gloom']
@@ -77,6 +84,33 @@ def wx_vals(name, prop, v):
         return [_scale(_scale(s, 'brightness', 1 - .3 * G), 'saturate', 1 - .8 * G) for s in v]
     return v
 
+def drift(cx, half, speed):
+    """Endless left-to-right drift across the glass: enters and leaves fully outside the window, so the loop never pops.
+    A negative delay puts the shape exactly where the layout drew it at the start."""
+    a, b = 516 - half - cx, 1044 + half - cx
+    speed *= WX.get('wind', 1)
+    dur = (b - a) / speed
+    name = _name('drift')
+    CSS.append(f'@keyframes {name}{{from{{transform:translateX({a:.0f}px)}}to{{transform:translateX({b:.0f}px)}}}}')
+    return f'animation: {name} {dur:.1f}s linear {-(-a) / (b - a) * dur:.1f}s infinite'
+def cloud_anim(cx, s):
+    return drift(cx, 150 * s, 5 * (.6 + .5 * s))            # nearer (bigger) clouds move a little faster
+
+def wx_through():
+    """Sun and moon seen through cloud, fog or snow: a soft diffuse glow that still follows the sun's path and the real moon phase."""
+    t = WX.get('thru', 0)
+    if not t:
+        return ''
+    sun = (f'<g class="lf-t" style="animation-name:tod-sun" opacity="{t}">'
+           '<circle r="120" fill="#FFF4DC" opacity=".45" filter="url(#ar-blur24)"/>'
+           f'<circle r="100" fill="#FF9A55" filter="url(#ar-blur24)" {kf("wx-thru-warm", "opacity", [.6, 0, .7, 0])}/>'
+           '<circle r="30" fill="#FFFBEC" opacity=".8" filter="url(#ar-blur10)"/>'
+           '<circle r="22" fill="#FFFDF5" opacity=".55" filter="url(#ar-blur4)"/></g>')
+    moon = (f'<g {kf("wx-moonthru", "opacity", [0, 0, 0, t])}>'
+            '<circle cx="790" cy="88" r="60" fill="#DDE6FF" opacity=".35" filter="url(#ar-blur24)"/>'
+            '<path d="{{ moonPath }}" fill="#F4F1E4" opacity=".75" filter="url(#ar-blur4)"/></g>')
+    return sun + moon
+
 ROOFS, PEAKS = [], []
 _uid = [0]
 def _name(p):
@@ -101,8 +135,9 @@ def wx_sheet():
     for i in range(7):
         x, y = R3.uniform(480, 1040), R3.uniform(40, 300)
         dark = i % 2 == 0
-        s.append(f'<g style="animation: {"lf-drift" if dark else "lf-drift-slow"} {R3.uniform(50, 90):.0f}s ease-in-out infinite alternate">'
-                 f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{R3.uniform(90, 160):.0f}" ry="{R3.uniform(30, 55):.0f}" fill="{"#141826" if dark else "#FFFFFF"}" opacity="{(.28 if dark else .16):.2f}"/></g>')
+        rx = R3.uniform(90, 160)
+        s.append(f'<g style="{drift(x, rx + 60, R3.uniform(3, 6))}">'
+                 f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{rx:.0f}" ry="{R3.uniform(30, 55):.0f}" fill="{"#141826" if dark else "#FFFFFF"}" opacity="{(.28 if dark else .16):.2f}"/></g>')
     s.append('</g></g>')
     return ''.join(s)
 

@@ -16,5 +16,12 @@ rep("a('</g>')\n# lit windows in the city", "a(wx_caps_peaks())\na('</g>')\n# li
 rep("a('</g>')  # end sky", "a(wx_fog())\na(wx_mound())\na(wx_rain())\na(wx_snow())\na(wx_drops())\na('</g>')  # end sky")
 rep("phase_text(['−3° Clear', '2° Sunny', '0° Clear', '−5° Clear'], 'wx')", "phase_text(WX['text'], 'wx')")
 rep("'<title>Lofi Time of Day</title>'", "f'<title>Lofi weather · {WX[\"name\"]}</title>'")
+rep('''g = [f'<g style="animation: {anim} {dur}s ease-in-out infinite alternate"><g transform''', '''g = [f'<g style="{cloud_anim(cx, s)}"><g transform''')
+rep("a(wx_sheet())\na(wx_bolt())", "a(wx_sheet())\na(wx_through())\na(wx_bolt())")
+# under a grey sky the light patches on the floor are diffuse: blur them more
+rep('''filter="url(#ar-blur4)" {bean_block("dawn"''', '''filter="url(#{'ar-blur10' if WX['cover'] > .5 else 'ar-blur4'})" {bean_block("dawn"''')
+rep('''filter="url(#ar-blur4)" {bean_block("day"''', '''filter="url(#{'ar-blur10' if WX['cover'] > .5 else 'ar-blur4'})" {bean_block("day"''')
+rep('''filter="url(#ar-blur4)" {bean_block("dusk"''', '''filter="url(#{'ar-blur10' if WX['cover'] > .5 else 'ar-blur4'})" {bean_block("dusk"''')
+rep('''filter="url(#ar-blur4)" {bean_block("night"''', '''filter="url(#{'ar-blur10' if WX['cover'] > .5 else 'ar-blur4'})" {bean_block("night"''')
 pathlib.Path('weather.py').write_text(s)
 print('weather.py written')
