@@ -1,6 +1,6 @@
 # dijo-tv build plan
 
-Last updated: 2026-12-07 (revision 2: no server). Deadline: 2026-12-25.
+Last updated: 2026-12-08 (revision 3: Lo-fi theme added as M8). Deadline: 2026-12-25.
 
 Sources of truth:
 
@@ -32,7 +32,8 @@ Each milestone ends with something you can see working. Order matters: each one 
 | M4 | Settings | Settings sheet, Network, About and help, Switch back and Come back screens | M3 | Done Dec 7 (remote checks on the TV list) |
 | M5 | System integration | Home capture, input switching and background updates, built on spike results | M4, spike visit | Done Dec 8 (all three confirmed on the test TV) |
 | M6 | Release pipeline | Pushing a tag publishes a signed release a device installs | M1, D4 | Done Dec 8 (every push to main releases; 1.0.0 → 1.0.3 installed on the TV) |
-| M7 | Hardening and install | On-device checklist passed, installed on Kojo's TV, handover note | M5, M6 | Dec 18–23 |
+| M7 | Hardening and install | On-device checklist passed, installed on Kojo's TV, handover note | M5, M6 | Installed on Kojo's TV (confirmed Dec 8); on-device checks and handover note still open |
+| M8 | Lo-fi theme | Theme row in Settings (Default or Lo-fi); the animated cozy room follows the real time of day and weather | M7 (installed: ships as a normal remote update) | Started Dec 8 |
 
 Buffer: Dec 24. Nothing new ships on Christmas Day.
 
@@ -128,6 +129,26 @@ Buffer: Dec 24. Nothing new ships on Christmas Day.
 - One real remote update after install (push a tag, nothing else), to prove the path end to end.
 - Handover note for Kojo: the escape hatch, what the blue dot means, and who to call.
 - **Done when:** Kojo's TV boots into dijo-tv, and one remote update has installed without a visit.
+
+### M8. Lo-fi theme
+
+The design is locked on the canvas: the anime cozy room (base), its time-of-day loop and the 12 weather boards. The source that draws them lives in `design/lofi/` (see its README).
+
+**Decisions (Dec 8):**
+
+- **Kojo picks the theme in Settings, and the choice is saved on the TV,** like favorites. The default is built into the app: **Default** (the current orbs). The theme no longer comes from the GitHub config; its unused `theme` field is removed (step 4).
+- **The room is pre-drawn; only the small moving parts are drawn live.** Blur and layered light would be too slow to draw live on the TV, so the room is exported as finished images from the design source. The app draws the sky, clouds, rain, snow, drops, steam, lightning and the breathing dog live, with no blur.
+- **Real time, not a loop.** The room follows the clock, today's sunrise and sunset (Open-Meteo), and the real moon phase.
+- **Music stays in the backlog.** Choosing a music source is its own decision.
+- **The speed check on Kojo's TV happens later** (no visit needed to build). Lo-fi ships with Default selected, so nothing changes on his screen until someone picks it. A hidden speed readout gives real numbers at the next visit, or when Kojo tries it with his OK.
+
+**Steps:**
+
+1. **Export the room images.** `design/lofi/export/build.sh` renders 30 layers from the design source into `feature/home/src/main/assets/lofi/` (1.1 MB of WebP plus `manifest.json`), then puts them back together and checks the result against the board (mean difference under 1.5 of 255 for every time of day). The room is split around the dog's body (back, body, front) so he can breathe; light the weather changes (window light, sun shadows, lamps, daylight wash) is kept in separate layers. *(Done Dec 8. Not carried over: the gentle sway of the curtains and plants, which would need many more layers. The dog's breathing, steam, clouds and weather all stay animated.)*
+2. **Scene logic** (pure Kotlin, unit tested): from the time, sunrise, sunset and weather code, work out how much of each time of day is showing, the sun's position, the moon phase and which of the 12 weather looks applies, with each look's settings from the manifest.
+3. **Draw the scene** in `:feature:home`: layers composed into a cached image that is redrawn only when the light changes, plus the live sky and moving parts. Screenshot tests against the canvas boards; smooth on the emulator.
+4. **Theme row in Settings,** saved on the TV with DataStore; remove the config's `theme` field and update ARCHITECTURE.md.
+5. **Ship** with Default selected and the hidden speed readout; check on the TV at the next visit.
 
 ## How each task is run
 

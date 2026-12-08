@@ -66,3 +66,17 @@ There are 12 weather boards, `boards/LofiWx*.dc.html`. Each one is the locked ti
 python3 -I make_weather.py
 WEATHER=rain python3 -I weather.py boards/LofiPanorama.dc.html boards/LofiWxRain.dc.html
 ```
+
+## Exporting the scene for the app
+
+```sh
+design/lofi/export/build.sh
+```
+
+This renders the room's layers from the design source into `feature/home/src/main/assets/lofi/`: WebP images plus a `manifest.json` that holds each layer's position and the scene's numbers (time-of-day values, stars, clouds, the weather table). It then puts the layers back together the way the app will and checks the result against the board. If they drift apart, the build fails. Running it twice gives identical files.
+
+- **The room is split around the dog's body:** back, body and front. That way the app can make him breathe.
+- **Light the weather changes has its own layers:** window light, the shadows it casts, lamp glows and the daylight wash. The app turns these up or down.
+- **The sky is not exported.** The app draws it live: gradients, sun, moon, stars, clouds (one cloud image), rain, snow and fog.
+
+It needs python3 with Pillow and numpy, and node with Playwright.

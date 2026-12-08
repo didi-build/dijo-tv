@@ -97,7 +97,10 @@ R4 = random.Random(5)    # cloud speeds only, so nothing else shifts
 CLOUD_PACE = [.5, 1.6, .8, 2.2, 1.1, .65, 1.9, 1.3]   # a deliberate spread: some crawl, some hurry
 def cloud_anim(cx, s):
     pace = CLOUD_PACE[_uid[0] % len(CLOUD_PACE)] * R4.uniform(.9, 1.1)
-    return drift(cx, 150 * s, 4 * pace * (.7 + .4 * s))     # nearer (bigger) clouds also move a little faster
+    speed = 4 * pace * (.7 + .4 * s)
+    if CLOUDS and CLOUDS[-1].get('speed') is None:
+        CLOUDS[-1]['speed'] = round(speed, 3)                  # px/s before wind
+    return drift(cx, 150 * s, speed)     # nearer (bigger) clouds also move a little faster
 
 def wx_through():
     """Sun and moon seen through cloud, fog or snow: a soft diffuse glow that still follows the sun's path and the real moon phase."""
@@ -115,6 +118,7 @@ def wx_through():
     return sun + moon
 
 ROOFS, PEAKS = [], []
+KF, STARS, CLOUDS = {}, [], []
 _uid = [0]
 def _name(p):
     _uid[0] += 1
@@ -160,13 +164,13 @@ def wx_bolt():
 def wx_caps_flat():
     if not WX.get('snowcap'):
         return ''
-    return '<g fill="#F3F6FB" opacity="{:.2f}">'.format(WX['snowcap']) + ''.join(
+    return '<g id="wx-caps-flat" fill="#F3F6FB" opacity="{:.2f}">'.format(WX['snowcap']) + ''.join(
         f'<rect x="{x}" y="{y - 2.5:.1f}" width="{w}" height="{2 + 3 * WX["snowcap"]:.1f}" rx="1.5"/>' for x, y, w in ROOFS[:len(ROOFS) - len(PEAKS)]) + '</g>'
 def wx_caps_peaks():
     if not WX.get('snowcap'):
         return ''
     sw = 2 + 3 * WX['snowcap']
-    return f'<g fill="none" stroke="#F3F6FB" stroke-width="{sw:.1f}" stroke-linejoin="round" stroke-linecap="round" opacity="{WX["snowcap"]:.2f}">' + ''.join(
+    return f'<g id="wx-caps-peaks" fill="none" stroke="#F3F6FB" stroke-width="{sw:.1f}" stroke-linejoin="round" stroke-linecap="round" opacity="{WX["snowcap"]:.2f}">' + ''.join(
         f'<polyline points="{x-3},{y} {x + w/2:.0f},{y-15} {x+w+3},{y}"/>' for x, y, w in PEAKS) + '</g>'
 
 def wx_fog():
