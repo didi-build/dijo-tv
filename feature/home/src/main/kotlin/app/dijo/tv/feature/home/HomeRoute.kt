@@ -44,6 +44,8 @@ class HomeDependencies(
     val weather: StateFlow<WeatherState>,
     /** Only "ready to install" shows on Home, as the gear's pulsing dot. */
     val updates: StateFlow<UpdateStatus>,
+    /** The TV's Cast name, under the header buttons. */
+    val castName: StateFlow<String?>,
 )
 
 /** An Edit favorites session in progress, plus what it needs to save correctly on Done. */
@@ -82,6 +84,7 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
     var drawerOpen by rememberSaveable { mutableStateOf(false) }
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     val update by deps.updates.collectAsState()
+    val castName by deps.castName.collectAsState()
     var editing by remember { mutableStateOf<Editing?>(null) }
     // Shown from Done until the store reports the saved list, so the row never flashes the old order.
     var justSaved by remember { mutableStateOf<List<FavoriteRef>?>(null) }
@@ -160,6 +163,7 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
         isOffline = connectivity == Connectivity.OFFLINE,
         updateReady = update is UpdateStatus.ReadyToInstall,
         favorites = tiles,
+        castName = castName,
     )
     val settingsSheet: (@Composable () -> Unit)? = if (settingsOpen) ({ settings { settingsOpen = false } }) else null
     HomeScreen(state = state, allApps = allApps, edit = edit, settings = settingsSheet, actions = actions)

@@ -10,4 +10,6 @@ data class HomeUiState(
     val isOffline: Boolean = false,
     val updateReady: Boolean = false,
     val favorites: List<FavoriteTile> = emptyList(),
+    /** The name phones show for this TV in their Cast menu; null hides the line. */
+    val castName: String? = null,
 )

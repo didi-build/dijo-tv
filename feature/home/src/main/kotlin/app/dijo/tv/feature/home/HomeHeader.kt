@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import app.dijo.tv.core.designsystem.DijoColors
 import app.dijo.tv.core.designsystem.DijoIcons
@@ -85,8 +87,8 @@ internal fun HomeHeader(
                 )
             }
         }
+        Column(Modifier.padding(top = 8.cdp), horizontalAlignment = Alignment.End) {
         Row(
-            Modifier.padding(top = 8.cdp),
             horizontalArrangement = Arrangement.spacedBy(14.cdp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -111,6 +113,17 @@ internal fun HomeHeader(
                 modifier = Modifier.focusRequester(settingsFocus),
             )
         }
+        state.castName?.let { CastLine(it, Modifier.padding(top = 14.cdp)) }
+        }
+    }
+}
+
+/** "Cast to: Living Room TV": what to pick in a phone's Cast menu to play on this TV. */
+@Composable
+private fun CastLine(name: String, modifier: Modifier = Modifier) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.cdp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(DijoIcons.Cast, contentDescription = "Cast name", tint = DijoColors.TextMuted, modifier = Modifier.size(18.cdp))
+        Text(name, style = dijoText(DijoText.Hint), color = DijoColors.TextSecondary, maxLines = 1)
     }
 }
 

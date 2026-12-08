@@ -52,7 +52,7 @@ class HomeScreenshotTest {
         }
     }
 
-    private val snow = HomeUiState(WeatherNow(WeatherCondition.SNOW, -3, "Light snow"))
+    private val snow = HomeUiState(WeatherNow(WeatherCondition.SNOW, -3, "Light snow"), castName = "Living Room TV")
 
     /** The All apps drawer as on the canvas: Spotify focused, stars on Kojo's favorites. */
     @Test fun allApps() = snap(snow, focus = PreviewFocus.Drawer("All apps:app:spotify"), allApps = CanvasAllApps)
