@@ -30,8 +30,8 @@ Each milestone ends with something you can see working. Order matters: each one 
 | M2 | Home screen (local data) | Home, All apps drawer and Edit favorites run on the emulator from a bundled config | M1 | Code done Dec 7 (remote checks on the TV list) |
 | M3 | Config and resilience | Home renders from the cached GitHub config; offline state works | M2 | Done Dec 7 |
 | M4 | Settings | Settings sheet, Network, About and help, Switch back and Come back screens | M3 | Done Dec 7 (remote checks on the TV list) |
-| M5 | System integration | Home capture, input switching and background updates, built on spike results | M4, spike visit | Dec 15–17 |
-| M6 | Release pipeline | Pushing a tag publishes a signed release a device installs | M1, D4 | Steps 1–2 done Dec 7 (`v1.0.0` live); step 3 needs the TV |
+| M5 | System integration | Home capture, input switching and background updates, built on spike results | M4, spike visit | Done Dec 8 (all three confirmed on the test TV) |
+| M6 | Release pipeline | Pushing a tag publishes a signed release a device installs | M1, D4 | Done Dec 8 (every push to main releases; 1.0.0 → 1.0.3 installed on the TV) |
 | M7 | Hardening and install | On-device checklist passed, installed on Kojo's TV, handover note | M5, M6 | Dec 18–23 |
 
 Buffer: Dec 24. Nothing new ships on Christmas Day.
