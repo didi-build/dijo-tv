@@ -4,7 +4,7 @@ Ideas for after the launcher ships. Nothing here is approved or scheduled; appro
 
 ## PWA → Google TV APK converter
 
-Captured 2026-12-07. Status: idea, to be designed in detail.
+Captured 2026-12-07. Status: idea, to be designed in detail. Spike in progress: [005](spikes/005-pwa-tv-wrapper.md).
 
 ### Idea
 

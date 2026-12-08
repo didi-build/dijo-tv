@@ -14,4 +14,5 @@ Status: **architecture approved (revision 2), build starting.** Native Kotlin + 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Build plan](docs/BUILD-PLAN.md)
 - [Spike 001: launcher performance, hybrid vs native](docs/spikes/001-launcher-performance.md)
+- [Spike 005: one PWA as its own Google TV app](docs/spikes/005-pwa-tv-wrapper.md)
 - [Backlog: ideas for after launch](docs/BACKLOG.md)
