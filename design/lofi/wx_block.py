@@ -93,8 +93,11 @@ def drift(cx, half, speed):
     name = _name('drift')
     CSS.append(f'@keyframes {name}{{from{{transform:translateX({a:.0f}px)}}to{{transform:translateX({b:.0f}px)}}}}')
     return f'animation: {name} {dur:.1f}s linear {-(-a) / (b - a) * dur:.1f}s infinite'
+R4 = random.Random(5)    # cloud speeds only, so nothing else shifts
+CLOUD_PACE = [.5, 1.6, .8, 2.2, 1.1, .65, 1.9, 1.3]   # a deliberate spread: some crawl, some hurry
 def cloud_anim(cx, s):
-    return drift(cx, 150 * s, 5 * (.6 + .5 * s))            # nearer (bigger) clouds move a little faster
+    pace = CLOUD_PACE[_uid[0] % len(CLOUD_PACE)] * R4.uniform(.9, 1.1)
+    return drift(cx, 150 * s, 4 * pace * (.7 + .4 * s))     # nearer (bigger) clouds also move a little faster
 
 def wx_through():
     """Sun and moon seen through cloud, fog or snow: a soft diffuse glow that still follows the sun's path and the real moon phase."""
@@ -136,7 +139,7 @@ def wx_sheet():
         x, y = R3.uniform(480, 1040), R3.uniform(40, 300)
         dark = i % 2 == 0
         rx = R3.uniform(90, 160)
-        s.append(f'<g style="{drift(x, rx + 60, R3.uniform(3, 6))}">'
+        s.append(f'<g style="{drift(x, rx + 60, R4.uniform(2, 8))}">'
                  f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{rx:.0f}" ry="{R3.uniform(30, 55):.0f}" fill="{"#141826" if dark else "#FFFFFF"}" opacity="{(.28 if dark else .16):.2f}"/></g>')
     s.append('</g></g>')
     return ''.join(s)
