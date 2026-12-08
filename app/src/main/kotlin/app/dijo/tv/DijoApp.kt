@@ -179,7 +179,7 @@ class DijoApp : Application() {
 
 /** The system answer in the weather's terms (data and system modules do not know each other). */
 private fun DeviceFix.toLookup(): LocationLookup = when (this) {
-    is DeviceFix.Found -> LocationLookup.Found(LatLon(latitude, longitude))
+    is DeviceFix.Found -> LocationLookup.Found(LatLon(latitude, longitude), place)
     DeviceFix.NoPermission -> LocationLookup.Failed(LocationProblem.NO_PERMISSION)
     DeviceFix.LocationOff -> LocationLookup.Failed(LocationProblem.LOCATION_OFF)
     DeviceFix.NoFix -> LocationLookup.Failed(LocationProblem.NO_FIX)

@@ -42,12 +42,16 @@ class LocationToggleTest {
             SettingsText.locationDetail(on(LocationProblem.LOCATION_OFF), place),
         )
         assertEquals("Couldn't find this TV · weather for High Park", SettingsText.locationDetail(on(LocationProblem.NO_FIX), place))
-        assertEquals("On · approximate, from Wi-Fi", SettingsText.locationDetail(on(device = LatLon(43.65, -79.38)), place))
+        assertEquals("On · near 43.65, -79.38", SettingsText.locationDetail(on(device = LatLon(43.65, -79.38)), place))
+        assertEquals(
+            "On · High Park, Toronto (approximate)",
+            SettingsText.locationDetail(on(device = LatLon(43.65, -79.38)).copy(place = "High Park, Toronto"), place),
+        )
     }
 
     @Test fun `a later failure with a known location still says on`() {
         assertEquals(
-            "On · approximate, from Wi-Fi",
+            "On · near 43.65, -79.38",
             SettingsText.locationDetail(on(LocationProblem.NO_FIX, device = LatLon(43.65, -79.38)), "High Park"),
         )
     }

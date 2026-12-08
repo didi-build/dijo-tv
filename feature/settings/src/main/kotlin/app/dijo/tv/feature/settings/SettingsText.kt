@@ -96,10 +96,17 @@ object SettingsText {
         !location.useDevice -> "Off · weather for $configPlace"
         location.locating && location.device == null -> "Finding this TV…"
         location.device != null && location.problem != LocationProblem.NO_PERMISSION &&
-            location.problem != LocationProblem.LOCATION_OFF -> "On · approximate, from Wi-Fi"
+            location.problem != LocationProblem.LOCATION_OFF -> "On · ${devicePlace(location)}"
         location.problem == LocationProblem.NO_PERMISSION -> "Needs permission · weather for $configPlace"
         location.problem == LocationProblem.LOCATION_OFF -> "Location is off on this TV · weather for $configPlace"
         location.device == null -> "Couldn't find this TV · weather for $configPlace"
-        else -> "On · approximate, from Wi-Fi"
+        else -> "On · ${devicePlace(location)}"
+    }
+
+    /** Exactly what the weather uses: the area's name, or the rounded coordinates when the TV cannot name it. */
+    private fun devicePlace(location: WeatherLocationState): String {
+        location.place?.let { return "$it (approximate)" }
+        val at = location.device ?: return "approximate"
+        return String.format(Locale.ROOT, "near %.2f, %.2f", at.latitude, at.longitude)
     }
 }

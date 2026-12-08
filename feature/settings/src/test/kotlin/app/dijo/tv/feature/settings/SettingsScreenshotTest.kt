@@ -114,7 +114,7 @@ class SettingsScreenshotTest {
     /** Down from the tiles: the footer's button, and Install when an update is ready. */
     @Test fun checkForUpdatesFocused() = snap(focus = SettingsFocus.FOOTER)
     @Test fun checking() = snap(focus = SettingsFocus.FOOTER, checking = true)
-    @Test fun locationOn() = snap(focus = SettingsFocus.LOCATION, location = WeatherLocationState(useDevice = true, device = LatLon(43.65, -79.38)))
+    @Test fun locationOn() = snap(focus = SettingsFocus.LOCATION, location = WeatherLocationState(useDevice = true, device = LatLon(43.65, -79.47), place = "High Park, Toronto"))
     @Test fun locationNeedsPermission() = snap(
         focus = SettingsFocus.LOCATION,
         location = WeatherLocationState(useDevice = true, problem = LocationProblem.NO_PERMISSION),

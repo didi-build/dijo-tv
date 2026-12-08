@@ -21,7 +21,7 @@ private fun Double.round2() = (this * 100).roundToLong() / 100.0
 enum class LocationProblem { NO_PERMISSION, LOCATION_OFF, NO_FIX }
 
 sealed interface LocationLookup {
-    data class Found(val at: LatLon) : LocationLookup
+    data class Found(val at: LatLon, val place: String? = null) : LocationLookup
     data class Failed(val problem: LocationProblem) : LocationLookup
 }
 
@@ -37,6 +37,8 @@ fun interface DeviceLocationSource {
 data class WeatherLocationState(
     val useDevice: Boolean = false,
     val device: LatLon? = null,
+    /** The area's name for [device] ("High Park, Toronto"), when the TV could name it. */
+    val place: String? = null,
     val locating: Boolean = false,
     val problem: LocationProblem? = null,
 )
@@ -47,7 +49,7 @@ data class WeatherLocationState(
  */
 class WeatherLocation(private val store: WeatherLocationStore, private val source: DeviceLocationSource) {
     private val mutex = Mutex()
-    private val _state = MutableStateFlow(store.read().let { WeatherLocationState(it.useDevice, it.device) })
+    private val _state = MutableStateFlow(store.read().let { WeatherLocationState(it.useDevice, it.device, it.place) })
     val state: StateFlow<WeatherLocationState> = _state.asStateFlow()
 
     /** The switch. Turning it on looks the TV up at once. */
@@ -64,23 +66,23 @@ class WeatherLocation(private val store: WeatherLocationStore, private val sourc
         if (!_state.value.useDevice) return@withLock
         _state.update { it.copy(locating = true) }
         when (val found = source.lookup()) {
-            is LocationLookup.Found -> _state.update { it.copy(device = found.at.rounded(), locating = false, problem = null) }
+            is LocationLookup.Found -> _state.update { it.copy(device = found.at.rounded(), place = found.place, locating = false, problem = null) }
             is LocationLookup.Failed -> _state.update { it.copy(locating = false, problem = found.problem) }
         }
         save()
     }
 
-    private fun save() = _state.value.let { store.write(StoredLocation(it.useDevice, it.device)) }
+    private fun save() = _state.value.let { store.write(StoredLocation(it.useDevice, it.device, it.place)) }
 }
 
 /** What [WeatherLocationStore] keeps: the switch and the rounded location. */
-data class StoredLocation(val useDevice: Boolean = false, val device: LatLon? = null)
+data class StoredLocation(val useDevice: Boolean = false, val device: LatLon? = null, val place: String? = null)
 
 /** The weather to fetch and show: the config's, with the TV's location in place of its own when on. */
 fun effectiveWeather(config: WeatherConfig, location: WeatherLocationState): WeatherConfig {
     val device = location.device?.takeIf { location.useDevice } ?: return config
     val at = device.rounded()
-    return config.copy(latitude = at.latitude, longitude = at.longitude, label = NEAR_THIS_TV)
+    return config.copy(latitude = at.latitude, longitude = at.longitude, label = location.place ?: NEAR_THIS_TV)
 }
 
 const val NEAR_THIS_TV = "Near this TV"
