@@ -47,9 +47,9 @@ internal fun FavoritesRow(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     previewFocusIndex: Int? = null,
+    first: FocusRequester = remember { FocusRequester() },
 ) {
     if (tiles.isEmpty()) return
-    val first = remember { FocusRequester() }
     var rowHasFocus by remember { mutableStateOf(false) }
     val windowFocused = LocalWindowInfo.current.isWindowFocused
     Column(modifier) {

@@ -30,6 +30,7 @@ import app.dijo.tv.feature.settings.SettingsText
 import app.dijo.tv.system.homecapture.HomeCapture
 import app.dijo.tv.system.homecapture.AccessibilityHomeCapture
 import app.dijo.tv.system.tv.PackageManagerTvApps
+import app.dijo.tv.system.tv.DeviceCastName
 import app.dijo.tv.system.tv.TvInputManagerInputs
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.coroutineScope
@@ -116,6 +117,7 @@ class DijoApp : Application() {
             connectivity = connectivity,
             weather = weather.state,
             updates = updates.status,
+            castName = DeviceCastName(this).name,
         )
     }
 

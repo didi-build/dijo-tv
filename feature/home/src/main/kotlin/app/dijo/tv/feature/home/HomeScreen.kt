@@ -1,5 +1,9 @@
+@file:OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+
 package app.dijo.tv.feature.home
 
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.foundation.focusGroup
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -58,8 +62,17 @@ fun HomeScreen(
     val allAppsButton = remember { FocusRequester() }
     val settingsButton = remember { FocusRequester() }
     val addFavorite = remember { FocusRequester() }
+    val firstFavorite = remember { FocusRequester() }
+    val hasFavorites = state.favorites.isNotEmpty()
 
-    Box(modifier.fillMaxSize()) {
+    // Focus entering Home (the launcher's window getting focus) goes to the first favorite. Without
+    // this Compose picks the top-most control, the All apps button, whatever the row asked for.
+    Box(
+        modifier
+            .fillMaxSize()
+            .focusProperties { enter = { if (hasFavorites && edit == null && !sheetOpen) firstFavorite else FocusRequester.Default } }
+            .focusGroup(),
+    ) {
         AmbientBackground(timeSeconds = timeSeconds)
         // While the drawer is open, what is behind it stays visible under the scrim but out of focus order.
         if (edit != null) {
@@ -80,6 +93,7 @@ fun HomeScreen(
                 onHold = { actions.startEditing(it.ref) },
                 enabled = !sheetOpen,
                 previewFocusIndex = (previewFocus as? PreviewFocus.Favorite)?.index,
+                first = firstFavorite,
                 modifier = Modifier.align(Alignment.BottomStart).padding(bottom = DijoMetrics.FAVORITES_BOTTOM.cdp),
             )
         }
