@@ -21,6 +21,7 @@ include(
     ":feature:home",
     ":feature:settings",
     ":system:homecapture",
+    ":system:location",
     ":system:tv",
     ":data:config",
     ":data:favorites",

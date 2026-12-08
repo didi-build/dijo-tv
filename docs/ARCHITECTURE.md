@@ -183,6 +183,7 @@ The feasibility test showed a third-party launcher can take over the Home button
 ### 7.3 Weather
 
 - The config sets the location (latitude, longitude, display name; neighborhood-level, not an exact address), units (°C) and refresh interval.
+- **Use this TV's location** (Settings switch, off by default): asks Android for the approximate-location permission, then uses the TV's Wi-Fi based location from `:system:location`, rounded to 2 decimals (about 1 km) before it is stored or sent. The last location found is kept, so one failed lookup does not jump the weather back. Off, or before the TV is found, the config's location is used. Turning it on leads straight to the fix it needs: Android's prompt, the TV's location page, or the app's settings page once the prompt was refused for good.
 - **Open-Meteo**, called directly from the TV. Free for non-commercial use, no account, no API key, so nothing to protect or host. The base URL lives in config, so the provider can change without an app update.
 - Drives the clock's weather effect and the header text: 15 looks (canvas board "Weather effects"), chosen from the Open-Meteo weather code plus day or night only (`WeatherCodes` in `:core:model`). The thunderstorm lights a single small bolt, never the screen.
 - Cached with a timestamp, location and unit (`:data:weather`). Shown as stale ("3 h ago") after 2 × the refresh interval, hidden after 12 h, and never shown for an old location or unit. Fetched when the last reading is a refresh interval old, with backoff on failure, never while offline.

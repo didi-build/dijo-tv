@@ -1,5 +1,15 @@
 package app.dijo.tv
 
+import kotlinx.coroutines.flow.combine
+import app.dijo.tv.system.location.DeviceFix
+import app.dijo.tv.system.location.AndroidDeviceLocation
+import app.dijo.tv.data.weather.effectiveWeather
+import app.dijo.tv.data.weather.WeatherLocation
+import app.dijo.tv.data.weather.LocationProblem
+import app.dijo.tv.data.weather.LocationLookup
+import app.dijo.tv.data.weather.LatLon
+import app.dijo.tv.data.weather.FileWeatherLocationStore
+import app.dijo.tv.core.model.config.WeatherConfig
 import android.app.Application
 import android.os.Build
 import android.provider.Settings
@@ -68,10 +78,21 @@ class DijoApp : Application() {
 
     val weather: WeatherRepository by lazy { WeatherRepository(FileWeatherCache(filesDir.resolve("weather")), fetcher) }
 
-    /** Follows the config: a new location or unit in it fetches at once. */
-    val weatherSync: WeatherSync by lazy {
-        WeatherSync(weather, config.state.map { it.config.weather }.distinctUntilChanged(), network.networkUp)
+    /** The "Use this TV's location" switch (Settings) and the TV's last location, rounded to about 1 km. */
+    private val weatherLocation: WeatherLocation by lazy {
+        val device = AndroidDeviceLocation(this)
+        WeatherLocation(FileWeatherLocationStore(filesDir.resolve("weather"))) { device.approximate().toLookup() }
     }
+
+    /** The weather to fetch and show: the config's, or the TV's location when the switch is on. */
+    private val weatherConfig: StateFlow<WeatherConfig> by lazy {
+        combine(config.state.map { it.config.weather }, weatherLocation.state, ::effectiveWeather)
+            .distinctUntilChanged()
+            .stateIn(appScope, SharingStarted.Eagerly, effectiveWeather(config.state.value.config.weather, weatherLocation.state.value))
+    }
+
+    /** Follows the location in use: a new one (config change, the switch, the TV moved) fetches at once. */
+    val weatherSync: WeatherSync by lazy { WeatherSync(weather, weatherConfig, network.networkUp) }
 
     private val updateEngine: UpdateEngine by lazy {
         UpdateEngine(
@@ -99,6 +120,8 @@ class DijoApp : Application() {
         super.onCreate()
         // For the whole process, not just while Home is on screen: a download carries on during a show.
         appScope.launch { updateSync.run() }
+        // The TV may have moved since last time: look it up again if the switch is on.
+        appScope.launch { weatherLocation.locate() }
     }
 
     /** Online, Limited or Offline: Android's network plus whether GitHub answered last time. */
@@ -116,6 +139,7 @@ class DijoApp : Application() {
             config = config.state,
             connectivity = connectivity,
             weather = weather.state,
+            weatherConfig = weatherConfig,
             updates = updates.status,
             castName = DeviceCastName(this).name,
         )
@@ -137,6 +161,8 @@ class DijoApp : Application() {
                 Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID),
             ),
             homeCapture = homeCapture,
+            weatherLocation = weatherLocation,
+            weatherConfig = weatherConfig,
         )
     }
 
@@ -146,7 +172,15 @@ class DijoApp : Application() {
     /** Settings › Network's Sync now / Try again: everything that uses the internet, at once. */
     private suspend fun syncNow() = coroutineScope {
         launch { config.refresh() }
-        launch { weather.refresh(config.state.value.config.weather) }
+        launch { weather.refresh(weatherConfig.value) }
         launch { updates.checkNow() }
     }
+}
+
+/** The system answer in the weather's terms (data and system modules do not know each other). */
+private fun DeviceFix.toLookup(): LocationLookup = when (this) {
+    is DeviceFix.Found -> LocationLookup.Found(LatLon(latitude, longitude))
+    DeviceFix.NoPermission -> LocationLookup.Failed(LocationProblem.NO_PERMISSION)
+    DeviceFix.LocationOff -> LocationLookup.Failed(LocationProblem.LOCATION_OFF)
+    DeviceFix.NoFix -> LocationLookup.Failed(LocationProblem.NO_FIX)
 }

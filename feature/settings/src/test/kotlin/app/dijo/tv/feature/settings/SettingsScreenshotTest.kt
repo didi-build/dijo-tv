@@ -1,5 +1,8 @@
 package app.dijo.tv.feature.settings
 
+import app.dijo.tv.data.weather.LatLon
+import app.dijo.tv.data.weather.LocationProblem
+import app.dijo.tv.data.weather.WeatherLocationState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -58,9 +61,10 @@ class SettingsScreenshotTest {
         synced: Duration = Duration.ofMinutes(2),
         focus: SettingsFocus = SettingsFocus.TV_SETTINGS,
         checking: Boolean = false,
+        location: WeatherLocationState = WeatherLocationState(),
     ) = backdrop {
         SettingsSheet(
-            SettingsUiState(connectivity, now.minus(synced), update, "1.0.0", checking = checking),
+            SettingsUiState(connectivity, now.minus(synced), update, "1.0.0", checking = checking, location = location, configPlace = "High Park"),
             now = now,
             zone = zone,
             use24Hour = false,
@@ -110,6 +114,11 @@ class SettingsScreenshotTest {
     /** Down from the tiles: the footer's button, and Install when an update is ready. */
     @Test fun checkForUpdatesFocused() = snap(focus = SettingsFocus.FOOTER)
     @Test fun checking() = snap(focus = SettingsFocus.FOOTER, checking = true)
+    @Test fun locationOn() = snap(focus = SettingsFocus.LOCATION, location = WeatherLocationState(useDevice = true, device = LatLon(43.65, -79.38)))
+    @Test fun locationNeedsPermission() = snap(
+        focus = SettingsFocus.LOCATION,
+        location = WeatherLocationState(useDevice = true, problem = LocationProblem.NO_PERMISSION),
+    )
     @Test fun installFocused() = snap(update = UpdateStatus.ReadyToInstall("1.1.0"), focus = SettingsFocus.FOOTER)
 
     private val deviceLine = "BRAVIA K-55XR8B \u00B7 Android TV 14 \u00B7 device 4F2A"

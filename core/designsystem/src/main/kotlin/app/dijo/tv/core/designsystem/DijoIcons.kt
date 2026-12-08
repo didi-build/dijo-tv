@@ -50,6 +50,7 @@ object DijoIcons {
         "M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6",
         "M2 12a9 9 0 0 1 9 9M2 16a5 5 0 0 1 5 5M2 20h.01",
     )
+    val Pin = stroke("pin", 1.8f, "M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z", "M12 12.2a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2z")
     val Trash = stroke("trash", 1.8f, "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3")
     val Plus = stroke("plus", 2f, "M12 5v14M5 12h14")
     val ChevronLeft = stroke("chevron_left", 2.4f, "M15 5l-7 7 7 7")
