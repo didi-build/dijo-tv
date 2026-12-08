@@ -39,3 +39,30 @@ The random layout is seeded (`random.Random(7)`), so every run draws exactly the
 - `todvid.js` records one full loop as a video.
 
 Run them from the folder that contains `project/`.
+
+## Weather (in progress)
+
+There are 12 weather boards, `boards/LofiWx*.dc.html`. Each one is the locked time-of-day loop plus one weather. The weather board had 15 looks. Here they become 12, because the room already loops through day and night. For example, Sun and Clear night become a single Clear look.
+
+| Look | Open-Meteo codes |
+|---|---|
+| Clear | 0–1 |
+| Partly cloudy | 2 |
+| Cloudy | 3 |
+| Fog | 45, 48 |
+| Drizzle | 51–55 |
+| Rain | 61, 63, 80, 81 |
+| Heavy rain | 65, 82 |
+| Thunderstorm | 95–99 |
+| Sleet / freezing rain | 56–57, 66–67 |
+| Flurries | 71, 77, 85 |
+| Snow | 73 |
+| Heavy snow | 75, 86 |
+
+- `wx_block.py` holds the weather. A table at its top sets each look: cloud cover, how much sun gets through, direct light, room gloom, lamps, rain and snow, and the text on the clock line. The weather only turns the locked lighting up or down; it doesn't redraw the room.
+- `make_weather.py` builds `weather.py` from `tod.py` plus `wx_block.py`. It never changes `tod.py`.
+
+```sh
+python3 -I make_weather.py
+WEATHER=rain python3 -I weather.py boards/LofiPanorama.dc.html boards/LofiWxRain.dc.html
+```
