@@ -31,6 +31,12 @@ object DijoColors {
     val OnUpdateBlueSurface = Color(0xFFDCE5FF)
     val OnUpdateBlueSurfaceMuted = Color(0xFFAEBCE6)
     val Online = Color(0xFF5BD6A5)
+
+    /** Developer mode: the panel behind its numbers, its labels, and the dot when frames are dropping. */
+    val DevPanel = Color(0xBD05070E)
+    val DevLabel = Color(0xFF8E97AC)
+    val Struggling = Color(0xFFF2B24C)
+
     val Idle = Color(0xFF8B93A8)
 
     /** Connected, but GitHub does not answer: not on the canvas, so a calm amber rather than an alarm. */

@@ -29,6 +29,11 @@ import app.dijo.tv.core.designsystem.DijoColors
 import app.dijo.tv.core.designsystem.DijoMetrics
 import app.dijo.tv.core.designsystem.EaseInOut
 import app.dijo.tv.core.designsystem.cdp
+import app.dijo.tv.core.model.HomeTheme
+import app.dijo.tv.feature.home.dev.DevPanel
+import app.dijo.tv.feature.home.dev.DevPanelState
+import app.dijo.tv.feature.home.lofi.LofiBackground
+import app.dijo.tv.feature.home.lofi.LofiReport
 import java.time.LocalDateTime
 
 /** How long the All apps sheet takes to slide in or out. */
@@ -38,6 +43,8 @@ private const val SHEET_MS = 220
  * The home screen. Stateless: everything comes from [state], [allApps] (null while the drawer is
  * closed), [edit] (null outside Edit favorites) and [settings] (the Settings sheet, null while closed;
  * it comes from `:feature:settings` through the app), and every action goes out through [actions].
+ * [developer] is the Developer mode panel's contents, null while Developer mode is off; [onLofiFrame]
+ * hears about each Lo-fi frame drawn, for it.
  * [now], [use24Hour], [timeSeconds] and [previewFocus] are set only by screenshot tests; the app leaves them null.
  */
 @Composable
@@ -49,6 +56,8 @@ fun HomeScreen(
     edit: EditUiState? = null,
     settings: (@Composable () -> Unit)? = null,
     actions: HomeActions = HomeActions(),
+    developer: (() -> DevPanelState)? = null,
+    onLofiFrame: (LofiReport) -> Unit = {},
     now: LocalDateTime? = null,
     use24Hour: Boolean? = null,
     timeSeconds: Float? = null,
@@ -73,7 +82,11 @@ fun HomeScreen(
             .focusProperties { enter = { if (hasFavorites && edit == null && !sheetOpen) firstFavorite else FocusRequester.Default } }
             .focusGroup(),
     ) {
-        AmbientBackground(timeSeconds = timeSeconds)
+        when (state.theme) {
+            HomeTheme.DEFAULT -> AmbientBackground(timeSeconds = timeSeconds)
+            HomeTheme.LOFI -> LofiBackground(clock, state.place, state.weather?.condition, timeSeconds = timeSeconds?.toDouble(), onFrame = onLofiFrame)
+            null -> Box(Modifier.fillMaxSize().background(DijoColors.Background))
+        }
         // While the drawer is open, what is behind it stays visible under the scrim but out of focus order.
         if (edit != null) {
             EditFavorites(edit, actions, addFavorite, enabled = !drawerOpen, timeSeconds = timeSeconds, previewFocus = previewFocus)
@@ -97,6 +110,9 @@ fun HomeScreen(
                 modifier = Modifier.align(Alignment.BottomStart).padding(bottom = DijoMetrics.FAVORITES_BOTTOM.cdp),
             )
         }
+
+        // Over Home, in every mode, but under the scrim and sheets, as on the board.
+        developer?.let { DevPanel(it, Modifier.align(Alignment.TopEnd).padding(top = 144.cdp, end = 40.cdp)) }
 
         AnimatedVisibility(sheetOpen, enter = fadeIn(tween(SHEET_MS)), exit = fadeOut(tween(SHEET_MS))) {
             Box(Modifier.fillMaxSize().background(DijoColors.Scrim))

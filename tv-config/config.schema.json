@@ -9,10 +9,6 @@
     "$schema": { "type": "string" },
     "schemaVersion": { "const": 1 },
     "configVersion": { "type": "string", "minLength": 1, "description": "Label for this edit, e.g. 2026-12-20.1. Shown in About and help." },
-    "theme": {
-      "type": "object",
-      "properties": { "background": { "type": "string", "description": "Known: night. Unknown values fall back to night." } }
-    },
     "favorites": {
       "type": "object",
       "required": ["seed"],

@@ -1,6 +1,6 @@
 # Context and decisions
 
-Last updated: 2026-12-07. Deadline: 2026-12-25 (Christmas).
+Last updated: 2026-12-08. Deadline: 2026-12-25 (Christmas).
 
 ## Goal
 
@@ -52,7 +52,14 @@ Installed apps seen on the home screen: Netflix, Prime Video, a TV/inputs app, Y
 | The release signing key is stored as a GitHub Actions secret, plus a password-manager and offline backup (secrets cannot be read back) | Decided 2026-12-07 |
 | Favorites are **local**: Kojo edits them on the TV; the config only seeds them on first run | Decided 2026-12-07 |
 | Dijo Games is an ordinary installed app to the launcher (launched by package name; no WebView, no link, no special offline state). Designed in its own project | Decided 2026-12-07 |
-| Remotely configurable: inputs, weather location, theme and seed favorites come from the config file | Decided 2026-12-07 |
+| ~~Remotely configurable: inputs, weather location, theme and seed favorites come from the config file~~ | Superseded 2026-12-08 for the theme (see below); inputs, weather location and seed favorites still come from the config |
+| **Lo-fi theme**: a second home-screen look, an animated anime-style cozy room whose window follows the real time of day (sunrise and sunset) and weather. Design locked on the canvas | Decided 2026-12-08 |
+| **The theme is picked in Settings and saved on the TV**: Default (the orbs) or Lo-fi. The default is built into the app; the GitHub config no longer sets the theme | Decided 2026-12-08 |
+| Lo-fi music when nothing else is playing: wanted, source not chosen | Backlog 2026-12-08 |
+| Lo-fi sunrise and sunset are worked out on the TV (date + weather location), not fetched from Open-Meteo: works offline, weather call unchanged | Decided 2026-12-09 |
+| Settings theme design: a full-width "Home screen theme" row above the tiles opens its own page; OK switches at once, Home changes live behind | Decided 2026-12-09 |
+| Lo-fi Home has no weather animation by the clock: the weather shows in the room's window (the date line still says it, e.g. "-3° Light snow") | Decided 2026-12-09 |
+| **Developer mode**: a switch in About and help, visible (not hidden behind a gesture), saved on the TV, off by default. On, a small panel on Home shows speed, memory and Lo-fi and weather state; never coordinates. If Kojo turning it on becomes a problem, hide it better then. Replaces the planned hidden speed readout. Design locked Dec 9: the switch sits above Switch back; the panel sits top right, below the cast name | Decided 2026-12-09 |
 | Network resilient: never waits on the network, renders from cache, shows a calm offline state and disables only what needs the internet | Decided 2026-12-06 |
 | Weather location: High Park, Toronto (near Keele station), stored rounded to 43.66, -79.46 | Decided 2026-12-07 |
 | Dijo Games is a regular app tile: shown only when installed, no special styling | Decided 2026-12-07 |

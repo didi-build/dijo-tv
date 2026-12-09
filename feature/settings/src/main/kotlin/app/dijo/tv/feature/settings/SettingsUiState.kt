@@ -1,5 +1,6 @@
 package app.dijo.tv.feature.settings
 
+import app.dijo.tv.core.model.HomeTheme
 import app.dijo.tv.core.model.UpdateStatus
 import app.dijo.tv.core.network.Connectivity
 import app.dijo.tv.data.weather.WeatherLocationState
@@ -18,11 +19,14 @@ data class SettingsUiState(
     val location: WeatherLocationState = WeatherLocationState(),
     /** The config's place ("High Park"), used while the switch is off or the TV is not found. */
     val configPlace: String = "",
+    /** The home screen theme in use, shown on its row. */
+    val theme: HomeTheme = HomeTheme.DEFAULT,
 )
 
 /** What the sheet's buttons do. Defaults do nothing, for screenshots. */
 data class SettingsActions(
     val openNetwork: () -> Unit = {},
+    val openTheme: () -> Unit = {},
     val openTvSettings: () -> Unit = {},
     val openAbout: () -> Unit = {},
     val checkForUpdates: () -> Unit = {},
@@ -31,4 +35,4 @@ data class SettingsActions(
 )
 
 /** Which control screenshots draw as focused (Paparazzi cannot focus for real). */
-enum class SettingsFocus { NETWORK, TV_SETTINGS, ABOUT, LOCATION, FOOTER }
+enum class SettingsFocus { NETWORK, THEME, TV_SETTINGS, ABOUT, LOCATION, FOOTER }

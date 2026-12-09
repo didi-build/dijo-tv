@@ -25,6 +25,7 @@ include(
     ":system:tv",
     ":data:config",
     ":data:favorites",
+    ":data:preferences",
     ":data:weather",
     ":data:update",
     ":core:model",

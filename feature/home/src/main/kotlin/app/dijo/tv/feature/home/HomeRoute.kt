@@ -14,6 +14,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import app.dijo.tv.core.model.FavoriteRef
+import app.dijo.tv.core.model.HomeTheme
+import app.dijo.tv.feature.home.lofi.LatLon
+import app.dijo.tv.feature.home.lofi.LofiReport
 import app.dijo.tv.core.network.Connectivity
 import app.dijo.tv.data.config.ConfigState
 import app.dijo.tv.data.favorites.FavoritesRepository
@@ -26,9 +29,15 @@ import app.dijo.tv.system.tv.TvApp
 import app.dijo.tv.system.tv.TvApps
 import app.dijo.tv.system.tv.TvInputs
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import app.dijo.tv.feature.home.dev.DevPanelState
+import app.dijo.tv.feature.home.dev.DevText
+import app.dijo.tv.feature.home.dev.devPanelState
+import app.dijo.tv.feature.home.dev.rememberDevReadout
+import java.time.Duration
 import java.time.ZoneId
 
 /** Where Home's data comes from and how it reaches the TV. Built once by the app. */
@@ -49,6 +58,14 @@ class HomeDependencies(
     val updates: StateFlow<UpdateStatus>,
     /** The TV's Cast name, under the header buttons. */
     val castName: StateFlow<String?>,
+    /** Default or Lo-fi, as picked in Settings and saved on the TV. */
+    val theme: Flow<HomeTheme>,
+    /** Developer mode (Settings › About and help): the panel of speed and memory numbers. */
+    val developerMode: Flow<Boolean>,
+    /** Whether the weather location is the TV's (Settings switch, found) rather than the config's. */
+    val weatherFromTv: Flow<Boolean>,
+    /** The app's version, for the Developer mode panel. */
+    val version: String,
 )
 
 /** An Edit favorites session in progress, plus what it needs to save correctly on Done. */
@@ -89,6 +106,14 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     val update by deps.updates.collectAsState()
     val castName by deps.castName.collectAsState()
+    // Null until the saved choice is read (a moment at start): Home shows its plain background meanwhile.
+    val theme by deps.theme.collectAsState(initial = null)
+    val developerMode by deps.developerMode.collectAsState(initial = false)
+    val weatherFromTv by deps.weatherFromTv.collectAsState(initial = false)
+    // Frames are timed only while Developer mode is on.
+    val readout = if (developerMode) rememberDevReadout() else null
+    // The Lo-fi room's last frame; read only by the panel, so a new one redraws nothing else.
+    val lofiReport = remember { mutableStateOf<LofiReport?>(null) }
     var editing by remember { mutableStateOf<Editing?>(null) }
     // Shown from Done until the store reports the saved list, so the row never flashes the old order.
     var justSaved by remember { mutableStateOf<List<FavoriteRef>?>(null) }
@@ -168,7 +193,21 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
         updateReady = update is UpdateStatus.ReadyToInstall,
         favorites = tiles,
         castName = castName,
+        theme = theme,
+        place = LatLon(weatherConfig.latitude, weatherConfig.longitude),
     )
     val settingsSheet: (@Composable () -> Unit)? = if (settingsOpen) ({ settings { settingsOpen = false } }) else null
-    HomeScreen(state = state, allApps = allApps, edit = edit, settings = settingsSheet, actions = actions)
+    val developer: (() -> DevPanelState)? = readout?.let { r ->
+        val fetchedAt = weatherState.reading?.fetchedAt
+        val age = fetchedAt?.let { maxOf(Duration.ZERO, Duration.between(it, minute.atZone(ZoneId.systemDefault()).toInstant())) }
+        val weatherLine = DevText.weather(shown?.weather?.label, age)
+        val locationLine = DevText.location(weatherFromTv, weatherConfig.label)
+        val appLine = DevText.app(deps.version, theme)
+        // Read inside the panel, so the readout changing each second redraws only the panel.
+        val rows: () -> DevPanelState = {
+            devPanelState(r.value, lofiReport.value.takeIf { theme == HomeTheme.LOFI }, weatherLine, locationLine, appLine)
+        }
+        rows
+    }
+    HomeScreen(state = state, allApps = allApps, edit = edit, settings = settingsSheet, actions = actions, developer = developer, onLofiFrame = { lofiReport.value = it })
 }

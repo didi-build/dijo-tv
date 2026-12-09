@@ -1,5 +1,7 @@
 package app.dijo.tv.feature.settings
 
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.runtime.Composable
 import app.dijo.tv.data.weather.LatLon
 import app.dijo.tv.data.weather.LocationProblem
 import app.dijo.tv.data.weather.WeatherLocationState
@@ -13,6 +15,7 @@ import app.cash.paparazzi.Paparazzi
 import app.dijo.tv.core.designsystem.AmbientBackground
 import app.dijo.tv.core.designsystem.DijoColors
 import app.dijo.tv.core.designsystem.DijoTheme
+import app.dijo.tv.core.model.HomeTheme
 import app.dijo.tv.core.model.UpdateStatus
 import app.dijo.tv.core.network.Connectivity
 import app.dijo.tv.core.network.NetworkKind
@@ -62,9 +65,10 @@ class SettingsScreenshotTest {
         focus: SettingsFocus = SettingsFocus.TV_SETTINGS,
         checking: Boolean = false,
         location: WeatherLocationState = WeatherLocationState(),
+        theme: HomeTheme = HomeTheme.DEFAULT,
     ) = backdrop {
         SettingsSheet(
-            SettingsUiState(connectivity, now.minus(synced), update, "1.0.0", checking = checking, location = location, configPlace = "High Park"),
+            SettingsUiState(connectivity, now.minus(synced), update, "1.0.0", checking = checking, location = location, configPlace = "High Park", theme = theme),
             now = now,
             zone = zone,
             use24Hour = false,
@@ -123,13 +127,20 @@ class SettingsScreenshotTest {
 
     private val deviceLine = "BRAVIA K-55XR8B \u00B7 Android TV 14 \u00B7 device 4F2A"
 
-    @Test fun about() = backdrop {
-        AboutPage("1.0.0", deviceLine, onSwitchBack = {}, modifier = Modifier.align(Alignment.CenterEnd), previewFocused = true)
-    }
+    @Test fun about() = backdrop { About(developerMode = false, focus = AboutFocus.SWITCH_BACK) }
+
+    /** As the board locked Dec 9: switched on, focus on the switch. */
+    @Test fun aboutDeveloperModeOn() = backdrop { About(developerMode = true, focus = AboutFocus.DEVELOPER_MODE) }
+
+    @Composable
+    private fun BoxScope.About(developerMode: Boolean, focus: AboutFocus?) = AboutPage(
+        "1.0.0", deviceLine, developerMode, onDeveloperMode = {}, onSwitchBack = {},
+        modifier = Modifier.align(Alignment.CenterEnd), previewFocus = focus,
+    )
 
     /** Paparazzi can't draw a dialog window, so the backdrop and card are drawn in place. */
     @Test fun switchBackConfirm() = backdrop {
-        AboutPage("1.0.0", deviceLine, onSwitchBack = {}, modifier = Modifier.align(Alignment.CenterEnd))
+        About(developerMode = false, focus = null)
         DialogBackdrop(scrim = 0.6f) { SwitchBackDialog(onKeep = {}, onSwitchBack = {}, previewFocus = DialogFocus.FIRST) }
     }
 
@@ -141,5 +152,21 @@ class SettingsScreenshotTest {
                 DialogBackdrop(scrim = 0.7f) { ComeBackDialog(onMakeHome = {}, onLookAround = {}, previewFocus = DialogFocus.FIRST) }
             }
         }
+    }
+
+    /** The theme row focused, Lo-fi in use (canvas board "Settings sheet · LOCKED Dec 9"). */
+    @Test fun themeRowFocusedLofi() = snap(focus = SettingsFocus.THEME, theme = HomeTheme.LOFI)
+
+    /** The theme row at rest, Default in use. */
+    @Test fun themeRowDefault() = snap(focus = SettingsFocus.LOCATION)
+
+    /** Settings › Home screen theme with Lo-fi in use and focused (board "Settings › Home screen theme · LOCKED Dec 9"). */
+    @Test fun themePageLofi() = backdrop {
+        ThemePage(HomeTheme.LOFI, onChoose = {}, modifier = Modifier.align(Alignment.CenterEnd), previewFocus = HomeTheme.LOFI)
+    }
+
+    /** Default in use, focus moved to Lo-fi. */
+    @Test fun themePageDefaultFocusOnLofi() = backdrop {
+        ThemePage(HomeTheme.DEFAULT, onChoose = {}, modifier = Modifier.align(Alignment.CenterEnd), previewFocus = HomeTheme.LOFI)
     }
 }

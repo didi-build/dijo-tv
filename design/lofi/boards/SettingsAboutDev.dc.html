@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dijo-tv, settings, about and help, developer mode</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; font-family: Manrope, system-ui, sans-serif; color: #F2F4F8; background: #0B0F1A">
+  <div aria-hidden="true" style="position: absolute; inset: 0">
+    <dc-import name="HomeDevPanel" hint-size="1280px,720px" dev="{{ devOn }}"></dc-import>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(5,7,14,0.55)"></div>
+  <aside aria-label="About and help" style="position: absolute; top: 0; right: 0; bottom: 0; width: 580px; box-sizing: border-box; padding: 30px 40px 32px 40px; background: #121726; border-left: 1px solid rgba(255,255,255,0.10); box-shadow: -30px 0 60px rgba(0,0,0,0.45); display: flex; flex-direction: column; gap: 14px">
+    <span style="display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #9AA3B8"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Settings</span>
+    <h1 style="margin: 0 0 4px 0; font-size: 30px; font-weight: 600">About and help</h1>
+    <div style="display: flex; align-items: center; gap: 18px; padding: 20px 22px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.035)">
+      <span style="width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(140deg, #3B2E5C, #1E2A4D); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; color: #F2EEFB">dj</span>
+      <span style="display: flex; flex-direction: column; gap: 3px">
+        <span style="font-size: 20px; font-weight: 600">dijo-tv 1.0.0</span>
+        <span style="font-size: 14px; color: #9AA3B8">Made for Kojo · Christmas 2026</span>
+      </span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px; padding: 6px 4px">
+      <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #7E879C">Remote tips</span>
+        <span style="display: flex; align-items: center; gap: 14px; font-size: 15px; color: #C3CADB"><span style="min-width: 74px; height: 30px; padding: 0 10px; box-sizing: border-box; border-radius: 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #E6EAF3">Home</span>Come back here from anywhere</span>
+        <span style="display: flex; align-items: center; gap: 14px; font-size: 15px; color: #C3CADB"><span style="min-width: 74px; height: 30px; padding: 0 10px; box-sizing: border-box; border-radius: 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #E6EAF3">Hold OK</span>On a favorite to move or remove it</span>
+        <span style="display: flex; align-items: center; gap: 14px; font-size: 15px; color: #C3CADB"><span style="min-width: 74px; height: 30px; padding: 0 10px; box-sizing: border-box; border-radius: 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #E6EAF3">Cast</span>From your phone, same as before</span>
+    </div>
+    <button style="margin-top: auto; display: flex; align-items: center; gap: 16px; width: 100%; padding: {{ devPad }}; border-radius: 18px; text-align: left; font-family: inherit; box-sizing: border-box; {{ devStyle }}">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 15l3-3-3-3M12 15h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      <span style="display: flex; flex-direction: column; gap: 3px; flex: 1 1 auto">
+        <span style="font-size: 18px; font-weight: 600">Developer mode</span>
+        <span style="font-size: 14px; color: {{ devDetailColor }}">{{ devDetail }}</span>
+      </span>
+      <span style="width: 44px; height: 26px; border-radius: 13px; box-sizing: border-box; padding: 3px; display: flex; justify-content: {{ knob }}; background: {{ pill }}"><span style="width: 20px; height: 20px; border-radius: 10px; background: #FFFFFF"></span></span>
+    </button>
+    <button style="display: flex; align-items: center; gap: 16px; width: 100%; padding: {{ sbPad }}; border-radius: 18px; text-align: left; font-family: inherit; box-sizing: border-box; {{ sbStyle }}">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14l-5-5 5-5M4 9h11a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      <span style="display: flex; flex-direction: column; gap: 3px">
+        <span style="font-size: 18px; font-weight: 600">Switch back to Google TV</span>
+        <span style="font-size: 14px; color: {{ sbDetail }}">Uses the original home screen. You can switch back anytime.</span>
+      </span>
+    </button>
+    <span style="font-size: 13px; color: #6F788D">BRAVIA K-55XR8B · Android TV 14 · device 4F2A</span>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"devMode":{"editor":"enum","options":["Off","On"],"default":"On"},"focus":{"editor":"enum","options":["Developer mode","Switch back"],"default":"Developer mode"},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const rest = 'border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.05); color: #E6EAF3';
+    const focused = 'border: 3px solid #FFFFFF; background: rgba(255,255,255,0.14); color: #FFFFFF; box-shadow: 0 12px 30px rgba(0,0,0,0.35)';
+    const on = (this.props.devMode ?? 'On') === 'On';
+    const devF = (this.props.focus ?? 'Developer mode') === 'Developer mode';
+    return {
+      devOn: on ? 'On' : 'Off',
+      devStyle: devF ? focused : rest, devPad: devF ? '14px 18px' : '16px 20px',
+      devDetail: on ? 'On · speed and memory show on Home' : 'Off · shows speed and memory on Home',
+      devDetailColor: devF ? '#C3CADB' : '#9AA3B8',
+      knob: on ? 'flex-end' : 'flex-start', pill: on ? '#5BD6A5' : 'rgba(255,255,255,0.12)',
+      sbStyle: devF ? rest : focused, sbPad: devF ? '18px 20px' : '16px 18px', sbDetail: devF ? '#9AA3B8' : '#C3CADB',
+    };
+  }
+}
+</script>
+</body>
+</html>

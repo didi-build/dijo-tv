@@ -30,6 +30,10 @@ object SettingsText {
         }
     }
 
+    /** Under "Developer mode" in About: what it does, and whether it is doing it. */
+    fun developerMode(on: Boolean) =
+        if (on) "On \u00B7 speed and memory show on Home" else "Off \u00B7 shows speed and memory on Home"
+
     /** "dijo-tv 1.0.0" above the footer line. */
     fun version(version: String) = "dijo-tv $version"
 

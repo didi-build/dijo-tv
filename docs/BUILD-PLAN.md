@@ -1,6 +1,6 @@
 # dijo-tv build plan
 
-Last updated: 2026-12-07 (revision 2: no server). Deadline: 2026-12-25.
+Last updated: 2026-12-09 (revision 4: Settings theme design locked; M8 step 2 done). Deadline: 2026-12-25.
 
 Sources of truth:
 
@@ -32,7 +32,8 @@ Each milestone ends with something you can see working. Order matters: each one 
 | M4 | Settings | Settings sheet, Network, About and help, Switch back and Come back screens | M3 | Done Dec 7 (remote checks on the TV list) |
 | M5 | System integration | Home capture, input switching and background updates, built on spike results | M4, spike visit | Done Dec 8 (all three confirmed on the test TV) |
 | M6 | Release pipeline | Pushing a tag publishes a signed release a device installs | M1, D4 | Done Dec 8 (every push to main releases; 1.0.0 → 1.0.3 installed on the TV) |
-| M7 | Hardening and install | On-device checklist passed, installed on Kojo's TV, handover note | M5, M6 | Dec 18–23 |
+| M7 | Hardening and install | On-device checklist passed, installed on Kojo's TV, handover note | M5, M6 | Installed on Kojo's TV (confirmed Dec 8); on-device checks and handover note still open |
+| M8 | Lo-fi theme | Theme row in Settings (Default or Lo-fi); the animated cozy room follows the real time of day and weather | M7 (installed: ships as a normal remote update) | Started Dec 8 |
 
 Buffer: Dec 24. Nothing new ships on Christmas Day.
 
@@ -128,6 +129,47 @@ Buffer: Dec 24. Nothing new ships on Christmas Day.
 - One real remote update after install (push a tag, nothing else), to prove the path end to end.
 - Handover note for Kojo: the escape hatch, what the blue dot means, and who to call.
 - **Done when:** Kojo's TV boots into dijo-tv, and one remote update has installed without a visit.
+
+### M8. Lo-fi theme
+
+The design is locked on the canvas: the anime cozy room (base), its time-of-day loop and the 12 weather boards. The source that draws them lives in `design/lofi/` (see its README).
+
+**Decisions (Dec 8):**
+
+- **Kojo picks the theme in Settings, and the choice is saved on the TV,** like favorites. The default is built into the app: **Default** (the current orbs). The theme no longer comes from the GitHub config; its unused `theme` field is removed (step 4).
+- **The room is pre-drawn; only the small moving parts are drawn live.** Blur and layered light would be too slow to draw live on the TV, so the room is exported as finished images from the design source. The app draws the sky, clouds, rain, snow, drops, steam, lightning and the breathing dog live, with no blur.
+- **Real time, not a loop.** The room follows the clock, today's sunrise and sunset, and the real moon phase. *(Dec 9: sunrise and sunset are worked out on the TV from the date and the weather location, not fetched from Open-Meteo. It works offline, and the weather call does not change.)*
+- **Music stays in the backlog.** Choosing a music source is its own decision.
+- **The speed check on Kojo's TV happens later** (no visit needed to build). Lo-fi ships with Default selected, so nothing changes on his screen until someone picks it. Developer mode (step 5) gives real numbers at the next visit, or when Kojo tries it with his OK. *(Dec 9: the hidden speed readout became a visible Developer mode switch in About and help.)*
+
+**Steps:**
+
+1. **Export the room images.** `design/lofi/export/build.sh` renders 30 layers from the design source into `feature/home/src/main/assets/lofi/` (1.1 MB of WebP plus `manifest.json`), then puts them back together and checks the result against the board (mean difference under 1.5 of 255 for every time of day). The room is split around the dog's body (back, body, front) so he can breathe; light the weather changes (window light, sun shadows, lamps, daylight wash) is kept in separate layers. *(Done Dec 8. Not carried over: the gentle sway of the curtains and plants, which would need many more layers. The dog's breathing, steam, clouds and weather all stay animated.)*
+2. **Scene logic** (pure Kotlin, unit tested): from the time, sunrise, sunset and weather code, work out how much of each time of day is showing, the sun's position, the moon phase and which of the 12 weather looks applies, with each look's settings from the manifest. *(Done Dec 9, in `feature/home/.../lofi/`:*
+   - *`SunTimes`: NOAA's equations, within 2 minutes of the published Toronto times. It also handles midnight sun and polar night.*
+   - *`DayCycle`: night eases into dawn over the hour before sunrise. Dawn holds 15 minutes, then eases into day over 75. Day eases into dusk over the 75 minutes before sunset. Dusk holds 15 minutes, then eases into night over 60. The easing curve is the design's.*
+   - *`MoonPhase`: the design's formula, within a day of published new and full moons.*
+   - *`LofiWeather`: the header's 15 conditions fold into the 12 looks. A test checks every weather code against the codes each board lists.*
+   - *`LofiScene`: the design's weather adjustments ported, then blended by time of day. Every value is checked against the design source for all 12 looks at all four times of day (`design/lofi/export/parity.sh` writes the fixture).)*
+3. **Draw the scene** in `:feature:home`: layers composed into a cached image that is redrawn only when the light changes, plus the live sky and moving parts. Screenshot tests against the canvas boards; smooth on the emulator.
+   - *3a. The room (done Dec 9).* `RoomPlan` (pure Kotlin, unit tested) picks the images and their strength from the scene; `LofiRoom` draws them. The room behind the dog, in front of him, and the light go into three images, redrawn only when the plan changes; the dog's body is drawn live between them. Screenshots over the design's own sky match the board renders as closely as the export's check (mean difference 1.3 to 1.7 of 255). Night differs only where the design's real moonlight (5 to 30% by phase) replaces the export's full-strength placeholder. The sun shadows are now two layers, because the weather weakens the pots' shadows and the contact shadows differently. Not yet: the lamp light the weather adds by day (a small glow, not in any exported image).
+   - *3b. The live sky (done Dec 9).* `LofiView` draws the room with its sky: the four sky gradients, the sun on its path, the moon in its real phase, twinkling stars, clouds drifting at their own speeds (coloured by the time of day with the design's CSS filters, as exact colour matrices), roofs and city lights. The design's blurred glows are drawn as radial gradients worked out to the same soft edge, so nothing is blurred live. The sky's colours, sun and moon are cached with the room; stars and clouds are drawn each frame. Screenshots match the board renders (mean difference in the window about 2 of 255 at dawn, day and dusk; at night the reference has no moon, the app draws it).
+   - *3c. Weather in the window (done Dec 9).* Overcast sheet with drifting masses, the sun and moon glowing through, extra clouds, the storm's bolt and flash, snow on the roofs and sill, fog, rain, snow and sleet, drops on the glass and drops running down. Each look's shapes (every streak, flake and drop) are recorded from the design source by the export (`layout` in the manifest; recording leaves all 12 boards byte-identical), so the app draws the same picture. Screenshots match the design's boards at the same moment: mean difference in the window 1.4 to 3.7 of 255 across eight weather and time-of-day pairs. The roof snow is now exported ungraded, so the app's grade is not applied twice. Not carried over: the floor's light patches blur more under grey skies (small).
+   - *3c (rest). Steam and the breathing dog (done Dec 9).* `RoomMotion` (pure Kotlin, unit tested) ports the design's breath (4.6 s: in, hold, out), the body's swell from the cushion, the head's lift and nod, and the four steam wisps (rise, widen, sway, fade, each on its own delay). The head is cut out of the front image with the exported mask and drawn on its own, so it moves with the breath. Steam is drawn live in the room's light. A screenshot 2 s in matches the design at the same moment (mean difference around the mug and dog 1.4 of 255); the design's wisps are slightly softer.
+   - *3d. On Home behind a switch (done Dec 9, except the emulator check).* `HomeTheme` (Default or Lo-fi) reaches Home through `HomeDependencies.theme`; the app passes Default until the Settings row (step 4), so nothing changes on the TV. `LofiBackground` takes the clock, the weather location and the shown weather; `LofiMoment` rounds the light and moon so a new frame is drawn only when the picture would visibly change (about once a minute while the light changes, rarely otherwise). Frames (`LofiFrame`) are drawn off the main thread and swapped in when ready, so a rebuild never stalls the animation. The moving parts run on seconds since local midnight, so the clouds do not start over each time Home opens. Without a location the day runs from 7:00 to 19:00.
+     - *Memory.* The first estimate (50 MB) was wrong: all images decoded came to 93 MB and the caches to 58 MB. Now a time of day's full-screen images are decoded only while it shows and let go after; the window's caches cover only the glass and the head's cache only the head. About 65 MB with one time of day on screen, about 85 MB while two cross-fade, plus one set of caches (about 30 MB) for a moment while a new frame replaces the old.
+     - *Not done here: smoothness on the emulator.* This cloud session cannot run an Android emulator. Developer mode (step 5) gives the real numbers on the TV; an emulator run on the user's computer can come before that.
+4. **Theme row in Settings,** saved on the TV with DataStore; remove the config's `theme` field and update ARCHITECTURE.md. *(Done Dec 9: `:data:preferences` saves the theme (a name this version does not know reads as Default); Home shows its plain background for the moment it takes to read. The row and page match the locked boards (text within a few px); the Lo-fi preview is the board's own picture. The config's `theme` field is gone from the model, the file and the schema; an older config that still has it loads as before, and the installed app reads a config without it as before.)* Design locked Dec 9 (canvas boards "Settings sheet · LOCKED Dec 9" and "Settings › Home screen theme · LOCKED Dec 9"; copies in `design/lofi/boards/SettingsTheme*.dc.html`):
+   - A full-width **Home screen theme** row between the Network card and the two tiles: a small preview of the theme in use, its name large, a one-line description, and a chevron.
+   - OK opens the **Home screen theme** page (like Network): one full-width row per theme with a large preview, name and description; the one in use has a check and a green "In use". OK switches at once, with no confirm, and Home changes live behind the sheet. Back returns to the theme row.
+   - The sheet order becomes: Network card, theme row, TV settings and About and help, Use this TV's location, update footer. Everything fits without scrolling.
+5. **Developer mode, then ship** with Default selected; check on the TV at the next visit.
+   - A **Developer mode** switch in About and help, always visible, saved on the TV (DataStore), off by default. Design it on the canvas first (the switch in About, and the Home panel) and lock it.
+   - On, a small see-through panel in a corner of Home, over either theme: frame rate, slowest frame and dropped frames over the last 10 s; the last Lo-fi frame's draw time and memory in use; the time-of-day mix and weather look; app version, theme, weather age, and where the location comes from (TV or config; the neighbourhood name, never coordinates).
+   - It changes nothing else. If Kojo switching it on becomes a problem, hide it better then.
+   - Design locked Dec 9 (`design/lofi/boards/SettingsAboutDev`, `HomeDevPanel`): the switch sits above Switch back; the panel sits top right, below the cast name.
+   - Built in three pieces: (1) the switch, saved on the TV — **done**; (2) the panel on Home (frames over 10 s, memory, weather age, location source, app and theme) — **done**; (3) the Lo-fi numbers (draw time, memory, light mix) — **done**. At 1080p the room should report about 61 MB (images 32 · caches 29) for one time of day and 77 MB in a cross-fade; the panel's headline is the whole app's memory.
+   - Done alongside: on Lo-fi the clock has no weather animation, since the window shows the weather.
 
 ## How each task is run
 

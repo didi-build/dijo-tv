@@ -54,9 +54,13 @@ enum class DijoText(val canvasSize: Float, val weight: FontWeight, val letterSpa
     CardLabelStrong(16f, FontWeight.Bold),
     TileDetail(13f, FontWeight.Normal),
     TileCaption(13f, FontWeight.Medium),
+    RowOverline(13f, FontWeight.SemiBold, letterSpacingPx = 0.26f),
     ChipLabel(13f, FontWeight.Bold),
     StepNumber(15f, FontWeight.Bold),
     Overline(13f, FontWeight.Bold, letterSpacingPx = 1f),
+    DevOverline(11f, FontWeight.Bold, letterSpacingPx = 0.88f),
+    DevStatus(12f, FontWeight.SemiBold),
+    DevLine(12f, FontWeight.Normal),
 }
 
 /** No extra font padding: browsers don't add it, so text sits where the canvas draws it. */

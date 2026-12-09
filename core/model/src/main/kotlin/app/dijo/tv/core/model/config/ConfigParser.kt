@@ -6,7 +6,7 @@ import kotlinx.serialization.json.Json
 
 /** The outcome of reading a config file. An [Invalid] config never replaces the last good one. */
 sealed interface ConfigResult {
-    /** [notes] lists what was skipped or defaulted (unknown theme, unknown widget types). */
+    /** [notes] lists what was skipped (unknown widget types). */
     data class Valid(val config: DijoConfig, val notes: List<String> = emptyList()) : ConfigResult
     data class Invalid(val errors: List<String>) : ConfigResult
 }
@@ -92,10 +92,8 @@ object ConfigParser {
         check(isHttps(wire.updates.manifestUrl)) { "updates.manifestUrl must be an https URL" }
         check(wire.updates.checkHours >= 1) { "updates.checkHours must be 1 or more" }
 
-        // Skippable: unknown theme and widget types.
-        val theme = Theme.entries.firstOrNull { it.wire == wire.theme.background } ?: Theme.NIGHT.also {
-            notes += "theme.background \"${wire.theme.background}\" is unknown; using night"
-        }
+        // Skippable: unknown widget types. (A `theme` from configs before M8 is an unknown key: ignored;
+        // the theme is picked in Settings and saved on the TV.)
         wire.widgets.forEachIndexed { i, widget ->
             val type = widget["type"]?.toString()?.trim('"')
             if (type !in KNOWN_WIDGETS) notes += "widgets[$i] type \"$type\" is unknown; skipped"
@@ -106,7 +104,6 @@ object ConfigParser {
             DijoConfig(
                 schemaVersion = wire.schemaVersion,
                 configVersion = wire.configVersion.trim(),
-                theme = theme,
                 favorites = FavoritesSeed(wire.favorites.favoritesVersion, seed),
                 inputs = inputs,
                 weather = WeatherConfig(w.url, w.lat, w.lon, w.label.trim(), units!!, w.refreshMinutes),

@@ -9,6 +9,9 @@ import app.dijo.tv.data.weather.LocationProblem
 import app.dijo.tv.data.weather.LocationLookup
 import app.dijo.tv.data.weather.LatLon
 import app.dijo.tv.data.weather.FileWeatherLocationStore
+import app.dijo.tv.data.preferences.StoredTvPreferences
+import app.dijo.tv.data.preferences.TvPreferences
+import app.dijo.tv.data.preferences.preferencesStore
 import app.dijo.tv.core.model.config.WeatherConfig
 import android.app.Application
 import android.os.Build
@@ -142,6 +145,10 @@ class DijoApp : Application() {
             weatherConfig = weatherConfig,
             updates = updates.status,
             castName = DeviceCastName(this).name,
+            theme = preferences.theme,
+            developerMode = preferences.developerMode,
+            weatherFromTv = weatherLocation.state.map { it.useDevice && it.device != null },
+            version = BuildConfig.VERSION_NAME,
         )
     }
 
@@ -163,8 +170,12 @@ class DijoApp : Application() {
             homeCapture = homeCapture,
             weatherLocation = weatherLocation,
             weatherConfig = weatherConfig,
+            preferences = preferences,
         )
     }
+
+    /** The home screen theme, saved on the TV. */
+    private val preferences: TvPreferences by lazy { StoredTvPreferences(preferencesStore) }
 
     /** Whether the Home button opens dijo-tv. A stand-in until the accessibility service lands in M5. */
     val homeCapture: HomeCapture by lazy { AccessibilityHomeCapture(this) }

@@ -53,8 +53,9 @@ import java.time.Instant
 import java.time.ZoneId
 
 /**
- * The Settings sheet on the right (canvas board "Settings sheet"): the Network card, TV settings and
- * About and help tiles, and the update footer. [tvSettings], [network] and [about] let the caller place
+ * The Settings sheet on the right (canvas board "Settings sheet · LOCKED Dec 9"): the Network card, the
+ * Home screen theme row, the TV settings and About and help tiles, Use this TV's location, and the update
+ * footer. [tvSettings], [network], [theme] and [about] let the caller place
  * focus: TV settings when the sheet opens, the card or tile that opened a page when coming back from it. Back is handled by the caller (see [SettingsRoute]).
  */
 @Composable
@@ -70,6 +71,7 @@ fun SettingsSheet(
     network: FocusRequester = remember { FocusRequester() },
     about: FocusRequester = remember { FocusRequester() },
     location: FocusRequester = remember { FocusRequester() },
+    theme: FocusRequester = remember { FocusRequester() },
     previewFocus: SettingsFocus? = null,
 ) {
     SideSheet(modifier, spacing = 16.cdp, bottom = 36.cdp) {
@@ -84,6 +86,12 @@ fun SettingsSheet(
             onClick = actions.openNetwork,
             previewFocused = previewFocus == SettingsFocus.NETWORK,
             modifier = Modifier.focusRequester(network),
+        )
+        ThemeRow(
+            state.theme,
+            onClick = actions.openTheme,
+            previewFocused = previewFocus == SettingsFocus.THEME,
+            modifier = Modifier.focusRequester(theme),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(16.cdp)) {
             Tile(
@@ -205,7 +213,7 @@ private fun LocationRow(on: Boolean, detail: String, onClick: () -> Unit, previe
 
 /** A 44 × 26 switch: green with the knob right when on, grey with it left when off. */
 @Composable
-private fun SwitchPill(on: Boolean) {
+internal fun SwitchPill(on: Boolean) {
     Box(
         Modifier
             .size(width = 44.cdp, height = 26.cdp)

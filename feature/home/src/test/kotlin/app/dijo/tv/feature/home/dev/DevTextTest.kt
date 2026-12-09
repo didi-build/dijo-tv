@@ -1,0 +1,65 @@
+package app.dijo.tv.feature.home.dev
+
+import app.dijo.tv.core.model.HomeTheme
+import app.dijo.tv.feature.home.lofi.LofiReport
+import app.dijo.tv.feature.home.lofi.PhaseMix
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.time.Duration
+
+class DevTextTest {
+    @Test fun `frame rows`() {
+        val f = FrameSummary(fps = 41, slowestMs = 68, dropped = 57, smooth = false)
+        assertEquals("41 fps", DevText.fps(f))
+        assertEquals("68 ms", DevText.slowest(f))
+        assertEquals("57 in the last 10 s", DevText.dropped(f))
+        assertEquals("–", DevText.fps(null))
+    }
+
+    @Test fun `memory in whole MB`() {
+        assertEquals("24 MB", DevText.memory(24L * 1024 * 1024 + 100))
+    }
+
+    @Test fun `weather and its age`() {
+        assertEquals("Light snow · 12 min old", DevText.weather("Light snow", Duration.ofMinutes(12)))
+        assertEquals("Hidden · 13 h old", DevText.weather(null, Duration.ofHours(13)))
+        assertEquals("No reading yet", DevText.weather(null, null))
+    }
+
+    @Test fun `location names the source and the place, never coordinates`() {
+        assertEquals("TV · High Park, Toronto", DevText.location(fromTv = true, "High Park, Toronto"))
+        assertEquals("Config · Toronto", DevText.location(fromTv = false, "Toronto"))
+    }
+
+    @Test fun `app line`() {
+        assertEquals("1.1.0 · Lo-fi theme", DevText.app("1.1.0", HomeTheme.LOFI))
+        assertEquals("1.1.0 · Default theme", DevText.app("1.1.0", HomeTheme.DEFAULT))
+    }
+
+    private val mb = 1024L * 1024L
+    private val room = LofiReport(redrawMs = 96, atMillis = 10_000, imageBytes = 38 * mb, cacheBytes = 33 * mb, mix = PhaseMix(0f, 0f, 0.7f, 0.3f))
+
+    @Test fun `light lists the times of day in it, biggest first`() {
+        assertEquals("Dusk 70% \u00B7 Night 30%", DevText.light(room.mix))
+        assertEquals("Day 100%", DevText.light(PhaseMix.DAY))
+        assertEquals("Day 66% \u00B7 Dawn 34%", DevText.light(PhaseMix(0.335f, 0.665f, 0f, 0f)))
+    }
+
+    @Test fun `redraw time and how long ago`() {
+        assertEquals("96 ms \u00B7 5 s ago", DevText.redraw(room, nowMillis = 15_000))
+        assertEquals("96 ms \u00B7 2 min ago", DevText.redraw(room, nowMillis = 10_000 + 150_000))
+        assertEquals("96 ms \u00B7 1 h ago", DevText.redraw(room, nowMillis = 10_000 + 3_700_000))
+    }
+
+    @Test fun `on Lo-fi memory shows what the room holds`() {
+        assertEquals("92 MB (images 38 \u00B7 caches 33)", DevText.memory(92 * mb, room))
+    }
+
+    @Test fun `the Lo-fi rows are dashes on Default`() {
+        val readout = DevReadout(null, 24 * mb, atMillis = 20_000)
+        val default = devPanelState(readout, room = null, "w", "l", "a")
+        assertEquals(listOf("\u2013", "24 MB", "\u2013"), listOf(default.redraw, default.memory, default.light))
+        val lofi = devPanelState(readout, room, "w", "l", "a")
+        assertEquals(listOf("96 ms \u00B7 10 s ago", "24 MB (images 38 \u00B7 caches 33)", "Dusk 70% \u00B7 Night 30%"), listOf(lofi.redraw, lofi.memory, lofi.light))
+    }
+}
