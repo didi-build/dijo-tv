@@ -13,6 +13,7 @@ import app.cash.paparazzi.Paparazzi
 import app.dijo.tv.core.designsystem.AmbientBackground
 import app.dijo.tv.core.designsystem.DijoColors
 import app.dijo.tv.core.designsystem.DijoTheme
+import app.dijo.tv.core.model.HomeTheme
 import app.dijo.tv.core.model.UpdateStatus
 import app.dijo.tv.core.network.Connectivity
 import app.dijo.tv.core.network.NetworkKind
@@ -62,9 +63,10 @@ class SettingsScreenshotTest {
         focus: SettingsFocus = SettingsFocus.TV_SETTINGS,
         checking: Boolean = false,
         location: WeatherLocationState = WeatherLocationState(),
+        theme: HomeTheme = HomeTheme.DEFAULT,
     ) = backdrop {
         SettingsSheet(
-            SettingsUiState(connectivity, now.minus(synced), update, "1.0.0", checking = checking, location = location, configPlace = "High Park"),
+            SettingsUiState(connectivity, now.minus(synced), update, "1.0.0", checking = checking, location = location, configPlace = "High Park", theme = theme),
             now = now,
             zone = zone,
             use24Hour = false,
@@ -141,5 +143,21 @@ class SettingsScreenshotTest {
                 DialogBackdrop(scrim = 0.7f) { ComeBackDialog(onMakeHome = {}, onLookAround = {}, previewFocus = DialogFocus.FIRST) }
             }
         }
+    }
+
+    /** The theme row focused, Lo-fi in use (canvas board "Settings sheet · LOCKED Dec 9"). */
+    @Test fun themeRowFocusedLofi() = snap(focus = SettingsFocus.THEME, theme = HomeTheme.LOFI)
+
+    /** The theme row at rest, Default in use. */
+    @Test fun themeRowDefault() = snap(focus = SettingsFocus.LOCATION)
+
+    /** Settings › Home screen theme with Lo-fi in use and focused (board "Settings › Home screen theme · LOCKED Dec 9"). */
+    @Test fun themePageLofi() = backdrop {
+        ThemePage(HomeTheme.LOFI, onChoose = {}, modifier = Modifier.align(Alignment.CenterEnd), previewFocus = HomeTheme.LOFI)
+    }
+
+    /** Default in use, focus moved to Lo-fi. */
+    @Test fun themePageDefaultFocusOnLofi() = backdrop {
+        ThemePage(HomeTheme.DEFAULT, onChoose = {}, modifier = Modifier.align(Alignment.CenterEnd), previewFocus = HomeTheme.LOFI)
     }
 }

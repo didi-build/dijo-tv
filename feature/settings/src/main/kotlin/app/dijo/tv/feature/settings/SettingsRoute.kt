@@ -28,7 +28,9 @@ import app.dijo.tv.core.designsystem.requestWhenAttached
 import app.dijo.tv.core.network.Connectivity
 import app.dijo.tv.core.network.NetworkKind
 import app.dijo.tv.data.config.ConfigState
+import app.dijo.tv.data.preferences.TvPreferences
 import app.dijo.tv.data.update.Updates
+import app.dijo.tv.core.model.HomeTheme
 import app.dijo.tv.core.model.config.WeatherConfig
 import app.dijo.tv.data.weather.WeatherLocation
 import app.dijo.tv.data.weather.WeatherState
@@ -62,13 +64,15 @@ class SettingsDependencies(
     val weatherLocation: WeatherLocation,
     /** The weather location in use (the TV's or the config's), for the Network page's weather row. */
     val weatherConfig: StateFlow<WeatherConfig>,
+    /** The home screen theme: shown on its row, picked on its page. */
+    val preferences: TvPreferences,
 )
 
 /** How long Check for updates shows "Checking…" at least. */
 private const val MIN_CHECKING_MS = 900L
 
 /** The pages inside the Settings sheet. */
-private enum class Page { SHEET, NETWORK, ABOUT }
+private enum class Page { SHEET, NETWORK, THEME, ABOUT }
 
 /**
  * Settings wired to the TV. Back goes from a page to the sheet, then closes it ([onClose]). Focus
@@ -88,6 +92,7 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
     val update by deps.updates.status.collectAsState()
     val location by deps.weatherLocation.state.collectAsState()
     val weatherConfig by deps.weatherConfig.collectAsState()
+    val theme by deps.preferences.theme.collectAsState(initial = HomeTheme.DEFAULT)
     val now = rememberMinuteInstant()
     val zone = ZoneId.systemDefault()
     val use24Hour = DateFormat.is24HourFormat(context)
@@ -99,6 +104,8 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
     val tvSettings = remember { FocusRequester() }
     val networkCard = remember { FocusRequester() }
     val networkPrimary = remember { FocusRequester() }
+    val themeRow = remember { FocusRequester() }
+    val themeInUse = remember { FocusRequester() }
     val aboutTile = remember { FocusRequester() }
     val switchBack = remember { FocusRequester() }
     val keep = remember { FocusRequester() }
@@ -129,10 +136,12 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
         when (page) {
             Page.SHEET -> when (returningFrom) {
                 Page.NETWORK -> networkCard
+                Page.THEME -> themeRow
                 Page.ABOUT -> aboutTile
                 else -> tvSettings
             }.requestWhenAttached()
             Page.NETWORK -> networkPrimary.requestWhenAttached()
+            Page.THEME -> themeInUse.requestWhenAttached()
             Page.ABOUT -> switchBack.requestWhenAttached()
         }
     }
@@ -144,6 +153,7 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
                 checking = checking,
                 location = location,
                 configPlace = config.config.weather.label,
+                theme = theme,
             ),
             now = now,
             zone = zone,
@@ -151,6 +161,7 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
             actions = remember(deps) {
                 SettingsActions(
                     openNetwork = { page = Page.NETWORK },
+                    openTheme = { page = Page.THEME },
                     openTvSettings = { context.openSystemSettings(Settings.ACTION_SETTINGS) },
                     openAbout = { page = Page.ABOUT },
                     checkForUpdates = {
@@ -190,6 +201,7 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
             modifier = modifier,
             tvSettings = tvSettings,
             network = networkCard,
+            theme = themeRow,
             about = aboutTile,
             location = locationRow,
         )
@@ -224,6 +236,12 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
             },
             modifier = modifier,
             primary = networkPrimary,
+        )
+        Page.THEME -> ThemePage(
+            inUse = theme,
+            onChoose = { picked -> scope.launch { deps.preferences.setTheme(picked) } },
+            modifier = modifier,
+            inUseRow = themeInUse,
         )
         Page.ABOUT -> AboutPage(
             version = deps.version,

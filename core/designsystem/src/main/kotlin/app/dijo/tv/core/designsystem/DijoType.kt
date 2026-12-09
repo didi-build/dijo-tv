@@ -54,6 +54,7 @@ enum class DijoText(val canvasSize: Float, val weight: FontWeight, val letterSpa
     CardLabelStrong(16f, FontWeight.Bold),
     TileDetail(13f, FontWeight.Normal),
     TileCaption(13f, FontWeight.Medium),
+    RowOverline(13f, FontWeight.SemiBold, letterSpacingPx = 0.26f),
     ChipLabel(13f, FontWeight.Bold),
     StepNumber(15f, FontWeight.Bold),
     Overline(13f, FontWeight.Bold, letterSpacingPx = 1f),

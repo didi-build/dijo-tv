@@ -10,7 +10,7 @@ Revision 2 changes: **no server of my own**. Updates and the configuration are h
 
 dijo-tv is a native Android TV app (Kotlin + Jetpack Compose for TV) that becomes the home screen of one Sony BRAVIA Google TV. It catches the Home button and shows a calm screen: a clock that reflects the weather, and **one row of favorites** fixed to the bottom. Every other app and the HDMI inputs live in an **All apps drawer**; dijo-tv's own settings live in a **Settings sheet**.
 
-**Kojo owns his favorites**: he adds, removes and reorders them on the TV. **Everything else it needs comes from a small configuration file hosted on GitHub**: the HDMI input labels, the weather location, the theme and the starting favorites. It caches what it has, so it **always opens instantly and works offline**. It **updates itself remotely** from GitHub Releases: it downloads new versions quietly in the background and installs them when Kojo presses Install.
+**Kojo owns his favorites**: he adds, removes and reorders them on the TV. **Everything else it needs comes from a small configuration file hosted on GitHub**: the HDMI input labels, the weather location and the starting favorites. The home screen theme is picked on the TV, in Settings. It caches what it has, so it **always opens instantly and works offline**. It **updates itself remotely** from GitHub Releases: it downloads new versions quietly in the background and installs them when Kojo presses Install.
 
 There is **no server to run**. The only network services are GitHub (config and updates) and Open-Meteo (weather), both free.
 
@@ -20,7 +20,7 @@ There is **no server to run**. The only network services are GitHub (config and 
 
 1. **Fast and smooth first.** Warm Home press to a fully drawn screen in ≤ 300 ms target (≤ 500 ms hard limit). Janky frames < 2% while navigating. If it is not as good as Google TV, it has failed.
 2. **The real home screen.** The Home button opens dijo-tv. Wake from standby keeps Sony's resume-last-app behavior (decided for v1).
-3. **Remotely configurable.** Inputs, weather location, theme and starting favorites come from a configuration file I edit in git. Changing them needs no app update.
+3. **Remotely configurable.** Inputs, weather location and starting favorites come from a configuration file I edit in git. Changing them needs no app update.
 4. **Network resilient.** No screen ever waits for the network. With no connection, the launcher renders from cache, marks itself offline, and disables only what truly needs the internet.
 5. **Remote updates.** Code changes ship as signed APKs on GitHub Releases, installed from inside the app. No visit, no cable.
 6. **Nothing lost.** Built-in Google Cast, Sony settings, inputs and every installed app stay reachable.
@@ -69,8 +69,8 @@ flowchart LR
 |---|---|
 | Never block on the network | First frame always comes from local data: the cached config, or the default config bundled in the APK. Network results arrive later and update the screen in place. |
 | Last known good | A config, weather result or app list is only replaced by a newer **valid** one. A failed or invalid fetch keeps the old one and records the error. |
-| Config decides what, app decides how | The config says which inputs, location and theme to use. The app owns layout, focus, animation and performance. The config cannot inject code or arbitrary UI. |
-| Kojo's choices are local | Favorites and their order are stored on the TV and never overwritten silently. |
+| Config decides what, app decides how | The config says which inputs and location to use. The app owns layout, focus, animation and performance. The config cannot inject code or arbitrary UI. |
+| Kojo's choices are local | Favorites and their order, and the home screen theme, are stored on the TV and never overwritten silently. |
 | Small modules, clear seams | Pure-Kotlin modules for config, resilience and update logic, tested on the JVM without a TV. Android-specific code stays at the edges. |
 | No ops | No server, no accounts, no database, no push service. Static files on GitHub plus polling are enough for one TV. |
 
@@ -86,6 +86,7 @@ flowchart TB
     capture[":system:homecapture<br/>accessibility service"]
     tvsys[":system:tv<br/>apps, inputs, launching"]
     favs[":data:favorites<br/>local favorites + launch log"]
+    prefs[":data:preferences<br/>home screen theme"]
     update[":data:update<br/>check, download, install"]
     config[":data:config<br/>fetch, validate, cache"]
     weather[":data:weather"]
@@ -95,7 +96,9 @@ flowchart TB
 
     app --> home & settings & capture
     home --> config & weather & tvsys & favs & update & ds
-    settings --> update & config & net & capture & ds
+    settings --> update & config & weather & prefs & net & capture & ds
+    app --> prefs
+    prefs --> model
     favs --> config & model
     update --> net & model
     config --> net & model
@@ -110,12 +113,13 @@ flowchart TB
 | `:core:designsystem` | Android library | Tokens from the canvas (colors, Manrope type, shapes), tiles, round icon buttons, the right-hand sheet, the focus style, the offline pill, the pulsing dot. |
 | `:data:config` | Android library | Fetches, validates and caches the configuration; exposes it as a `StateFlow<ConfigState>`. |
 | `:data:favorites` | Android library | Kojo's favorites list and order (DataStore), seeded from config on first run; the local launch log behind "Recent". |
+| `:data:preferences` | Android library | Choices made in Settings that are not favorites: the home screen theme (DataStore). Default until Kojo picks another; a value the app does not know reads as Default. |
 | `:data:weather` | Android library | Fetches and caches weather for the configured location. |
 | `:data:update` | Android library | Checks the update manifest, downloads and verifies the APK in the background, hands it to `PackageInstaller`, and exposes the update state (`UpToDate`, `Downloading`, `ReadyToInstall`). |
 | `:system:tv` | Android library | Lists installed TV apps with banners, lists HDMI inputs, builds launch and input-switch intents. |
 | `:system:homecapture` | Android library | The accessibility service that brings dijo-tv forward on Home; reports whether it is on; turns itself off for "Switch back". |
-| `:feature:home` | Android library | Home screen, All apps drawer, Edit favorites mode, offline state. |
-| `:feature:settings` | Android library | Settings sheet, Network page, About and help page, Switch back confirm, Come back screen. |
+| `:feature:home` | Android library | Home screen and its theme (the orbs, or the Lo-fi room), All apps drawer, Edit favorites mode, offline state. |
+| `:feature:settings` | Android library | Settings sheet, Home screen theme page, Network page, About and help page, Switch back confirm, Come back screen. |
 | `:app` | Application | Single Activity, navigation, dependency wiring. |
 
 Dependency injection: plain constructor injection with one small manual container in `:app`. No framework until the app is big enough to need one.
@@ -129,7 +133,8 @@ One Activity. The home screen is always underneath; drawers and sheets slide ove
 | Home | Home button, or app start | Clock with weather effect, date and weather text, top-right Offline pill (only when offline), All apps and Settings icons, favorites row fixed to the bottom. The Settings icon carries a pulsing blue dot when an update is ready. |
 | Edit favorites | Hold OK on a favorite | Favorites jiggle. OK picks up and drops, ◀ ▶ moves, ▲ selects remove, an "Add favorite" tile at the end. Back finishes. |
 | All apps drawer | Grid icon (top right) | Right-hand sheet: Recent, All apps (A–Z grid), Inputs. Hold OK on any app or input to add it to or remove it from favorites. |
-| Settings sheet | Gear icon (top right) | Network card, TV settings and About and help tiles, and the update footer (up to date, downloading, or ready to install). |
+| Settings sheet | Gear icon (top right) | Network card, the Home screen theme row (the theme in use, with a preview), TV settings and About and help tiles, Use this TV's location, and the update footer (up to date, downloading, or ready to install). |
+| Settings › Home screen theme | Home screen theme row | One row per theme (Default, Lo-fi) with a preview; the one in use is checked. OK switches at once, and Home changes behind the sheet. |
 | Settings › Network | Network card | What depends on the network (Internet, Home screen setup, Updates, Weather) with status; Sync now / Try again; Wi-Fi settings. |
 | Settings › About and help | About and help tile | Version, remote tips, Switch back to Google TV, device line for support. |
 | Switch back confirm | Switch back to Google TV | Dialog; Keep dijo-tv is focused by default. |
@@ -218,7 +223,6 @@ No tile needed. Google Cast is built into the TV and works from phones at any ti
 {
   "schemaVersion": 1,
   "configVersion": "2026-12-20.1",
-  "theme": { "background": "night" },
   "favorites": {
     "favoritesVersion": 1,
     "seed": [
@@ -247,7 +251,7 @@ The live file is [`tv-config/config.json`](../tv-config/config.json), with its r
 ### 8.3 Validation and versioning
 
 - `schemaVersion` is the contract. The app supports a known range; a config outside it is rejected and the last good one stays.
-- Validation runs in `:core:model` (pure Kotlin): required fields, URL formats, port ranges. Unknown widget or theme values are **skipped, not fatal**. Anything structurally wrong rejects the whole file.
+- Validation runs in `:core:model` (pure Kotlin): required fields, URL formats, port ranges. Unknown widget types and unknown keys are **skipped, not fatal** (a `theme` key from configs before M8 is ignored; the theme is now picked in Settings). Anything structurally wrong rejects the whole file.
 - A JSON Schema file next to the config (`tv-config/config.schema.json`) lets an editor and CI catch mistakes before a push reaches the TV.
 - Breaking schema changes bump `schemaVersion`. The old file stays in place until the TV runs an app version that supports the new one (for example `config.v2.json` alongside `config.json`).
 

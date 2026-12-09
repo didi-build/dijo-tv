@@ -10,16 +10,12 @@ data class DijoConfig(
     val schemaVersion: Int,
     /** Free-form label for the edit ("2026-12-20.1"), shown in About and help. */
     val configVersion: String,
-    val theme: Theme,
     val favorites: FavoritesSeed,
     /** The HDMI inputs, with Kojo's names; All apps lists them in this order. */
     val inputs: List<FavoriteRef.Input>,
     val weather: WeatherConfig,
     val updates: UpdatesConfig,
 )
-
-/** Background styles the app knows. A value it does not know falls back to [NIGHT]. */
-enum class Theme(val wire: String) { NIGHT("night") }
 
 /**
  * The starting favorites. Applied on first run, and again only when [version] goes up

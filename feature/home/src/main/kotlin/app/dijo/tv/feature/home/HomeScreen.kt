@@ -78,6 +78,7 @@ fun HomeScreen(
         when (state.theme) {
             HomeTheme.DEFAULT -> AmbientBackground(timeSeconds = timeSeconds)
             HomeTheme.LOFI -> LofiBackground(clock, state.place, state.weather?.condition, timeSeconds = timeSeconds?.toDouble())
+            null -> Box(Modifier.fillMaxSize().background(DijoColors.Background))
         }
         // While the drawer is open, what is behind it stays visible under the scrim but out of focus order.
         if (edit != null) {

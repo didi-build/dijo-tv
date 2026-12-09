@@ -4,11 +4,12 @@ plugins {
     alias(libs.plugins.paparazzi)
 }
 
-// Settings sheet, Network page, About and help, Switch back confirm, Come back screen.
+// Settings sheet, Home screen theme page, Network page, About and help, Switch back confirm, Come back screen.
 dependencies {
     implementation(project(":data:update"))
     implementation(project(":data:config"))
     implementation(project(":data:weather"))
+    implementation(project(":data:preferences"))
     implementation(project(":system:homecapture"))
     implementation(project(":core:network"))
     implementation(project(":core:designsystem"))

@@ -14,8 +14,8 @@ data class HomeUiState(
     val favorites: List<FavoriteTile> = emptyList(),
     /** The name phones show for this TV in their Cast menu; null hides the line. */
     val castName: String? = null,
-    /** What Home looks like behind the clock and favorites. */
-    val theme: HomeTheme = HomeTheme.DEFAULT,
+    /** What Home looks like behind the clock and favorites; null while the saved choice is being read. */
+    val theme: HomeTheme? = HomeTheme.DEFAULT,
     /** The weather location, for the Lo-fi room's sunrise and sunset. */
     val place: LatLon? = null,
 )

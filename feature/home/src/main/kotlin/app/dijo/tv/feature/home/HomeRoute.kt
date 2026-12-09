@@ -28,6 +28,7 @@ import app.dijo.tv.system.tv.TvApp
 import app.dijo.tv.system.tv.TvApps
 import app.dijo.tv.system.tv.TvInputs
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -51,8 +52,8 @@ class HomeDependencies(
     val updates: StateFlow<UpdateStatus>,
     /** The TV's Cast name, under the header buttons. */
     val castName: StateFlow<String?>,
-    /** Default or Lo-fi. Until the Settings row (M8 step 4) the app passes Default. */
-    val theme: StateFlow<HomeTheme>,
+    /** Default or Lo-fi, as picked in Settings and saved on the TV. */
+    val theme: Flow<HomeTheme>,
 )
 
 /** An Edit favorites session in progress, plus what it needs to save correctly on Done. */
@@ -93,7 +94,8 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     val update by deps.updates.collectAsState()
     val castName by deps.castName.collectAsState()
-    val theme by deps.theme.collectAsState()
+    // Null until the saved choice is read (a moment at start): Home shows its plain background meanwhile.
+    val theme by deps.theme.collectAsState(initial = null)
     var editing by remember { mutableStateOf<Editing?>(null) }
     // Shown from Done until the store reports the saved list, so the row never flashes the old order.
     var justSaved by remember { mutableStateOf<List<FavoriteRef>?>(null) }

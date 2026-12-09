@@ -2,7 +2,6 @@
   "$schema": "./config.schema.json",
   "schemaVersion": 1,
   "configVersion": "2026-12-07.1",
-  "theme": { "background": "night" },
   "favorites": {
     "favoritesVersion": 1,
     "seed": [

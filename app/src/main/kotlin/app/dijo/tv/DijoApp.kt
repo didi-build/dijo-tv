@@ -9,7 +9,9 @@ import app.dijo.tv.data.weather.LocationProblem
 import app.dijo.tv.data.weather.LocationLookup
 import app.dijo.tv.data.weather.LatLon
 import app.dijo.tv.data.weather.FileWeatherLocationStore
-import app.dijo.tv.core.model.HomeTheme
+import app.dijo.tv.data.preferences.StoredTvPreferences
+import app.dijo.tv.data.preferences.TvPreferences
+import app.dijo.tv.data.preferences.preferencesStore
 import app.dijo.tv.core.model.config.WeatherConfig
 import android.app.Application
 import android.os.Build
@@ -46,7 +48,6 @@ import app.dijo.tv.system.tv.TvInputManagerInputs
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.StateFlow
@@ -144,8 +145,7 @@ class DijoApp : Application() {
             weatherConfig = weatherConfig,
             updates = updates.status,
             castName = DeviceCastName(this).name,
-            // Lo-fi is built but not offered yet: Settings gets its theme row in M8 step 4.
-            theme = MutableStateFlow(HomeTheme.DEFAULT),
+            theme = preferences.theme,
         )
     }
 
@@ -167,8 +167,12 @@ class DijoApp : Application() {
             homeCapture = homeCapture,
             weatherLocation = weatherLocation,
             weatherConfig = weatherConfig,
+            preferences = preferences,
         )
     }
+
+    /** The home screen theme, saved on the TV. */
+    private val preferences: TvPreferences by lazy { StoredTvPreferences(preferencesStore) }
 
     /** Whether the Home button opens dijo-tv. A stand-in until the accessibility service lands in M5. */
     val homeCapture: HomeCapture by lazy { AccessibilityHomeCapture(this) }

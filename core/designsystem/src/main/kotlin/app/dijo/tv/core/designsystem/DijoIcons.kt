@@ -55,6 +55,7 @@ object DijoIcons {
     val Plus = stroke("plus", 2f, "M12 5v14M5 12h14")
     val ChevronLeft = stroke("chevron_left", 2.4f, "M15 5l-7 7 7 7")
     val ChevronRight = stroke("chevron_right", 2.4f, "M9 5l7 7-7 7")
+    val Check = stroke("check", 2.6f, "M5 12.5l4.5 4.5L19 7.5")
 
     private const val STAR = "M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z"
 

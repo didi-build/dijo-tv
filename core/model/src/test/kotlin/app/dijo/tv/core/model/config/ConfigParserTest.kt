@@ -12,7 +12,6 @@ class ConfigParserTest {
     @Suppress("LongParameterList")
     private fun config(
         schema: Int = 1,
-        theme: String = "night",
         seed: String = """{ "app": "com.netflix.ninja" }, { "input": 3 }""",
         inputs: String = """{ "label": "PlayStation", "hdmiPort": 3 }""",
         lat: Double = 43.65,
@@ -23,7 +22,6 @@ class ConfigParserTest {
         {
           "schemaVersion": $schema,
           "configVersion": "2026-12-07.1",
-          "theme": { "background": "$theme" },
           "favorites": { "favoritesVersion": 1, "seed": [ $seed ] },
           "inputs": [ $inputs ],
           "weather": { "provider": "open-meteo", "url": "$weatherUrl", "lat": $lat, "lon": -79.38,
@@ -54,10 +52,13 @@ class ConfigParserTest {
         valid(config(extra = """, "somethingNew": { "a": 1 }"""))
     }
 
-    @Test fun `unknown theme and widget types are skipped, not fatal`() {
-        val r = valid(config(theme = "aurora", widgets = """{ "type": "photo-frame" }"""))
-        assertEquals(Theme.NIGHT, r.config.theme)
-        assertEquals(2, r.notes.size)
+    @Test fun `unknown widget types are skipped, not fatal`() {
+        val r = valid(config(widgets = """{ "type": "photo-frame" }"""))
+        assertEquals(1, r.notes.size)
+    }
+
+    @Test fun `a config from before M8, still carrying a theme, loads`() {
+        valid(config(extra = """, "theme": { "background": "night" }"""))
     }
 
     @Test fun `an unsupported schema version is rejected`() {

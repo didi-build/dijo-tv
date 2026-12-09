@@ -12,7 +12,6 @@ import kotlinx.serialization.json.JsonObject
 internal data class ConfigWire(
     val schemaVersion: Int,
     val configVersion: String = "",
-    val theme: ThemeWire = ThemeWire(),
     val favorites: FavoritesWire,
     val inputs: List<InputWire> = emptyList(),
     val weather: WeatherWire,
@@ -20,8 +19,6 @@ internal data class ConfigWire(
     val widgets: List<JsonObject> = emptyList(),
     val updates: UpdatesWire,
 )
-
-@Serializable internal data class ThemeWire(val background: String = "night")
 
 @Serializable internal data class FavoritesWire(val favoritesVersion: Int = 1, val seed: List<SeedWire> = emptyList())
 
