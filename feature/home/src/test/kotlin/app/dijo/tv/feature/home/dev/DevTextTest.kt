@@ -2,6 +2,7 @@ package app.dijo.tv.feature.home.dev
 
 import app.dijo.tv.core.model.HomeTheme
 import app.dijo.tv.feature.home.lofi.LofiReport
+import app.dijo.tv.feature.home.music.MusicStatus
 import app.dijo.tv.feature.home.lofi.PhaseMix
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -14,6 +15,12 @@ class DevTextTest {
         assertEquals("68 ms", DevText.slowest(f))
         assertEquals("57 in the last 10 s", DevText.dropped(f))
         assertEquals("–", DevText.fps(null))
+    }
+
+    @Test fun `music row says why it is silent`() {
+        assertEquals("Playing", DevText.music(MusicStatus.PLAYING))
+        assertEquals("Off (music button)", DevText.music(MusicStatus.SWITCHED_OFF))
+        assertEquals("Waiting: other sound playing", DevText.music(MusicStatus.OTHER_SOUND))
     }
 
     @Test fun `memory in whole MB`() {
@@ -57,9 +64,9 @@ class DevTextTest {
 
     @Test fun `the Lo-fi rows are dashes on Default`() {
         val readout = DevReadout(null, 24 * mb, atMillis = 20_000)
-        val default = devPanelState(readout, room = null, "w", "l", "a")
+        val default = devPanelState(readout, room = null, "w", "l", "a", MusicStatus.NO_MUSIC)
         assertEquals(listOf("\u2013", "24 MB", "\u2013"), listOf(default.redraw, default.memory, default.light))
-        val lofi = devPanelState(readout, room, "w", "l", "a")
+        val lofi = devPanelState(readout, room, "w", "l", "a", MusicStatus.PLAYING)
         assertEquals(listOf("96 ms \u00B7 10 s ago", "24 MB (images 38 \u00B7 caches 33)", "Dusk 70% \u00B7 Night 30%"), listOf(lofi.redraw, lofi.memory, lofi.light))
     }
 }

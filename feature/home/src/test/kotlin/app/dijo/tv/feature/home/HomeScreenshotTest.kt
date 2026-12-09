@@ -121,14 +121,20 @@ class HomeScreenshotTest {
         snow,
         developer = boardSmooth.copy(
             fps = "41 fps", smooth = false, slowest = "68 ms", dropped = "57 in the last 10 s",
-            redraw = "\u2013", memory = "24 MB", light = "\u2013", app = "1.1.0 \u00B7 Default theme",
+            redraw = "\u2013", memory = "24 MB", light = "\u2013", app = "1.1.0 \u00B7 Default theme", music = "None for this theme",
         ),
     )
+
+    /** The music button, as the board locked Dec 9: left of All apps, a bold line through it when off. */
+    @Test fun lofiMusicOffFocused() = snap(lofi.copy(music = false), focus = PreviewFocus.MusicButton)
+    @Test fun lofiMusicOnFocused() = snap(lofi.copy(music = true), focus = PreviewFocus.MusicButton)
+    @Test fun lofiMusicOff() = snap(lofi.copy(music = false))
 
     private val boardSmooth = DevPanelState(
         fps = "60 fps", smooth = true, slowest = "22 ms", dropped = "0 in the last 10 s",
         redraw = "96 ms \u00B7 2 min ago", memory = "71 MB (images 38 \u00B7 caches 33)", light = "Dusk 70% \u00B7 Night 30%",
         weather = "Light snow \u00B7 12 min old", location = "TV \u00B7 High Park, Toronto", app = "1.1.0 \u00B7 Lo-fi theme",
+        music = "Playing",
     )
 
     private val lofi = HomeUiState(WeatherNow(WeatherCondition.CLEAR_DAY, 2, "Sunny"), castName = "Living Room TV", theme = HomeTheme.LOFI, place = LatLon(51.5, -0.13))

@@ -99,6 +99,7 @@ fun HomeScreen(
                 settingsFocus = settingsButton,
                 enabled = !sheetOpen,
                 previewFocus = previewFocus,
+                onToggleMusic = actions.toggleMusic,
             )
             FavoritesRow(
                 state.favorites,
@@ -107,6 +108,7 @@ fun HomeScreen(
                 enabled = !sheetOpen,
                 previewFocusIndex = (previewFocus as? PreviewFocus.Favorite)?.index,
                 first = firstFavorite,
+                up = allAppsButton,
                 modifier = Modifier.align(Alignment.BottomStart).padding(bottom = DijoMetrics.FAVORITES_BOTTOM.cdp),
             )
         }

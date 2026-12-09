@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.tv.material3.Text
@@ -48,6 +49,8 @@ internal fun FavoritesRow(
     enabled: Boolean = true,
     previewFocusIndex: Int? = null,
     first: FocusRequester = remember { FocusRequester() },
+    /** Where Up goes from any tile: All apps, not whichever header button happens to be nearest. */
+    up: FocusRequester? = null,
 ) {
     if (tiles.isEmpty()) return
     var rowHasFocus by remember { mutableStateOf(false) }
@@ -77,6 +80,7 @@ internal fun FavoritesRow(
                     tile,
                     if (focused) TileLook.Focused else TileLook.Rest,
                     modifier = (if (index == 0) Modifier.focusRequester(first) else Modifier)
+                        .then(if (up != null) Modifier.focusProperties { this.up = up } else Modifier)
                         .holdableClickable(
                             interaction,
                             enabled = enabled,

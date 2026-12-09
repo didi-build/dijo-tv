@@ -10,6 +10,8 @@ import androidx.compose.ui.unit.dp
 
 /** Stroke icons copied path for path from the design canvas (24 x 24 viewport). */
 object DijoIcons {
+    /** The theme music button, on. Off draws it with a bold line through ([MusicOffIcon]). */
+    val Music = stroke("music", 1.6f, "M9 18V5l12-2v13", "M3 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0", "M15 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0")
     val AllApps = stroke("all_apps", 1.6f, "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z")
     val Settings = stroke(
         "settings", 1.6f,

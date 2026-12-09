@@ -23,6 +23,11 @@ interface TvPreferences {
     val developerMode: Flow<Boolean>
 
     suspend fun setDeveloperMode(on: Boolean)
+
+    /** The theme's music (Home's music button). Off until switched on, so sound never starts by surprise. */
+    val themeMusic: Flow<Boolean>
+
+    suspend fun setThemeMusic(on: Boolean)
 }
 
 /** The file on the TV. A property delegate, so the whole process shares one instance (DataStore requires it). */
@@ -45,9 +50,18 @@ class StoredTvPreferences(private val store: DataStore<Preferences>) : TvPrefere
         store.edit { it[DEVELOPER_MODE] = on }
     }
 
+    override val themeMusic: Flow<Boolean> = store.data
+        .map { prefs -> prefs[THEME_MUSIC] ?: false }
+        .distinctUntilChanged()
+
+    override suspend fun setThemeMusic(on: Boolean) {
+        store.edit { it[THEME_MUSIC] = on }
+    }
+
     private companion object {
         /** Stored by name; a name this version does not know (from a newer one, rolled back) reads as Default. */
         val THEME = stringPreferencesKey("home_theme")
         val DEVELOPER_MODE = booleanPreferencesKey("developer_mode")
+        val THEME_MUSIC = booleanPreferencesKey("theme_music")
     }
 }

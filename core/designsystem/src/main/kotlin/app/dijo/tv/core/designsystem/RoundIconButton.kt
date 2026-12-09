@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 
@@ -44,10 +45,39 @@ fun RoundIconButton(
     enabled: Boolean = true,
     previewFocused: Boolean = false,
     onClick: () -> Unit = {},
+) = RoundIconButton(
+    label, modifier, badge, timeSeconds, enabled, previewFocused, onClick,
+    stateDescription = null,
+) { focused ->
+    Icon(
+        icon,
+        contentDescription = null,
+        tint = if (focused) Color.White else DijoColors.TextOnSurface,
+        modifier = Modifier.size(iconSize.cdp),
+    )
+}
+
+/** The same button with its own icon drawing, told whether the button is focused; [stateDescription] e.g. "On". */
+@Composable
+fun RoundIconButton(
+    label: String,
+    modifier: Modifier = Modifier,
+    badge: Boolean = false,
+    timeSeconds: Float? = null,
+    enabled: Boolean = true,
+    previewFocused: Boolean = false,
+    onClick: () -> Unit = {},
+    stateDescription: String? = null,
+    icon: @Composable (focused: Boolean) -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused = interaction.collectIsFocusedAsState().value || previewFocused
-    Box(modifier.size(DijoMetrics.ROUND_BUTTON.cdp).semantics { contentDescription = label }) {
+    Box(
+        modifier.size(DijoMetrics.ROUND_BUTTON.cdp).semantics {
+            contentDescription = label
+            stateDescription?.let { this.stateDescription = it }
+        },
+    ) {
         Box(
             Modifier
                 .size(DijoMetrics.ROUND_BUTTON.cdp)
@@ -61,12 +91,7 @@ fun RoundIconButton(
                 .clickable(interaction, indication = null, enabled = enabled, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = if (focused) Color.White else DijoColors.TextOnSurface,
-                modifier = Modifier.size(iconSize.cdp),
-            )
+            icon(focused)
         }
         if (badge) PulsingDot(Modifier.align(Alignment.TopEnd), timeSeconds)
     }

@@ -18,4 +18,6 @@ data class HomeUiState(
     val theme: HomeTheme? = HomeTheme.DEFAULT,
     /** The weather location, for the Lo-fi room's sunrise and sunset. */
     val place: LatLon? = null,
+    /** The music button: on or off; null hides it (a theme without music). */
+    val music: Boolean? = null,
 )

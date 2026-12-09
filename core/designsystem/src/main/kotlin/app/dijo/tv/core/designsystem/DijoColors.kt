@@ -37,6 +37,9 @@ object DijoColors {
     val DevLabel = Color(0xFF8E97AC)
     val Struggling = Color(0xFFF2B24C)
 
+    /** The music button's note while the music is off (its line is drawn brighter, in [TextOnSurface]). */
+    val IconOff = Color(0xFF7D869B)
+
     val Idle = Color(0xFF8B93A8)
 
     /** Connected, but GitHub does not answer: not on the canvas, so a calm amber rather than an alarm. */
