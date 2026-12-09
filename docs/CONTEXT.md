@@ -55,11 +55,14 @@ Installed apps seen on the home screen: Netflix, Prime Video, a TV/inputs app, Y
 | ~~Remotely configurable: inputs, weather location, theme and seed favorites come from the config file~~ | Superseded 2026-12-08 for the theme (see below); inputs, weather location and seed favorites still come from the config |
 | **Lo-fi theme**: a second home-screen look, an animated anime-style cozy room whose window follows the real time of day (sunrise and sunset) and weather. Design locked on the canvas | Decided 2026-12-08 |
 | **The theme is picked in Settings and saved on the TV**: Default (the orbs) or Lo-fi. The default is built into the app; the GitHub config no longer sets the theme | Decided 2026-12-08 |
-| Lo-fi music when nothing else is playing: wanted, source not chosen | Backlog 2026-12-08 |
+| ~~Lo-fi music when nothing else is playing: wanted, source not chosen~~ | Superseded 2026-12-09 (see theme music below) |
 | Lo-fi sunrise and sunset are worked out on the TV (date + weather location), not fetched from Open-Meteo: works offline, weather call unchanged | Decided 2026-12-09 |
 | Settings theme design: a full-width "Home screen theme" row above the tiles opens its own page; OK switches at once, Home changes live behind | Decided 2026-12-09 |
 | Lo-fi Home has no weather animation by the clock: the weather shows in the room's window (the date line still says it, e.g. "-3° Light snow") | Decided 2026-12-09 |
 | **Developer mode**: a switch in About and help, visible (not hidden behind a gesture), saved on the TV, off by default. On, a small panel on Home shows speed, memory and Lo-fi and weather state; never coordinates. If Kojo turning it on becomes a problem, hide it better then. Replaces the planned hidden speed readout. Design locked Dec 9: the switch sits above Switch back; the panel sits top right, below the cast name | Decided 2026-12-09 |
+| **Theme music**: one short clip per theme (about 15 s, looped), built into the app. Lo-fi gets one; future themes bring their own; several per theme maybe later. The user picks the track and its licence; how and when it plays is decided before building | Decided 2026-12-09 |
+| Pixel-art Lo-fi: only if the speed test on Kojo's TV shows Lo-fi struggling (shrinking the current art does not give the look; it would be new art). Cheaper fix first: draw the large layers at 720p | Backlog 2026-12-09 |
+| Media player widget (what is playing, on Home): after theme music; needs a media-session spike first | Backlog 2026-12-09 |
 | Network resilient: never waits on the network, renders from cache, shows a calm offline state and disables only what needs the internet | Decided 2026-12-06 |
 | Weather location: High Park, Toronto (near Keele station), stored rounded to 43.66, -79.46 | Decided 2026-12-07 |
 | Dijo Games is a regular app tile: shown only when installed, no special styling | Decided 2026-12-07 |
