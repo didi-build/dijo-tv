@@ -35,6 +35,8 @@ data class DevPanelState(
     val redraw: String,
     val memory: String,
     val light: String,
+    /** Whether the theme music is playing, and why not (added Dec 9, after the panel's board). */
+    val music: String,
     val weather: String,
     val location: String,
     val app: String,
@@ -70,6 +72,7 @@ fun DevPanel(state: () -> DevPanelState, modifier: Modifier = Modifier) {
             Line("Room redraw", s.redraw)
             Line("Memory", s.memory)
             Line("Light", s.light)
+            Line("Music", s.music)
             Line("Weather", s.weather)
             Line("Location", s.location)
             Line("App", s.app)

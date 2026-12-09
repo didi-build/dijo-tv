@@ -34,6 +34,9 @@ object SettingsText {
     fun developerMode(on: Boolean) =
         if (on) "On \u00B7 speed and memory show on Home" else "Off \u00B7 shows speed and memory on Home"
 
+    /** The Lo-fi music's credit. CC0 asks for none; it is a courtesy (design/lofi/music/SOURCE.md). */
+    const val MUSIC_CREDIT = "Music: Still Life by Holizna (CC0)"
+
     /** "dijo-tv 1.0.0" above the footer line. */
     fun version(version: String) = "dijo-tv $version"
 

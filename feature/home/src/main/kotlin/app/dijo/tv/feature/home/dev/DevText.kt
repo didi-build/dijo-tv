@@ -2,6 +2,7 @@ package app.dijo.tv.feature.home.dev
 
 import app.dijo.tv.core.model.HomeTheme
 import app.dijo.tv.feature.home.lofi.LofiReport
+import app.dijo.tv.feature.home.music.MusicStatus
 import app.dijo.tv.feature.home.lofi.PhaseMix
 import java.time.Duration
 import kotlin.math.roundToInt
@@ -57,6 +58,14 @@ object DevText {
     /** "TV · High Park, Toronto" or "Config · Toronto": the place's name, never its coordinates. */
     fun location(fromTv: Boolean, place: String) = "${if (fromTv) "TV" else "Config"} · $place"
 
+    fun music(status: MusicStatus) = when (status) {
+        MusicStatus.PLAYING -> "Playing"
+        MusicStatus.SWITCHED_OFF -> "Off (music button)"
+        MusicStatus.NO_MUSIC -> "None for this theme"
+        MusicStatus.AWAY -> "Stopped: Home not in front"
+        MusicStatus.OTHER_SOUND -> "Waiting: other sound playing"
+    }
+
     fun app(version: String, theme: HomeTheme?) = "$version · " + when (theme) {
         HomeTheme.LOFI -> "Lo-fi theme"
         HomeTheme.DEFAULT -> "Default theme"
@@ -75,7 +84,7 @@ object DevText {
 }
 
 /** The panel's rows from what was measured. [room] is the Lo-fi room's last frame, null on Default: its rows show a dash. */
-fun devPanelState(readout: DevReadout, room: LofiReport?, weather: String, location: String, app: String) = DevPanelState(
+fun devPanelState(readout: DevReadout, room: LofiReport?, weather: String, location: String, app: String, music: MusicStatus) = DevPanelState(
     fps = DevText.fps(readout.frames),
     smooth = readout.frames?.smooth ?: true,
     slowest = DevText.slowest(readout.frames),
@@ -83,6 +92,7 @@ fun devPanelState(readout: DevReadout, room: LofiReport?, weather: String, locat
     redraw = room?.let { DevText.redraw(it, readout.atMillis) } ?: DevText.NONE,
     memory = room?.let { DevText.memory(readout.memoryBytes, it) } ?: DevText.memory(readout.memoryBytes),
     light = room?.let { DevText.light(it.mix) } ?: DevText.NONE,
+    music = DevText.music(music),
     weather = weather,
     location = location,
     app = app,

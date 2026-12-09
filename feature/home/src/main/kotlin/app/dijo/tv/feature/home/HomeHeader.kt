@@ -28,6 +28,7 @@ import app.dijo.tv.core.designsystem.DijoColors
 import app.dijo.tv.core.designsystem.DijoIcons
 import app.dijo.tv.core.designsystem.DijoMetrics
 import app.dijo.tv.core.designsystem.DijoText
+import app.dijo.tv.core.designsystem.MusicIcon
 import app.dijo.tv.core.designsystem.OfflinePill
 import app.dijo.tv.core.designsystem.RoundIconButton
 import app.dijo.tv.core.designsystem.cdp
@@ -54,6 +55,7 @@ internal fun HomeHeader(
     settingsFocus: FocusRequester,
     enabled: Boolean,
     previewFocus: PreviewFocus?,
+    onToggleMusic: () -> Unit = {},
 ) {
     Row(
         Modifier
@@ -97,6 +99,15 @@ internal fun HomeHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (state.isOffline) OfflinePill()
+            state.music?.let { on ->
+                RoundIconButton(
+                    label = "Theme music",
+                    stateDescription = if (on) "On" else "Off",
+                    enabled = enabled,
+                    previewFocused = previewFocus == PreviewFocus.MusicButton,
+                    onClick = onToggleMusic,
+                ) { focused -> MusicIcon(on, focused) }
+            }
             RoundIconButton(
                 DijoIcons.AllApps,
                 label = "All apps",

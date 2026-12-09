@@ -14,6 +14,8 @@ class HomeActions(
     val closeAllApps: () -> Unit = {},
     /** The gear: opens the Settings sheet (Back inside Settings closes it). */
     val openSettings: () -> Unit = {},
+    /** The music button: the theme's music on or off (saved on the TV). */
+    val toggleMusic: () -> Unit = {},
     /** Hold OK on a Home favorite. */
     val startEditing: (FavoriteRef) -> Unit = {},
     val editPickUpOrDrop: (Int) -> Unit = {},
@@ -28,6 +30,7 @@ class HomeActions(
 sealed interface PreviewFocus {
     data class Favorite(val index: Int) : PreviewFocus
     data object AllAppsButton : PreviewFocus
+    data object MusicButton : PreviewFocus
     data object SettingsButton : PreviewFocus
     data class Drawer(val key: String) : PreviewFocus
     data class EditRemove(val index: Int) : PreviewFocus

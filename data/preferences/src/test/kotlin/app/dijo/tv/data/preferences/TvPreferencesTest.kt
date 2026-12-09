@@ -56,6 +56,17 @@ class TvPreferencesTest {
         assertEquals(HomeTheme.DEFAULT, reopened.theme.first())
     }
 
+    @Test fun `theme music is off until switched on, and stays on after a restart`() = runBlocking {
+        val store = open()
+        assertEquals(false, StoredTvPreferences(store).themeMusic.first())
+        StoredTvPreferences(store).setThemeMusic(true)
+        scopes.removeAt(scopes.lastIndex).cancel()
+        delay(50)
+        val reopened = StoredTvPreferences(open())
+        assertEquals(true, reopened.themeMusic.first())
+        assertEquals(false, reopened.developerMode.first())
+    }
+
     @Test fun `a theme this version does not know reads as Default`() = runBlocking {
         val store = open()
         store.edit { it[stringPreferencesKey("home_theme")] = "AQUARIUM" }

@@ -37,6 +37,8 @@ import app.dijo.tv.feature.home.dev.DevPanelState
 import app.dijo.tv.feature.home.dev.DevText
 import app.dijo.tv.feature.home.dev.devPanelState
 import app.dijo.tv.feature.home.dev.rememberDevReadout
+import app.dijo.tv.feature.home.music.musicAsset
+import app.dijo.tv.feature.home.music.rememberThemeMusic
 import java.time.Duration
 import java.time.ZoneId
 
@@ -66,6 +68,9 @@ class HomeDependencies(
     val weatherFromTv: Flow<Boolean>,
     /** The app's version, for the Developer mode panel. */
     val version: String,
+    /** The music button's saved state (off until switched on) and how to change it. */
+    val themeMusic: Flow<Boolean>,
+    val setThemeMusic: suspend (Boolean) -> Unit,
 )
 
 /** An Edit favorites session in progress, plus what it needs to save correctly on Done. */
@@ -110,6 +115,10 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
     val theme by deps.theme.collectAsState(initial = null)
     val developerMode by deps.developerMode.collectAsState(initial = false)
     val weatherFromTv by deps.weatherFromTv.collectAsState(initial = false)
+    val musicOn by deps.themeMusic.collectAsState(initial = false)
+    val musicAsset = theme?.musicAsset()
+    val musicStatus = rememberThemeMusic(musicAsset, musicOn)
+    val currentMusicOn by rememberUpdatedState(musicOn)
     // Frames are timed only while Developer mode is on.
     val readout = if (developerMode) rememberDevReadout() else null
     // The Lo-fi room's last frame; read only by the panel, so a new one redraws nothing else.
@@ -162,6 +171,7 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
             openAllApps = { drawerOpen = true },
             closeAllApps = { drawerOpen = false },
             openSettings = { settingsOpen = true },
+            toggleMusic = { scope.launch { deps.setThemeMusic(!currentMusicOn) } },
             startEditing = { ref ->
                 val visible = currentTiles.map { it.ref }
                 val visibleKeys = visible.mapTo(HashSet()) { it.key }
@@ -195,6 +205,7 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
         castName = castName,
         theme = theme,
         place = LatLon(weatherConfig.latitude, weatherConfig.longitude),
+        music = musicOn.takeIf { musicAsset != null },
     )
     val settingsSheet: (@Composable () -> Unit)? = if (settingsOpen) ({ settings { settingsOpen = false } }) else null
     val developer: (() -> DevPanelState)? = readout?.let { r ->
@@ -205,7 +216,7 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
         val appLine = DevText.app(deps.version, theme)
         // Read inside the panel, so the readout changing each second redraws only the panel.
         val rows: () -> DevPanelState = {
-            devPanelState(r.value, lofiReport.value.takeIf { theme == HomeTheme.LOFI }, weatherLine, locationLine, appLine)
+            devPanelState(r.value, lofiReport.value.takeIf { theme == HomeTheme.LOFI }, weatherLine, locationLine, appLine, musicStatus)
         }
         rows
     }

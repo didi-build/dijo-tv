@@ -149,6 +149,8 @@ class DijoApp : Application() {
             developerMode = preferences.developerMode,
             weatherFromTv = weatherLocation.state.map { it.useDevice && it.device != null },
             version = BuildConfig.VERSION_NAME,
+            themeMusic = preferences.themeMusic,
+            setThemeMusic = preferences::setThemeMusic,
         )
     }
 

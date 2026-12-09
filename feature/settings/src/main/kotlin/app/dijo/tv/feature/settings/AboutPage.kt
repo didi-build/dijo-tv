@@ -79,7 +79,10 @@ fun AboutPage(
         Spacer(Modifier.weight(1f))
         DeveloperModeRow(developerMode, onDeveloperMode, previewFocus == AboutFocus.DEVELOPER_MODE)
         SwitchBackButton(onSwitchBack, previewFocus == AboutFocus.SWITCH_BACK, Modifier.focusRequester(switchBack))
-        Text(deviceLine, style = dijoText(DijoText.TileDetail), color = DijoColors.TextFaint)
+        Column(verticalArrangement = Arrangement.spacedBy(2.cdp)) {
+            Text(deviceLine, style = dijoText(DijoText.TileDetail), color = DijoColors.TextFaint)
+            Text(SettingsText.MUSIC_CREDIT, style = dijoText(DijoText.TileDetail), color = DijoColors.TextFaint)
+        }
     }
 }
 

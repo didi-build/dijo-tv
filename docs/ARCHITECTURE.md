@@ -130,13 +130,13 @@ One Activity. The home screen is always underneath; drawers and sheets slide ove
 
 | Screen | How it opens | What it shows |
 |---|---|---|
-| Home | Home button, or app start | Clock (with a weather effect on the Default theme), date and weather text, top-right Offline pill (only when offline), All apps and Settings icons, favorites row fixed to the bottom. The Settings icon carries a pulsing blue dot when an update is ready. With Developer mode on, a see-through panel of numbers sits top right under the cast name (frame rate over 10 s, memory, weather age, location source and place name, app version and theme). |
+| Home | Home button, or app start | Clock (with a weather effect on the Default theme), date and weather text, top-right Offline pill (only when offline), a music button on a theme with music (Lo-fi; a line through it when off, off by default), All apps and Settings icons, favorites row fixed to the bottom. The Settings icon carries a pulsing blue dot when an update is ready. With Developer mode on, a see-through panel of numbers sits top right under the cast name (frame rate over 10 s, memory, weather age, location source and place name, app version and theme). |
 | Edit favorites | Hold OK on a favorite | Favorites jiggle. OK picks up and drops, ◀ ▶ moves, ▲ selects remove, an "Add favorite" tile at the end. Back finishes. |
 | All apps drawer | Grid icon (top right) | Right-hand sheet: Recent, All apps (A–Z grid), Inputs. Hold OK on any app or input to add it to or remove it from favorites. |
 | Settings sheet | Gear icon (top right) | Network card, the Home screen theme row (the theme in use, with a preview), TV settings and About and help tiles, Use this TV's location, and the update footer (up to date, downloading, or ready to install). |
 | Settings › Home screen theme | Home screen theme row | One row per theme (Default, Lo-fi) with a preview; the one in use is checked. OK switches at once, and Home changes behind the sheet. |
 | Settings › Network | Network card | What depends on the network (Internet, Home screen setup, Updates, Weather) with status; Sync now / Try again; Wi-Fi settings. |
-| Settings › About and help | About and help tile | Version, remote tips, the Developer mode switch (saved on the TV, off by default), Switch back to Google TV, device line for support. |
+| Settings › About and help | About and help tile | Version, remote tips, the Developer mode switch (saved on the TV, off by default), Switch back to Google TV, device line for support, and the music credit. |
 | Switch back confirm | Switch back to Google TV | Dialog; Keep dijo-tv is focused by default. |
 | Come back | dijo-tv opened from Google TV's apps while Home capture is off | Two-step card that opens Accessibility settings. |
 
