@@ -169,7 +169,42 @@ data class WeatherSettings(
     val pellets: List<List<Float>> = emptyList(),
     val drops: Int = 0,
     val trickles: Int = 0,
-    val slant: Float = 0f,
+    /** Degrees the rain or snow leans; unset means the design's default (rain 10, snow 0). */
+    val slant: Float? = null,
     val snowcap: Float = 0f,
     val mound: Float = 0f,
+    /** The look's own shapes, recorded from the design source by the export. */
+    val layout: WeatherLayout = WeatherLayout(),
 )
+
+/** One weather look's shapes, exactly as the design drew them (canvas px, seconds). */
+@Serializable
+data class WeatherLayout(
+    /** Darker and lighter masses drifting in the overcast sheet. */
+    val masses: List<Mass> = emptyList(),
+    val rain: List<RainSheet> = emptyList(),
+    val snow: List<FlakeSheet> = emptyList(),
+    val pellets: List<FlakeSheet> = emptyList(),
+    /** Snow piled on the outside sill, one SVG path per pane column. */
+    val mound: List<String> = emptyList(),
+    /** Drops beading on the glass: x, y, radius. */
+    val drops: List<List<Float>> = emptyList(),
+    /** Drops running down the glass. */
+    val trickles: List<Trickle> = emptyList(),
+    /** Clouds this look adds to the clear sky's. */
+    val clouds: List<LofiManifest.Cloud> = emptyList(),
+) {
+    @Serializable
+    data class Mass(val cx: Float, val cy: Float, val rx: Float, val ry: Float, val dark: Boolean, val speed: Float)
+
+    /** One sheet of rain streaks: [points] are x, y; the sheet falls one tile (440 px) every [seconds]. */
+    @Serializable
+    data class RainSheet(val length: Float, val width: Float, val alpha: Float, val seconds: Float, val points: List<List<Float>>)
+
+    /** One sheet of flakes or pellets: [points] are x, y, radius; it also sways ±[sway] px every [swaySeconds]. */
+    @Serializable
+    data class FlakeSheet(val alpha: Float, val seconds: Float, val sway: Float, val swaySeconds: Float, val points: List<List<Float>>)
+
+    @Serializable
+    data class Trickle(val x: Float, val y: Float, val seconds: Float, val delay: Float)
+}

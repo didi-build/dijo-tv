@@ -5,6 +5,7 @@
 - Trims every layer to its visible box and saves it as WebP; the manifest records each box in canvas pixels
   (1280 x 720), so the app places layers without knowing the export scale.
 - Writes manifest.json: layer boxes plus the scene numbers (time-of-day keyframes, stars, clouds, weather table).
+  --layouts <dir>: each weather's own shapes (from DUMP runs), stored under its entry as `layout`.
 - --verify: recomposites each time of day from the layers, the way the app will, and compares it with a
   render of the whole board. Fails if any phase differs by more than a small tolerance.
 """
@@ -29,6 +30,7 @@ def trim(img, black=False):
 def main():
     png, scene_path, assets = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3])
     verify = pathlib.Path(sys.argv[sys.argv.index('--verify') + 1]) if '--verify' in sys.argv else None
+    layouts = pathlib.Path(sys.argv[sys.argv.index('--layouts') + 1]) if '--layouts' in sys.argv else None
     assets.mkdir(parents=True, exist_ok=True)
     layers, images = {}, {}
 
@@ -67,6 +69,13 @@ def main():
     layers['cloud'] = dict(file='cloud.webp', blend='normal', **json.loads((png / 'cloud.json').read_text()))
 
     scene = json.loads(scene_path.read_text())
+    if layouts:
+        # each look's own shapes; its clouds beyond the clear sky's four are the extra ones it adds
+        base = len(scene['clouds'])
+        for key, wx in scene['weathers'].items():
+            dump = json.loads((layouts / f'{key}.json').read_text())
+            assert dump['clouds'][:base] == scene['clouds'], f'{key}: the first clouds must be the clear sky\'s'
+            wx['layout'] = dict(dump['layout'], clouds=dump['clouds'][base:])
     manifest = dict(version=1, canvas=dict(w=1280, h=720), layers=layers,
                     keyframes=scene['keyframes'], stars=scene['stars'], clouds=scene['clouds'],
                     weathers=scene['weathers'], tones=scene['tones'], panes=scene['panes'])

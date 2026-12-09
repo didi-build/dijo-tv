@@ -31,7 +31,7 @@ s += '''
 if _os.environ.get('DUMP'):
     import json as _json
     pathlib.Path(_os.environ['DUMP']).write_text(_json.dumps(dict(
-        weather=WXKEY, keyframes=KF, stars=STARS, clouds=CLOUDS,
+        weather=WXKEY, keyframes=KF, stars=STARS, clouds=CLOUDS, layout=LAYOUT,
         roofs=[dict(x=x, y=y, w=w) for x, y, w in ROOFS], peaks=[dict(x=x, y=y, w=w) for x, y, w in PEAKS],
         weathers=WEATHERS, tones=TONES, panes=[dict(x0=a, x1=b, y0=c, y1=d) for a, b, c, d in PANES]), indent=1, ensure_ascii=False))
 '''

@@ -67,4 +67,25 @@ class LofiManifestTest {
     fun `a manifest from a newer export is refused rather than misread`() {
         assertFailsWith<IllegalArgumentException> { LofiManifest.parse("""{"version": 2}""") }
     }
+
+    @Test
+    fun `each look carries its own shapes from the design`() {
+        val heavyRain = manifest.weather(LofiWeather.HEAVY_RAIN).layout
+        assertEquals(listOf(50, 56, 30), heavyRain.rain.map { it.points.size }, "streaks per sheet, as the look's settings say")
+        assertEquals(80, heavyRain.drops.size)
+        assertEquals(8, heavyRain.trickles.size)
+        assertEquals(7, heavyRain.masses.size)
+        val snow = manifest.weather(LofiWeather.SNOW).layout
+        assertEquals(3, snow.mound.size, "snow on the sill under each pane column")
+        assertEquals(listOf(40, 30, 14), snow.snow.map { it.points.size })
+        assertEquals(1, manifest.weather(LofiWeather.SLEET).layout.pellets.size)
+        assertEquals(4, manifest.weather(LofiWeather.PARTLY_CLOUDY).layout.clouds.size, "partly cloudy adds four clouds")
+        assertEquals(WeatherLayout(), manifest.weather(LofiWeather.CLEAR).layout, "a clear sky adds nothing")
+        for (look in LofiWeather.entries) {
+            val wx = manifest.weather(look)
+            assertEquals(wx.rain.size, wx.layout.rain.size, "$look rain sheets")
+            assertEquals(wx.snow.size, wx.layout.snow.size, "$look snow sheets")
+            assertEquals(wx.drops, wx.layout.drops.size, "$look drops")
+        }
+    }
 }

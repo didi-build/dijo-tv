@@ -36,8 +36,8 @@ function prepare(src, phaseAt) {
 
 // Shows one of the four picture layers (sky, room, lamplit, light) and, inside it, only what `show` selects
 // (or everything except what `hide` selects). Clip paths, masks and gradients always stay usable.
-async function setup(page, { layers, show, hide, black, bg, hideFromBody, hideUpToBody }) {
-  await page.evaluate(({ layers, show, hide, black, bg, hideFromBody, hideUpToBody }) => {
+async function setup(page, { layers, show, hide, black, bg, hideFromBody, hideUpToBody, css: extraCss }) {
+  await page.evaluate(({ layers, show, hide, black, bg, hideFromBody, hideUpToBody, extraCss }) => {
     const root = document.querySelector('[style*="--lf-delay"]');
     const kids = [...root.children];
     const names = ['sky', 'room', 'lamplit', 'light'];
@@ -53,7 +53,7 @@ async function setup(page, { layers, show, hide, black, bg, hideFromBody, hideUp
       .x-iso * { visibility: hidden; }
       .x-iso .x-show, .x-iso .x-show * { visibility: visible; }
       .x-hide, .x-hide * { visibility: hidden; }
-      clipPath, clipPath *, mask, mask *, defs, defs * { visibility: visible !important; }`;
+      clipPath, clipPath *, mask, mask *, defs, defs * { visibility: visible !important; }` + (extraCss || '');
     document.head.appendChild(css);
     for (const svg of kids.filter((k, i) => on[i])) {
       if (show) { svg.classList.add('x-iso'); svg.querySelectorAll(show).forEach(e => e.classList.add('x-show')); }
@@ -69,7 +69,7 @@ async function setup(page, { layers, show, hide, black, bg, hideFromBody, hideUp
         if ((hideFromBody && i >= at) || (hideUpToBody && i <= at)) t.classList.add('x-hide');
       });
     }
-  }, { layers, show, hide, black, bg, hideFromBody, hideUpToBody });
+  }, { layers, show, hide, black, bg, hideFromBody, hideUpToBody, extraCss });
 }
 
 async function shot(browser, src, phaseAt, opts, file) {
@@ -105,7 +105,9 @@ async function shot(browser, src, phaseAt, opts, file) {
   await shot(b, clear, PHASES.day, { layers: ['light'], show: byAnim(['tod-wash']), black: true }, 'wash.png');
   await shot(b, clear, PHASES.day, { layers: ['sky'], show: byAnim(['tod-roofs']) }, 'roofs.png');
   await shot(b, clear, PHASES.night, { layers: ['sky'], show: byAnim(['tod-citylights']) }, 'citylights.png');
-  await shot(b, snow, PHASES.day, { layers: ['sky'], show: '#wx-caps-flat, #wx-caps-peaks' }, 'roofcaps.png');
+  // ungraded: the roofs' time-of-day and weather grade is applied by the app, as for the roofs themselves
+  await shot(b, snow, PHASES.day, { layers: ['sky'], show: '#wx-caps-flat, #wx-caps-peaks',
+                                    css: '[style*="animation-name:tod-roofs"] { animation: none !important; filter: none !important; }' }, 'roofcaps.png');
   await shot(b, clear, PHASES.day, { layers: ['room'], show: '[style*="lf-breathe-head"]' }, 'headmask.png');
 
   // one cloud, alone, at the largest size the scene uses (scale 1.25), centred in its own image

@@ -22,7 +22,7 @@ import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -43,24 +43,46 @@ fun LofiView(images: LofiImages, scene: LofiScene, seconds: () -> Double, modifi
     Box(
         modifier.fillMaxSize().drawWithCache {
             val scale = size.width / CANVAS_WIDTH
-            val px = IntSize(size.width.roundToInt(), size.height.roundToInt())
-            val grade = matrixFilter(plan.grade)
-            val skyBack = offscreen(px) { scale(scale, pivot = Offset.Zero) { skyColoursSunAndMoon(scene) } }
-            val back = offscreen(px) { plan.back.forEach { group(it, images, scale, grade) } }
-            val front = offscreen(px) { plan.front.forEach { group(it, images, scale, grade) } }
-            val light = offscreen(px, Color.Black) { plan.light.forEach { layer(images, it, scale, blendMode = BlendMode.Screen) } }
             val cloudFilter = ColorFilter.colorMatrix(ColorMatrix(scene.filter("tod-clouds").colorMatrix()))
             val roofFilter = ColorFilter.colorMatrix(ColorMatrix(scene.filter("tod-roofs").colorMatrix()))
             val stars = scene.opacity("tod-stars")
             val cityLights = scene.opacity("tod-citylights")
+            val clouds = images.manifest.clouds + scene.weather.layout.clouds
+            val px = IntSize(size.width.roundToInt(), size.height.roundToInt())
+            val grade = matrixFilter(plan.grade)
+            fun canvasPx(draw: DrawScope.() -> Unit) = offscreen(px) {
+                scale(scale, pivot = Offset.Zero) { clipRect(SkyMath.GLASS_LEFT, SkyMath.GLASS_TOP, SkyMath.GLASS_RIGHT, SkyMath.GLASS_BOTTOM) { draw() } }
+            }
+            val skyBack = canvasPx { skyColoursSunAndMoon(scene) }
+            // still, in front of the clouds and overcast: roofs (snow on them), city lights, fog, snow on the sill
+            val skyFront = canvasPx {
+                withTransform({ scale(1f / scale, pivot = Offset.Zero) }) {
+                    layer(images, RoomPlan.LayerDraw("roofs", 1f), scale, colorFilter = roofFilter)
+                    if (scene.weather.snowcap > 0f) layer(images, RoomPlan.LayerDraw("roofcaps", scene.weather.snowcap), scale, colorFilter = roofFilter)
+                    if (cityLights > 0f) layer(images, RoomPlan.LayerDraw("citylights", cityLights), scale)
+                }
+                fog(scene)
+                sillSnow(scene)
+            }
+            val glass = canvasPx { drops(scene) }
+            val back = offscreen(px) { plan.back.forEach { group(it, images, scale, grade) } }
+            val front = offscreen(px) { plan.front.forEach { group(it, images, scale, grade) } }
+            val light = offscreen(px, Color.Black) { plan.light.forEach { layer(images, it, scale, blendMode = BlendMode.Screen) } }
             onDrawBehind {
                 val t = seconds()
                 drawImage(skyBack)
                 clipRect(SkyMath.GLASS_LEFT * scale, SkyMath.GLASS_TOP * scale, SkyMath.GLASS_RIGHT * scale, SkyMath.GLASS_BOTTOM * scale) {
                     if (stars > 0f) starField(images.manifest, stars, t, scale)
-                    clouds(images, scene.weather.wind, cloudFilter, t, scale)
-                    layer(images, RoomPlan.LayerDraw("roofs", 1f), scale, colorFilter = roofFilter)
-                    if (cityLights > 0f) layer(images, RoomPlan.LayerDraw("citylights", cityLights), scale)
+                    drawClouds(images, clouds, scene.weather.wind, cloudFilter, t, scale)
+                    scale(scale, pivot = Offset.Zero) {
+                        overcast(scene, t)
+                        glowThrough(scene)
+                        lightning(scene, t)
+                    }
+                    drawImage(skyFront)
+                    scale(scale, pivot = Offset.Zero) { falling(scene, t) }
+                    drawImage(glass)
+                    scale(scale, pivot = Offset.Zero) { trickles(scene, t) }
                 }
                 drawImage(back)
                 plan.body.forEach { layer(images, it, scale, colorFilter = grade) }
@@ -107,24 +129,21 @@ private fun DrawScope.moon(scene: LofiScene) {
     drawContext.canvas.saveLayer(Rect(Offset.Zero, size), Paint().apply { this.alpha = alpha })
     softDisc(center, 64f, 24f, Color(0xFFDDE6FF), scene.moon.glow)
     drawCircle(Color(0xFF2B3766), 22f, center, alpha = 0.6f)
-    drawPath(PathParser().parsePathString(SkyMath.moonPath(scene.moon.phase)).toPath(), Color(0xFFF4F1E4))
+    drawPath(moonPath(scene), Color(0xFFF4F1E4))
     drawContext.canvas.restore()
 }
 
+/** The crisp sun; the weather lets only [WeatherSettings.sunvis] of it through. */
 private fun DrawScope.sun(scene: LofiScene) {
+    val visible = scene.weather.sunvis
+    if (visible <= 0f) return
     val at = scene.offset("tod-sun").let { Offset(it.x, it.y) }
+    drawContext.canvas.saveLayer(Rect(Offset.Zero, size), Paint().apply { alpha = visible })
     softDisc(at, 130f, 24f, Color(0xFFFFF6D6), 0.55f)
     softDisc(at, 110f, 24f, Color(0xFFFF9A55), scene.opacity("tod-sunwarm"))
     drawCircle(Color(0xFFFFFDF2), 34f, at)
     drawCircle(Color(0xFFFFC27A), 34f, at, alpha = scene.opacity("tod-sundisc"))
-}
-
-/** A circle softened as by `feGaussianBlur`, drawn as a radial gradient. */
-private fun DrawScope.softDisc(center: Offset, r: Float, sigma: Float, color: Color, alpha: Float) {
-    if (alpha <= 0f) return
-    val stops = SkyMath.softDisc(r, sigma).map { (f, strength) -> f to color.copy(alpha = color.alpha * strength * alpha) }
-    val outer = r + 3 * sigma
-    drawCircle(Brush.radialGradient(*stops.toTypedArray(), center = center, radius = outer), outer, center)
+    drawContext.canvas.restore()
 }
 
 private fun DrawScope.starField(manifest: LofiManifest, alpha: Float, t: Double, scale: Float) {
@@ -133,10 +152,10 @@ private fun DrawScope.starField(manifest: LofiManifest, alpha: Float, t: Double,
     }
 }
 
-private fun DrawScope.clouds(images: LofiImages, wind: Float, filter: ColorFilter, t: Double, scale: Float) {
+private fun DrawScope.drawClouds(images: LofiImages, clouds: List<LofiManifest.Cloud>, wind: Float, filter: ColorFilter, t: Double, scale: Float) {
     val sprite = images.manifest.cloudSprite
     val image = images[LofiImages.CLOUD]
-    for (cloud in images.manifest.clouds) {
+    for (cloud in clouds) {
         val x = cloud.cx + SkyMath.cloudOffset(cloud, wind, t)
         val s = cloud.scale
         drawImage(

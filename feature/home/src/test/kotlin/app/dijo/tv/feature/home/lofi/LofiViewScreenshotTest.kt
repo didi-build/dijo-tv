@@ -31,6 +31,17 @@ class LofiViewScreenshotTest {
     @Test fun night() = shot(PhaseMix.NIGHT)
     @Test fun nightCrescentMoon() = shot(PhaseMix.NIGHT, moon = MoonPhase(0.85))
     @Test fun dayCloudsHaveDrifted() = shot(PhaseMix.DAY, seconds = 40.0)
-    @Test fun dayHeavyRain() = shot(PhaseMix.DAY, LofiWeather.HEAVY_RAIN)
     @Test fun duskIntoNight() = shot(PhaseMix(0f, 0f, 0.5f, 0.5f))
+
+    // Weather, at the same moments as the design references (every weather animation at its start)
+    @Test fun dayPartlyCloudy() = shot(PhaseMix.DAY, LofiWeather.PARTLY_CLOUDY)
+    @Test fun duskCloudy() = shot(PhaseMix.DUSK, LofiWeather.CLOUDY)
+    @Test fun dayFog() = shot(PhaseMix.DAY, LofiWeather.FOG)
+    @Test fun dayRain() = shot(PhaseMix.DAY, LofiWeather.RAIN)
+    @Test fun dawnSleet() = shot(PhaseMix.DAWN, LofiWeather.SLEET)
+    @Test fun dayHeavySnow() = shot(PhaseMix.DAY, LofiWeather.HEAVY_SNOW)
+    @Test fun nightHeavySnow() = shot(PhaseMix.NIGHT, LofiWeather.HEAVY_SNOW)
+
+    /** The moment the bolt flickers on (2 s delay + 88.6% of its 9 s loop). */
+    @Test fun nightStormLightning() = shot(PhaseMix.NIGHT, LofiWeather.THUNDERSTORM, seconds = 9.974)
 }

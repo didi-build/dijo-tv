@@ -71,15 +71,5 @@ object DayCycle {
     }
 
     /** CSS `ease-in-out`, cubic-bezier(.42, 0, .58, 1): the curve the design's keyframes use. */
-    internal fun easeInOut(x: Double): Double {
-        // Solve bx(s) = x for s by bisection (bx is monotonic), then return by(s).
-        fun bezier(s: Double, p1: Double, p2: Double) = 3 * (1 - s) * (1 - s) * s * p1 + 3 * (1 - s) * s * s * p2 + s * s * s
-        var lo = 0.0
-        var hi = 1.0
-        repeat(40) {
-            val mid = (lo + hi) / 2
-            if (bezier(mid, 0.42, 0.58) < x) lo = mid else hi = mid
-        }
-        return bezier((lo + hi) / 2, 0.0, 1.0)
-    }
+    internal fun easeInOut(x: Double): Double = SkyMath.cubicBezier(0.42, 0.0, 0.58, 1.0, x)
 }

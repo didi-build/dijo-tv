@@ -71,4 +71,65 @@ class SkyMathTest {
         assertEquals(0.393f, sepia[0], 1e-4f)
         assertEquals(0.769f, sepia[1], 1e-4f)
     }
+
+    @Test
+    fun `rain and snow fall one tile per period, leaning with the slant`() {
+        SkyMath.fallOffset(0.0, 2f, 10f).let { assertEquals(0f, it.x, 1e-6f); assertEquals(0f, it.y, 1e-6f) }
+        val half = SkyMath.fallOffset(1.0, 2f, 0f)
+        assertEquals(0f, half.x, 1e-4f)
+        assertEquals(220f, half.y, 1e-3f)
+        val leaning = SkyMath.fallOffset(1.0, 2f, 10f)
+        assertEquals(-220f * kotlin.math.tan(Math.toRadians(10.0)).toFloat(), leaning.x, 1e-3f)
+        assertEquals(0f, SkyMath.fallOffset(2.0, 2f, 10f).y, 1e-3f, "after a full period the tile has wrapped")
+    }
+
+    @Test
+    fun `snow sways from one side to the other and back`() {
+        assertEquals(-8f, SkyMath.swayOffset(8f, 4f, 0.0), 1e-4f)
+        assertEquals(0f, SkyMath.swayOffset(8f, 4f, 2.0), 1e-3f)
+        assertEquals(8f, SkyMath.swayOffset(8f, 4f, 4.0), 1e-4f)
+        assertEquals(-8f, SkyMath.swayOffset(8f, 4f, 8.0), 1e-4f)
+        assertEquals(0f, SkyMath.swayOffset(0f, 4f, 3.0), "pellets do not sway")
+    }
+
+    @Test
+    fun `the storm's bolt flickers once every 9 seconds, after 2`() {
+        assertEquals(0f, SkyMath.boltAlpha(1.0), "nothing before the first 2 s")
+        assertEquals(0f, SkyMath.boltAlpha(2.0 + 9 * 0.5))
+        assertEquals(1f, SkyMath.boltAlpha(2.0 + 9 * 0.886), 1e-3f)
+        assertEquals(0.15f, SkyMath.boltAlpha(2.0 + 9 * 0.896), 1e-3f)
+        assertEquals(1f, SkyMath.boltAlpha(2.0 + 9 + 9 * 0.886), 1e-3f, "and again a loop later")
+        assertEquals(0.42f, SkyMath.flashAlpha(2.0 + 9 * 0.886), 1e-3f)
+        assertTrue(SkyMath.flashAlpha(2.0 + 9 * 0.93) > 0f, "the sky's flash lingers a little after the bolt")
+        assertEquals(0f, SkyMath.boltAlpha(2.0 + 9 * 0.93))
+    }
+
+    @Test
+    fun `a drop runs 130 px down the glass, fading in and out`() {
+        val t = WeatherLayout.Trickle(x = 0f, y = 0f, seconds = 5f, delay = 0f)
+        SkyMath.trickle(t, 0.0).let { (run, alpha) -> assertEquals(0f, run, 1e-6f); assertEquals(0f, alpha, 1e-6f) }
+        val (midRun, midAlpha) = SkyMath.trickle(t, 2.5)
+        assertEquals(1f, midAlpha)
+        assertTrue(midRun in 1f..65f, "ease-in: slow start, so less than half way at half time")
+        assertEquals(130f, SkyMath.trickle(t, 4.99999).first, 0.01f)
+        val delayed = WeatherLayout.Trickle(x = 0f, y = 0f, seconds = 5f, delay = -2.5f)
+        assertEquals(midRun, SkyMath.trickle(delayed, 0.0).first, 1e-4f, "a negative delay starts part way")
+    }
+
+    @Test
+    fun `a blurred band is solid in the middle and half at its edges`() {
+        val stops = SkyMath.softBand(top = 100f, height = 200f, sigma = 10f)
+        val middle = stops.minByOrNull { kotlin.math.abs(it.first - 200f) }!!
+        assertEquals(1f, middle.second, 1e-3f)
+        assertTrue(stops.first().second < 0.002f && stops.last().second < 0.002f, "fades out by 3 sigma")
+        assertEquals(0.5, 0.5 * (1 - SkyMath.erf(0.0)), 1e-9)
+        assertEquals(0.8427, SkyMath.erf(1.0), 1e-4)
+    }
+
+    @Test
+    fun `easing curves are the CSS ones`() {
+        assertEquals(0.0, SkyMath.easeIn(0.0), 1e-9)
+        assertEquals(1.0, SkyMath.easeIn(1.0), 1e-6)
+        assertTrue(SkyMath.easeIn(0.5) < 0.5, "ease-in starts slow")
+    }
 }

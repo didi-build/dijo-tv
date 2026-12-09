@@ -119,6 +119,7 @@ def wx_through():
 
 ROOFS, PEAKS = [], []
 KF, STARS, CLOUDS = {}, [], []
+LAYOUT = {}   # the weather's own shapes, recorded for the app (written by DUMP); recording never changes a draw
 _uid = [0]
 def _name(p):
     _uid[0] += 1
@@ -143,8 +144,12 @@ def wx_sheet():
         x, y = R3.uniform(480, 1040), R3.uniform(40, 300)
         dark = i % 2 == 0
         rx = R3.uniform(90, 160)
-        s.append(f'<g style="{drift(x, rx + 60, R4.uniform(2, 8))}">'
-                 f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{rx:.0f}" ry="{R3.uniform(30, 55):.0f}" fill="{"#141826" if dark else "#FFFFFF"}" opacity="{(.28 if dark else .16):.2f}"/></g>')
+        speed = R4.uniform(2, 8)
+        anim = drift(x, rx + 60, speed)
+        ry = R3.uniform(30, 55)
+        LAYOUT.setdefault('masses', []).append(dict(cx=round(x), cy=round(y), rx=round(rx), ry=round(ry), dark=dark, speed=round(speed, 3)))
+        s.append(f'<g style="{anim}">'
+                 f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{rx:.0f}" ry="{ry:.0f}" fill="{"#141826" if dark else "#FFFFFF"}" opacity="{(.28 if dark else .16):.2f}"/></g>')
     s.append('</g></g>')
     return ''.join(s)
 
@@ -200,6 +205,8 @@ def wx_rain():
     s = [f'<g {kf("wx-rainvis", "opacity", [.85, 1, .85, .6])}>']
     for n, ln, wd, al, dur in WX['rain']:
         pts = [(R3.uniform(460, 1120 - dx), R3.uniform(0, Hh)) for _ in range(n)]
+        LAYOUT.setdefault('rain', []).append(dict(length=ln, width=wd, alpha=round(min(.85, al * 1.6), 2), seconds=dur,
+                                                  points=[[round(x), round(y)] for x, y in pts]))
         vx, vy = -_m.sin(th) * ln, _m.cos(th) * ln
         def items(ox, oy, pts=pts, vx=vx, vy=vy, wd=wd, al=al):
             return f'<g stroke="#CFDDF5" stroke-width="{wd}" stroke-linecap="round" opacity="{min(.85, al * 1.6):.2f}">' + ''.join(
@@ -219,7 +226,10 @@ def _flakes(spec, kind):
         sway = _name('sway')
         amp = 0 if kind == 'pellet' else 6 + r * 2
         CSS.append(f'@keyframes {sway}{{0%{{transform:translateX(-{amp:.0f}px)}}100%{{transform:translateX({amp:.0f}px)}}}}')
-        s.append(f'<g style="animation: {sway} {R3.uniform(3, 5.5):.1f}s ease-in-out infinite alternate">' + _tile(items, dx, Hh, _name(kind), dur) + '</g>')
+        sway_s = R3.uniform(3, 5.5)
+        LAYOUT.setdefault('snow' if kind == 'snow' else 'pellets', []).append(dict(
+            alpha=al, seconds=dur, sway=round(amp), swaySeconds=round(sway_s, 1), points=[[round(x), round(y), round(rr, 1)] for x, y, rr in pts]))
+        s.append(f'<g style="animation: {sway} {sway_s:.1f}s ease-in-out infinite alternate">' + _tile(items, dx, Hh, _name(kind), dur) + '</g>')
     return ''.join(s)
 def wx_snow():
     s = ''
@@ -244,6 +254,7 @@ def wx_mound():
             xa = x0 + seg * i; xb = xa + seg
             d += f'Q{xa + seg / 2:.1f} {415 - h * R3.uniform(.9, 1.35):.1f} {xb:.1f} {415 - h * R3.uniform(.55, .85):.1f} '
         d += f'L{x1} 415 Z'
+        LAYOUT.setdefault('mound', []).append(d)
         s.append(f'<path d="{d}" fill="#EEF2F8"/><path d="{d}" fill="none" stroke="#FFFFFF" stroke-width="1.2" opacity=".8"/>')
     s.append('</g>')
     return ''.join(s)
@@ -257,6 +268,7 @@ def wx_drops():
     for _ in range(n):
         x0, x1, y0, y1 = R3.choice(PANES)
         x, y, r = R3.uniform(x0 + 4, x1 - 4), R3.uniform(y0 + 4, y1 - 4), R3.uniform(1.2, 3.4)
+        LAYOUT.setdefault('drops', []).append([round(x, 1), round(y, 1), round(r, 1)])
         s.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{r:.1f}" ry="{r * 1.18:.1f}" fill="#DCE8FF" opacity=".22"/>'
                  f'<ellipse cx="{x:.1f}" cy="{y + r * .45:.1f}" rx="{r * .8:.1f}" ry="{r * .5:.1f}" fill="#0A1022" opacity=".22"/>'
                  f'<circle cx="{x - r * .35:.1f}" cy="{y - r * .4:.1f}" r="{max(.5, r * .3):.1f}" fill="#FFFFFF" opacity=".7"/>')
@@ -266,7 +278,9 @@ def wx_drops():
         x0, x1, y0, y1 = R3.choice(PANES[1::2])                       # tall lower panes
         x, y = R3.uniform(x0 + 8, x1 - 8), R3.uniform(y0 + 10, y0 + 90)
         dur = R3.uniform(5, 9)
-        s.append(f'<g style="animation: wx-trickle {dur:.1f}s ease-in {-R3.uniform(0, dur):.1f}s infinite">'
+        delay = -R3.uniform(0, dur)
+        LAYOUT.setdefault('trickles', []).append(dict(x=round(x, 1), y=round(y, 1), seconds=round(dur, 1), delay=round(delay, 1)))
+        s.append(f'<g style="animation: wx-trickle {dur:.1f}s ease-in {delay:.1f}s infinite">'
                  f'<rect x="{x - 1:.1f}" y="{y - 34:.1f}" width="2" height="34" rx="1" fill="url(#wx-trail)"/>'
                  f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="2.6" ry="3.2" fill="#DCE8FF" opacity=".45"/>'
                  f'<circle cx="{x - .9:.1f}" cy="{y - 1.1:.1f}" r=".9" fill="#FFFFFF" opacity=".85"/></g>')
