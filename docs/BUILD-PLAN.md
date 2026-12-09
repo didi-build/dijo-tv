@@ -175,8 +175,8 @@ The design is locked on the canvas: the anime cozy room (base), its time-of-day 
 **Next:**
 
 - **Theme music** (decided Dec 9, not started). One short clip per theme, built into the app, looped while that theme's Home shows. Lo-fi gets one; a future theme brings its own. Several clips per theme may come later, not now.
-  1. *The user picks the track* and confirms it may be used (royalty-free, Creative Commons or licensed). Claude does not pick or download music.
-  2. *Cut the loop:* about 15 s, cut on a bar so the end runs into the start without a bump, and compressed small (a lo-fi clip at a modest bitrate is a few hundred KB).
+  1. *Pick the track* — **done Dec 9**: **Still Life** by Holizna (CC0), chosen by the user from 13 CC0 tracks Claude gathered from Free Music Archive and OpenGameArt.
+  2. *Cut the loop* — **done Dec 9**: 4 bars, 12.55 s, crossfaded at the join, 152 KB OGG at `feature/home/src/main/assets/music/lofi.ogg`. Source, licence and how it was cut: `design/lofi/music/SOURCE.md`.
   3. *Play it:* how and when it plays (only on that theme's Home and with nothing else playing, the Settings switch and its default, volume, fade) is decided before building.
 - **Media player widget** (backlog): what is playing, on Home. Needs access to the TV's media sessions, so a research spike comes first. After theme music.
 - **Pixel-art Lo-fi** (backlog, only if needed): revisit only if the speed test on Kojo's TV shows Lo-fi struggling. A Dec 9 test showed that shrinking the current room does not give the look (it turns blurry and the dog is lost at 320 px wide), so it would mean new art made at a small size. Inspiration: an Instagram reel by shanef3d (a pixel-art bell in a forest pool). Before that, the cheaper fix is drawing the room's large layers at 720p.
