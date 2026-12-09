@@ -31,6 +31,9 @@ class LofiViewScreenshotTest {
     @Test fun night() = shot(PhaseMix.NIGHT)
     @Test fun nightCrescentMoon() = shot(PhaseMix.NIGHT, moon = MoonPhase(0.85))
     @Test fun dayCloudsHaveDrifted() = shot(PhaseMix.DAY, seconds = 40.0)
+
+    /** Mid-breath, with steam rising (2 s in: breath held, three wisps up). */
+    @Test fun duskBreathingAndSteam() = shot(PhaseMix.DUSK, seconds = 2.0)
     @Test fun duskIntoNight() = shot(PhaseMix(0f, 0f, 0.5f, 0.5f))
 
     // Weather, at the same moments as the design references (every weather animation at its start)

@@ -23,6 +23,9 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -66,7 +69,20 @@ fun LofiView(images: LofiImages, scene: LofiScene, seconds: () -> Double, modifi
             }
             val glass = canvasPx { drops(scene) }
             val back = offscreen(px) { plan.back.forEach { group(it, images, scale, grade) } }
-            val front = offscreen(px) { plan.front.forEach { group(it, images, scale, grade) } }
+            // The dog's head moves as he breathes: it is lifted out of the front image and drawn on its own.
+            val front = offscreen(px) {
+                plan.front.forEach { group(it, images, scale, grade) }
+                layer(images, RoomPlan.LayerDraw(HEAD, 1f), scale, blendMode = BlendMode.DstOut)
+            }
+            // DstIn only reaches the pixels the mask image covers, so the rest is clipped away first.
+            val head = offscreen(px) {
+                val box = images.manifest.layers.getValue(HEAD)
+                clipRect(box.x * scale, box.y * scale, (box.x + box.w) * scale, (box.y + box.h) * scale) {
+                    plan.front.forEach { group(it, images, scale, grade) }
+                    layer(images, RoomPlan.LayerDraw(HEAD, 1f), scale, blendMode = BlendMode.DstIn)
+                }
+            }
+            val steamFilter = ColorFilter.colorMatrix(ColorMatrix(scene.filter("tod-room").colorMatrix()))
             val light = offscreen(px, Color.Black) { plan.light.forEach { layer(images, it, scale, blendMode = BlendMode.Screen) } }
             onDrawBehind {
                 val t = seconds()
@@ -85,8 +101,12 @@ fun LofiView(images: LofiImages, scene: LofiScene, seconds: () -> Double, modifi
                     scale(scale, pivot = Offset.Zero) { trickles(scene, t) }
                 }
                 drawImage(back)
-                plan.body.forEach { layer(images, it, scale, colorFilter = grade) }
+                scale(scale, pivot = Offset.Zero) { steam(t, steamFilter) }
+                withTransform({ transform(composeMatrix(RoomMotion.body(t), scale)) }) {
+                    plan.body.forEach { layer(images, it, scale, colorFilter = grade) }
+                }
                 drawImage(front)
+                withTransform({ transform(composeMatrix(RoomMotion.head(t), scale)) }) { drawImage(head) }
                 plan.lamplit.forEach { layer(images, it, scale, blendMode = BlendMode.Overlay) }
                 drawImage(light, blendMode = BlendMode.Screen)
             }
@@ -95,6 +115,28 @@ fun LofiView(images: LofiImages, scene: LofiScene, seconds: () -> Double, modifi
 }
 
 private const val CANVAS_WIDTH = 1280f
+private const val HEAD = "headmask"
+
+/** A canvas-px transform as a matrix for screen px drawn at [scale]. */
+private fun composeMatrix(t: RoomMotion.Affine, scale: Float) = androidx.compose.ui.graphics.Matrix(floatArrayOf(
+    t.a, t.b, 0f, 0f,
+    t.c, t.d, 0f, 0f,
+    0f, 0f, 1f, 0f,
+    t.e * scale, t.f * scale, 0f, 1f,
+))
+
+private val WISP_PATHS = RoomMotion.WISPS.map { PathParser().parsePathString(RoomMotion.wispPath(it)).toPath() }
+
+/** Steam rising from the mug, in the room's light. */
+private fun DrawScope.steam(t: Double, filter: ColorFilter) {
+    RoomMotion.WISPS.forEachIndexed { i, wisp ->
+        val (move, alpha) = RoomMotion.wisp(wisp, t)
+        if (alpha <= 0f) return@forEachIndexed
+        withTransform({ transform(composeMatrix(move, 1f)) }) {
+            drawPath(WISP_PATHS[i], Color.White, alpha = alpha * 0.85f, style = Stroke(3f, cap = StrokeCap.Round), colorFilter = filter)
+        }
+    }
+}
 
 // ---------- sky (canvas px; the caller scales) ----------
 
