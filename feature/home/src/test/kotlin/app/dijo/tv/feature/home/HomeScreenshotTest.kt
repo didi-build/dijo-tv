@@ -110,7 +110,7 @@ class HomeScreenshotTest {
     /** Lo-fi in the morning, the dawn light still fading into day. */
     @Test fun lofiMorning() = snap(lofi, at = LocalDateTime.of(2026, 12, 6, 8, 40))
 
-    private val lofi = HomeUiState(WeatherNow(WeatherCondition.CLEAR_DAY, 2, "Sunny"), theme = HomeTheme.LOFI, place = LatLon(51.5, -0.13))
+    private val lofi = HomeUiState(WeatherNow(WeatherCondition.CLEAR_DAY, 2, "Sunny"), castName = "Living Room TV", theme = HomeTheme.LOFI, place = LatLon(51.5, -0.13))
 
     @get:Rule
     val utc = UtcTimeZone()

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dijo-tv, home, developer mode panel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; font-family: Manrope, system-ui, sans-serif; color: #F2F4F8; background: #0B0F1A">
+  <div aria-hidden="true" style="position: absolute; inset: 0">
+    <sc-if value="{{ homeDefault }}" hint-placeholder-val="{{ false }}"><dc-import name="Main" hint-size="1280px,720px"></dc-import></sc-if>
+    <sc-if value="{{ homeLofi }}" hint-placeholder-val="{{ true }}"><dc-import name="LofiTimeOfDay" hint-size="1280px,720px"></dc-import></sc-if>
+  </div>
+  <sc-if value="{{ homeDefault }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; top: 102px; right: 40px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: #C3CADB"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M2 12a9 9 0 0 1 9 9M2 16a5 5 0 0 1 5 5M2 20h.01" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>Living Room TV</div></sc-if>
+    <sc-if value="{{ showPanel }}" hint-placeholder-val="{{ true }}">
+    <div aria-label="Developer mode" style="position: absolute; top: 144px; right: 40px; width: 318px; box-sizing: border-box; padding: 12px 14px 13px 14px; border-radius: 12px; background: rgba(5,7,14,0.74); border: 1px solid rgba(255,255,255,0.10); font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px">
+        <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #7E879C">Developer mode</span>
+        <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: {{ speedColor }}"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{ speedColor }}"></span>{{ fps }}</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 92px 1fr; column-gap: 10px; row-gap: 1px">
+        <span style="display: contents"><span style="color: #8E97AC">Slowest frame</span><span style="color: #E6EAF3">{{ slowest }}</span></span>
+        <span style="display: contents"><span style="color: #8E97AC">Dropped</span><span style="color: #E6EAF3">{{ dropped }}</span></span>
+        <span style="display: contents"><span style="color: #8E97AC">Room redraw</span><span style="color: #E6EAF3">{{ redraw }}</span></span>
+        <span style="display: contents"><span style="color: #8E97AC">Memory</span><span style="color: #E6EAF3">{{ memory }}</span></span>
+        <span style="display: contents"><span style="color: #8E97AC">Light</span><span style="color: #E6EAF3">{{ light }}</span></span>
+        <span style="display: contents"><span style="color: #8E97AC">Weather</span><span style="color: #E6EAF3">{{ weather }}</span></span>
+        <span style="display: contents"><span style="color: #8E97AC">Location</span><span style="color: #E6EAF3">{{ location }}</span></span>
+        <span style="display: contents"><span style="color: #8E97AC">App</span><span style="color: #E6EAF3">{{ app }}</span></span>
+      </div>
+    </div>
+    </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Lo-fi","Default"],"default":"Lo-fi"},"speed":{"editor":"enum","options":["Smooth","Struggling"],"default":"Smooth"},"dev":{"editor":"enum","options":["On","Off"],"default":"On"},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const lofi = (this.props.theme ?? 'Lo-fi') === 'Lo-fi';
+    const smooth = (this.props.speed ?? 'Smooth') === 'Smooth';
+    return {
+      homeDefault: !lofi, homeLofi: lofi, showPanel: (this.props.dev ?? 'On') === 'On',
+      fps: smooth ? '60 fps' : '41 fps',
+      speedColor: smooth ? '#5BD6A5' : '#F2B24C',
+      slowest: smooth ? '22 ms' : '68 ms',
+      dropped: smooth ? '0 in the last 10 s' : '57 in the last 10 s',
+      redraw: lofi ? (smooth ? '96 ms · 2 min ago' : '310 ms · 1 min ago') : '–',
+      memory: lofi ? '71 MB (images 38 · caches 33)' : '24 MB',
+      light: lofi ? 'Dusk 70% · Night 30%' : '–',
+      weather: 'Light snow · 12 min old',
+      location: 'TV · High Park, Toronto',
+      app: '1.1.0 · Lo-fi theme'.replace('Lo-fi', lofi ? 'Lo-fi' : 'Default'),
+    };
+  }
+}
+</script>
+</body>
+</html>

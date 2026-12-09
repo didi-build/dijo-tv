@@ -34,9 +34,13 @@ import app.dijo.tv.core.designsystem.cdp
 import app.dijo.tv.core.designsystem.cssLineHeight
 import app.dijo.tv.core.designsystem.dijoText
 import kotlinx.coroutines.delay
+import app.dijo.tv.core.model.HomeTheme
 import java.time.LocalDateTime
 
-/** Clock and date on the left (weather effect behind), status and buttons on the right. */
+/**
+ * Clock and date on the left (weather effect behind, on the Default theme only: in Lo-fi the weather is
+ * in the room's window), status and buttons on the right.
+ */
 @Composable
 @Suppress("LongParameterList")
 internal fun HomeHeader(
@@ -61,7 +65,7 @@ internal fun HomeHeader(
         // The clock block sizes itself to its text. The weather effect is drawn behind it without
         // taking layout space (matchParentSize), so it can never squeeze or clip the date line.
         Box(Modifier.width(460.cdp)) {
-            state.weather?.let {
+            state.weather?.takeIf { state.theme == HomeTheme.DEFAULT }?.let {
                 Box(Modifier.matchParentSize()) {
                     WeatherEffect(
                         it.condition,
