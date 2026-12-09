@@ -1,6 +1,6 @@
 # dijo-tv build plan
 
-Last updated: 2026-12-08 (revision 3: Lo-fi theme added as M8). Deadline: 2026-12-25.
+Last updated: 2026-12-09 (revision 4: Settings theme design locked). Deadline: 2026-12-25.
 
 Sources of truth:
 
@@ -147,7 +147,10 @@ The design is locked on the canvas: the anime cozy room (base), its time-of-day 
 1. **Export the room images.** `design/lofi/export/build.sh` renders 30 layers from the design source into `feature/home/src/main/assets/lofi/` (1.1 MB of WebP plus `manifest.json`), then puts them back together and checks the result against the board (mean difference under 1.5 of 255 for every time of day). The room is split around the dog's body (back, body, front) so he can breathe; light the weather changes (window light, sun shadows, lamps, daylight wash) is kept in separate layers. *(Done Dec 8. Not carried over: the gentle sway of the curtains and plants, which would need many more layers. The dog's breathing, steam, clouds and weather all stay animated.)*
 2. **Scene logic** (pure Kotlin, unit tested): from the time, sunrise, sunset and weather code, work out how much of each time of day is showing, the sun's position, the moon phase and which of the 12 weather looks applies, with each look's settings from the manifest.
 3. **Draw the scene** in `:feature:home`: layers composed into a cached image that is redrawn only when the light changes, plus the live sky and moving parts. Screenshot tests against the canvas boards; smooth on the emulator.
-4. **Theme row in Settings,** saved on the TV with DataStore; remove the config's `theme` field and update ARCHITECTURE.md.
+4. **Theme row in Settings,** saved on the TV with DataStore; remove the config's `theme` field and update ARCHITECTURE.md. Design locked Dec 9 (canvas boards "Settings sheet · LOCKED Dec 9" and "Settings › Home screen theme · LOCKED Dec 9"; copies in `design/lofi/boards/SettingsTheme*.dc.html`):
+   - A full-width **Home screen theme** row between the Network card and the two tiles: a small preview of the theme in use, its name large, a one-line description, and a chevron.
+   - OK opens the **Home screen theme** page (like Network): one full-width row per theme with a large preview, name and description; the one in use has a check and a green "In use". OK switches at once, with no confirm, and Home changes live behind the sheet. Back returns to the theme row.
+   - The sheet order becomes: Network card, theme row, TV settings and About and help, Use this TV's location, update footer. Everything fits without scrolling.
 5. **Ship** with Default selected and the hidden speed readout; check on the TV at the next visit.
 
 ## How each task is run
