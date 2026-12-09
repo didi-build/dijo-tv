@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -38,8 +39,9 @@ class TvPreferencesTest {
     @Test fun `the picked theme survives a restart`() = runBlocking {
         val store = open()
         StoredTvPreferences(store).setTheme(HomeTheme.LOFI)
-        scopes.removeLast().cancel()
-        kotlinx.coroutines.delay(50)
+        // Close the first store, as a restart would (removeAt, not removeLast: CI runs Java 17).
+        scopes.removeAt(scopes.lastIndex).cancel()
+        delay(50)
         assertEquals(HomeTheme.LOFI, StoredTvPreferences(open()).theme.first())
     }
 
