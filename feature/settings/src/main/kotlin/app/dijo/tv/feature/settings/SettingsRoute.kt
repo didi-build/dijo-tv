@@ -64,7 +64,7 @@ class SettingsDependencies(
     val weatherLocation: WeatherLocation,
     /** The weather location in use (the TV's or the config's), for the Network page's weather row. */
     val weatherConfig: StateFlow<WeatherConfig>,
-    /** The home screen theme: shown on its row, picked on its page. */
+    /** The home screen theme (its row and page) and Developer mode (About and help). */
     val preferences: TvPreferences,
 )
 
@@ -93,6 +93,7 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
     val location by deps.weatherLocation.state.collectAsState()
     val weatherConfig by deps.weatherConfig.collectAsState()
     val theme by deps.preferences.theme.collectAsState(initial = HomeTheme.DEFAULT)
+    val developerMode by deps.preferences.developerMode.collectAsState(initial = false)
     val now = rememberMinuteInstant()
     val zone = ZoneId.systemDefault()
     val use24Hour = DateFormat.is24HourFormat(context)
@@ -246,6 +247,8 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
         Page.ABOUT -> AboutPage(
             version = deps.version,
             deviceLine = deps.deviceLine,
+            developerMode = developerMode,
+            onDeveloperMode = { scope.launch { deps.preferences.setDeveloperMode(!developerMode) } },
             onSwitchBack = { confirming = true },
             modifier = modifier,
             switchBack = switchBack,

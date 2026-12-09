@@ -35,18 +35,21 @@ import app.dijo.tv.core.designsystem.cdp
 import app.dijo.tv.core.designsystem.dijoText
 
 /**
- * Settings › About and help (canvas board "Settings › About and help"): the version, remote tips,
- * Switch back to Google TV, and the device line for support. Switch back, the only control, takes
- * focus ([switchBack]); Back is handled by the caller.
+ * Settings › About and help (canvas boards "Settings › About and help" and its Developer mode
+ * version): the version, remote tips, the Developer mode switch, Switch back to Google TV, and the
+ * device line for support. Switch back takes focus when the page opens ([switchBack]); Developer
+ * mode sits just above it. Back is handled by the caller.
  */
 @Composable
 fun AboutPage(
     version: String,
     deviceLine: String,
+    developerMode: Boolean,
+    onDeveloperMode: () -> Unit,
     onSwitchBack: () -> Unit,
     modifier: Modifier = Modifier,
     switchBack: FocusRequester = remember { FocusRequester() },
-    previewFocused: Boolean = false,
+    previewFocus: AboutFocus? = null,
 ) {
     SideSheet(modifier, spacing = 14.cdp, top = 30.cdp, bottom = 32.cdp) {
         BackHint()
@@ -74,8 +77,40 @@ fun AboutPage(
             Tip("Cast", "From your phone, same as before")
         }
         Spacer(Modifier.weight(1f))
-        SwitchBackButton(onSwitchBack, previewFocused, Modifier.focusRequester(switchBack))
+        DeveloperModeRow(developerMode, onDeveloperMode, previewFocus == AboutFocus.DEVELOPER_MODE)
+        SwitchBackButton(onSwitchBack, previewFocus == AboutFocus.SWITCH_BACK, Modifier.focusRequester(switchBack))
         Text(deviceLine, style = dijoText(DijoText.TileDetail), color = DijoColors.TextFaint)
+    }
+}
+
+/** Which About control a screenshot draws focused. */
+enum class AboutFocus { DEVELOPER_MODE, SWITCH_BACK }
+
+/** "Developer mode": a terminal icon, the title and what it does, and a switch. OK flips the switch. */
+@Composable
+private fun DeveloperModeRow(on: Boolean, onClick: () -> Unit, previewFocused: Boolean) {
+    val interaction = remember { MutableInteractionSource() }
+    val focused = interaction.collectIsFocusedAsState().value || previewFocused
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .settingsSurface(focused, 18.cdp, DijoColors.CardSurface, DijoColors.Hairline)
+            .clickable(interaction, indication = null, onClickLabel = if (on) "Turn off" else "Turn on", onClick = onClick)
+            .padding(horizontal = 20.cdp, vertical = 16.cdp),
+        horizontalArrangement = Arrangement.spacedBy(16.cdp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val color = if (focused) Color.White else DijoColors.TextOnSurface
+        Icon(DijoIcons.Terminal, contentDescription = null, tint = color, modifier = Modifier.size(26.cdp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.cdp)) {
+            Text("Developer mode", style = dijoText(DijoText.ActionTitle), color = color)
+            Text(
+                SettingsText.developerMode(on),
+                style = dijoText(DijoText.Caption),
+                color = if (focused) DijoColors.TextSecondary else DijoColors.TextMuted,
+            )
+        }
+        SwitchPill(on)
     }
 }
 

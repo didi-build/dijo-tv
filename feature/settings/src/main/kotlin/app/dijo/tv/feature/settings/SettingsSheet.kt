@@ -213,7 +213,7 @@ private fun LocationRow(on: Boolean, detail: String, onClick: () -> Unit, previe
 
 /** A 44 × 26 switch: green with the knob right when on, grey with it left when off. */
 @Composable
-private fun SwitchPill(on: Boolean) {
+internal fun SwitchPill(on: Boolean) {
     Box(
         Modifier
             .size(width = 44.cdp, height = 26.cdp)

@@ -1,5 +1,7 @@
 package app.dijo.tv.feature.settings
 
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.runtime.Composable
 import app.dijo.tv.data.weather.LatLon
 import app.dijo.tv.data.weather.LocationProblem
 import app.dijo.tv.data.weather.WeatherLocationState
@@ -125,13 +127,20 @@ class SettingsScreenshotTest {
 
     private val deviceLine = "BRAVIA K-55XR8B \u00B7 Android TV 14 \u00B7 device 4F2A"
 
-    @Test fun about() = backdrop {
-        AboutPage("1.0.0", deviceLine, onSwitchBack = {}, modifier = Modifier.align(Alignment.CenterEnd), previewFocused = true)
-    }
+    @Test fun about() = backdrop { About(developerMode = false, focus = AboutFocus.SWITCH_BACK) }
+
+    /** As the board locked Dec 9: switched on, focus on the switch. */
+    @Test fun aboutDeveloperModeOn() = backdrop { About(developerMode = true, focus = AboutFocus.DEVELOPER_MODE) }
+
+    @Composable
+    private fun BoxScope.About(developerMode: Boolean, focus: AboutFocus?) = AboutPage(
+        "1.0.0", deviceLine, developerMode, onDeveloperMode = {}, onSwitchBack = {},
+        modifier = Modifier.align(Alignment.CenterEnd), previewFocus = focus,
+    )
 
     /** Paparazzi can't draw a dialog window, so the backdrop and card are drawn in place. */
     @Test fun switchBackConfirm() = backdrop {
-        AboutPage("1.0.0", deviceLine, onSwitchBack = {}, modifier = Modifier.align(Alignment.CenterEnd))
+        About(developerMode = false, focus = null)
         DialogBackdrop(scrim = 0.6f) { SwitchBackDialog(onKeep = {}, onSwitchBack = {}, previewFocus = DialogFocus.FIRST) }
     }
 

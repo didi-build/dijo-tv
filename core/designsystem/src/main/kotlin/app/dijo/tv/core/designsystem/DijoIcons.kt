@@ -29,6 +29,7 @@ object DijoIcons {
         "M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0z",
         "M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01",
     )
+    val Terminal = stroke("terminal", 1.8f, "M4 19h16M7 15l3-3-3-3M12 15h5")
     val SwitchBack = stroke("switch_back", 1.8f, "M9 14l-5-5 5-5M4 9h11a5 5 0 0 1 0 10h-3")
     val Refresh = stroke("refresh", 1.8f, "M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5")
     val Download = stroke("download", 1.8f, "M12 3v12M7 10l5 5 5-5M5 21h14")

@@ -136,7 +136,7 @@ One Activity. The home screen is always underneath; drawers and sheets slide ove
 | Settings sheet | Gear icon (top right) | Network card, the Home screen theme row (the theme in use, with a preview), TV settings and About and help tiles, Use this TV's location, and the update footer (up to date, downloading, or ready to install). |
 | Settings › Home screen theme | Home screen theme row | One row per theme (Default, Lo-fi) with a preview; the one in use is checked. OK switches at once, and Home changes behind the sheet. |
 | Settings › Network | Network card | What depends on the network (Internet, Home screen setup, Updates, Weather) with status; Sync now / Try again; Wi-Fi settings. |
-| Settings › About and help | About and help tile | Version, remote tips, Switch back to Google TV, device line for support. |
+| Settings › About and help | About and help tile | Version, remote tips, the Developer mode switch (saved on the TV, off by default), Switch back to Google TV, device line for support. |
 | Switch back confirm | Switch back to Google TV | Dialog; Keep dijo-tv is focused by default. |
 | Come back | dijo-tv opened from Google TV's apps while Home capture is off | Two-step card that opens Accessibility settings. |
 
