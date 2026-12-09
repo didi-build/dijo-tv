@@ -16,3 +16,5 @@ WEATHER=heavysnow python3 -I weather.py boards/LofiPanorama.dc.html "$WORK/board
 node export/export.js "$WORK/boards" "$WORK/png"
 rm -rf "$OUT"
 python3 -I export/pack.py "$WORK/png" "$WORK/scene.json" "$OUT" --verify "$WORK/png/ref"
+# KEEP_REFS=<dir>: keep the reference renders (sky alone, whole scene), e.g. to compare the app against them
+if [ -n "${KEEP_REFS:-}" ]; then mkdir -p "$KEEP_REFS" && cp "$WORK"/png/ref/*.png "$KEEP_REFS"/; fi

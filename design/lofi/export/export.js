@@ -8,7 +8,7 @@
 //   back  = everything drawn before his body      body = his body alone      front = everything drawn after it
 //   lamplit = the arm lamp's warm light on the beanbag and dog (overlay-blended, evening and night)
 // Light that the weather turns up or down is kept out of the room images and exported on its own:
-//   sunshade = shadows cast by window light (pots, beanbag, dog)    tint = the beanbag's shaded side by day
+//   potshade = the pots' shadows from window light    sunshade = soft shadows under beanbag and dog    tint = the beanbag's shaded side by day
 //   sunlight = window light on the floor (screen-blended)            lamps, wash = lamp glows, daylight wash
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -17,7 +17,11 @@ const path = require('path');
 const [boardsDir, outDir] = process.argv.slice(2);
 const PHASES = { dawn: 0, day: 6, dusk: 12, night: 18 };
 
-const SUN_BACK = ['tod-pots-dawn', 'tod-pots-day', 'tod-pots-dusk', 'tod-bshadow-dawn', 'tod-bshadow-day', 'tod-dshadow-dawn', 'tod-dshadow-day'];
+// Sun shadows, split by how the weather weakens them: the pots' shadows fade with direct sun; the soft contact
+// shadows under the beanbag and dog keep at least 35% under grey skies (wx_vals in wx_block.py).
+const SUN_POTS = ['tod-pots-dawn', 'tod-pots-day', 'tod-pots-dusk'];
+const SUN_CONTACT = ['tod-bshadow-dawn', 'tod-bshadow-day', 'tod-dshadow-dawn', 'tod-dshadow-day'];
+const SUN_BACK = [...SUN_POTS, ...SUN_CONTACT];
 const SUN_TINT = ['tod-shade-dawn'];
 const SUN_LIGHT = ['tod-patch-dawn', 'tod-patch-day', 'tod-patch-dusk', 'tod-patch-night', 'tod-hi-win'];
 const byAnim = names => names.map(n => `[style*="animation-name:${n}"]`).join(',');
@@ -89,7 +93,8 @@ async function shot(browser, src, phaseAt, opts, file) {
     await shot(b, clear, at, { layers: ['room'], hide: sunHidden, hideUpToBody: true }, `front_${ph}.png`);
     // the arm lamp's warm light on the beanbag and dog: overlay-blended over everything, as on the board
     if (ph === 'dusk' || ph === 'night') await shot(b, clear, at, { layers: ['lamplit'] }, `lamplit_${ph}.png`);
-    if (ph !== 'night') await shot(b, clear, at, { layers: ['room'], show: byAnim(SUN_BACK) }, `sunshade_${ph}.png`);
+    if (ph !== 'night') await shot(b, clear, at, { layers: ['room'], show: byAnim(SUN_POTS) }, `potshade_${ph}.png`);
+    if (ph === 'dawn' || ph === 'day') await shot(b, clear, at, { layers: ['room'], show: byAnim(SUN_CONTACT) }, `sunshade_${ph}.png`);
     if (ph === 'dawn' || ph === 'day') await shot(b, clear, at, { layers: ['room'], show: byAnim(SUN_TINT) }, `tint_${ph}.png`);
     await shot(b, clear, at, { layers: ['light'], show: byAnim(SUN_LIGHT), black: true }, `sunlight_${ph}.png`);
     // references for pack.py --verify: the sky alone, and the whole scene (no clock, no tiles)

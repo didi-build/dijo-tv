@@ -52,8 +52,9 @@ def main():
             put(f'{part}_{ph}', load(png / f'{part}_{ph}.png'))
         if (png / f'lamplit_{ph}.png').exists():
             put(f'lamplit_{ph}', load(png / f'lamplit_{ph}.png'), 'overlay')
-        if (png / f'sunshade_{ph}.png').exists():
-            put(f'sunshade_{ph}', load(png / f'sunshade_{ph}.png'))
+        for shade in ('potshade', 'sunshade'):
+            if (png / f'{shade}_{ph}.png').exists():
+                put(f'{shade}_{ph}', load(png / f'{shade}_{ph}.png'))
         if (png / f'tint_{ph}.png').exists():
             put(f'tint_{ph}', load(png / f'tint_{ph}.png'))
         put(f'sunlight_{ph}', load(png / f'sunlight_{ph}.png'), 'screen', black=True)
@@ -104,7 +105,7 @@ def main():
                 b[..., :3] = 1 - (1 - b[..., :3]) * (1 - s)
                 out = Image.fromarray((b * 255).round().astype(np.uint8), 'RGBA')
             # the sun-shadow and tint images already carry their phase's keyframe opacity
-            over(f'back_{ph}'); over(f'sunshade_{ph}'); over(f'body_{ph}'); over(f'front_{ph}'); over(f'tint_{ph}')
+            over(f'back_{ph}'); over(f'potshade_{ph}'); over(f'sunshade_{ph}'); over(f'body_{ph}'); over(f'front_{ph}'); over(f'tint_{ph}')
             overlay(f'lamplit_{ph}')
             screen(f'sunlight_{ph}'); screen('lamps', kf('tod-lamps')); screen('wash', kf('tod-wash'))
             ref = load(verify / f'full_{ph}.png')

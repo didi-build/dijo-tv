@@ -12,7 +12,7 @@ class LofiManifestTest {
 
     @Test
     fun `every layer's image is in the assets and sits on the canvas`() {
-        assertEquals(29, manifest.layers.size)
+        assertEquals(31, manifest.layers.size)
         assertTrue(File(LofiTestData.assets, manifest.cloudSprite.file).isFile, "missing cloud sprite")
         for ((name, layer) in manifest.layers) {
             assertTrue(File(LofiTestData.assets, layer.file).isFile, "missing image for $name")
