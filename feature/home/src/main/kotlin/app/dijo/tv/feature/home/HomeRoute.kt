@@ -32,6 +32,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import app.dijo.tv.feature.home.dev.DevPanelState
+import app.dijo.tv.feature.home.dev.DevText
+import app.dijo.tv.feature.home.dev.devPanelState
+import app.dijo.tv.feature.home.dev.rememberDevReadout
+import java.time.Duration
 import java.time.ZoneId
 
 /** Where Home's data comes from and how it reaches the TV. Built once by the app. */
@@ -54,6 +59,12 @@ class HomeDependencies(
     val castName: StateFlow<String?>,
     /** Default or Lo-fi, as picked in Settings and saved on the TV. */
     val theme: Flow<HomeTheme>,
+    /** Developer mode (Settings › About and help): the panel of speed and memory numbers. */
+    val developerMode: Flow<Boolean>,
+    /** Whether the weather location is the TV's (Settings switch, found) rather than the config's. */
+    val weatherFromTv: Flow<Boolean>,
+    /** The app's version, for the Developer mode panel. */
+    val version: String,
 )
 
 /** An Edit favorites session in progress, plus what it needs to save correctly on Done. */
@@ -96,6 +107,10 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
     val castName by deps.castName.collectAsState()
     // Null until the saved choice is read (a moment at start): Home shows its plain background meanwhile.
     val theme by deps.theme.collectAsState(initial = null)
+    val developerMode by deps.developerMode.collectAsState(initial = false)
+    val weatherFromTv by deps.weatherFromTv.collectAsState(initial = false)
+    // Frames are timed only while Developer mode is on.
+    val readout = if (developerMode) rememberDevReadout() else null
     var editing by remember { mutableStateOf<Editing?>(null) }
     // Shown from Done until the store reports the saved list, so the row never flashes the old order.
     var justSaved by remember { mutableStateOf<List<FavoriteRef>?>(null) }
@@ -179,5 +194,15 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
         place = LatLon(weatherConfig.latitude, weatherConfig.longitude),
     )
     val settingsSheet: (@Composable () -> Unit)? = if (settingsOpen) ({ settings { settingsOpen = false } }) else null
-    HomeScreen(state = state, allApps = allApps, edit = edit, settings = settingsSheet, actions = actions)
+    val developer: (() -> DevPanelState)? = readout?.let { r ->
+        val fetchedAt = weatherState.reading?.fetchedAt
+        val age = fetchedAt?.let { maxOf(Duration.ZERO, Duration.between(it, minute.atZone(ZoneId.systemDefault()).toInstant())) }
+        val weatherLine = DevText.weather(shown?.weather?.label, age)
+        val locationLine = DevText.location(weatherFromTv, weatherConfig.label)
+        val appLine = DevText.app(deps.version, theme)
+        // Read inside the panel, so the readout changing each second redraws only the panel.
+        val rows: () -> DevPanelState = { devPanelState(r.value, weatherLine, locationLine, appLine) }
+        rows
+    }
+    HomeScreen(state = state, allApps = allApps, edit = edit, settings = settingsSheet, actions = actions, developer = developer)
 }

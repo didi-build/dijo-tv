@@ -1,0 +1,90 @@
+package app.dijo.tv.feature.home.dev
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.tv.material3.Text
+import app.dijo.tv.core.designsystem.DijoColors
+import app.dijo.tv.core.designsystem.DijoText
+import app.dijo.tv.core.designsystem.cdp
+import app.dijo.tv.core.designsystem.dijoText
+
+/** What the Developer mode panel shows, every row already worded. */
+data class DevPanelState(
+    /** "60 fps", or "–" before two frames were seen. */
+    val fps: String,
+    val smooth: Boolean,
+    val slowest: String,
+    val dropped: String,
+    val redraw: String,
+    val memory: String,
+    val light: String,
+    val weather: String,
+    val location: String,
+    val app: String,
+)
+
+/**
+ * Developer mode's panel on Home (canvas board "Home › Developer mode", locked Dec 9): a see-through
+ * card of numbers, top right under the cast name. [state] is read here only, so the panel updating
+ * every second redraws the panel and nothing else on Home.
+ */
+@Composable
+fun DevPanel(state: () -> DevPanelState, modifier: Modifier = Modifier) {
+    val s = state()
+    val shape = RoundedCornerShape(12.cdp)
+    Column(
+        modifier
+            .width(318.cdp)
+            .clip(shape)
+            .background(DijoColors.DevPanel)
+            .border(1.cdp, DijoColors.Hairline, shape)
+            .padding(start = 14.cdp, end = 14.cdp, top = 12.cdp, bottom = 13.cdp)
+            .semantics { contentDescription = "Developer mode" },
+    ) {
+        Row(Modifier.padding(bottom = 6.cdp), verticalAlignment = Alignment.CenterVertically) {
+            Text("DEVELOPER MODE", style = dijoText(DijoText.DevOverline), color = DijoColors.OverlineText, modifier = Modifier.weight(1f))
+            val speed = if (s.smooth) DijoColors.Online else DijoColors.Struggling
+            Box(Modifier.size(8.cdp).clip(CircleShape).background(speed))
+            Text(s.fps, style = numbers(DijoText.DevStatus), color = speed, modifier = Modifier.padding(start = 6.cdp))
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(1.cdp)) {
+            Line("Slowest frame", s.slowest)
+            Line("Dropped", s.dropped)
+            Line("Room redraw", s.redraw)
+            Line("Memory", s.memory)
+            Line("Light", s.light)
+            Line("Weather", s.weather)
+            Line("Location", s.location)
+            Line("App", s.app)
+        }
+    }
+}
+
+@Composable
+private fun Line(label: String, value: String) {
+    Row(Modifier.height(18.cdp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = numbers(DijoText.DevLine), color = DijoColors.DevLabel, modifier = Modifier.width(102.cdp))
+        Text(value, style = numbers(DijoText.DevLine), color = DijoColors.TextOnSurface, maxLines = 1)
+    }
+}
+
+/** Digits all the same width, so numbers that change every second don't jiggle. */
+@Composable
+private fun numbers(role: DijoText): TextStyle = dijoText(role).copy(fontFeatureSettings = "tnum")

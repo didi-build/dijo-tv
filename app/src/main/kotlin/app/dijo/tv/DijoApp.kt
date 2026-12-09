@@ -146,6 +146,9 @@ class DijoApp : Application() {
             updates = updates.status,
             castName = DeviceCastName(this).name,
             theme = preferences.theme,
+            developerMode = preferences.developerMode,
+            weatherFromTv = weatherLocation.state.map { it.useDevice && it.device != null },
+            version = BuildConfig.VERSION_NAME,
         )
     }
 

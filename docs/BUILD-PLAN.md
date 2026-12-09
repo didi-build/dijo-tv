@@ -168,7 +168,7 @@ The design is locked on the canvas: the anime cozy room (base), its time-of-day 
    - On, a small see-through panel in a corner of Home, over either theme: frame rate, slowest frame and dropped frames over the last 10 s; the last Lo-fi frame's draw time and memory in use; the time-of-day mix and weather look; app version, theme, weather age, and where the location comes from (TV or config; the neighbourhood name, never coordinates).
    - It changes nothing else. If Kojo switching it on becomes a problem, hide it better then.
    - Design locked Dec 9 (`design/lofi/boards/SettingsAboutDev`, `HomeDevPanel`): the switch sits above Switch back; the panel sits top right, below the cast name.
-   - Built in three pieces: (1) the switch, saved on the TV — **done**; (2) the panel on Home; (3) the Lo-fi numbers (draw time, memory, light mix).
+   - Built in three pieces: (1) the switch, saved on the TV — **done**; (2) the panel on Home (frames over 10 s, memory, weather age, location source, app and theme) — **done**; (3) the Lo-fi numbers (draw time, memory, light mix).
    - Done alongside: on Lo-fi the clock has no weather animation, since the window shows the weather.
 
 ## How each task is run

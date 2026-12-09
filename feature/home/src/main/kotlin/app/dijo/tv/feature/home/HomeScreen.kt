@@ -30,6 +30,8 @@ import app.dijo.tv.core.designsystem.DijoMetrics
 import app.dijo.tv.core.designsystem.EaseInOut
 import app.dijo.tv.core.designsystem.cdp
 import app.dijo.tv.core.model.HomeTheme
+import app.dijo.tv.feature.home.dev.DevPanel
+import app.dijo.tv.feature.home.dev.DevPanelState
 import app.dijo.tv.feature.home.lofi.LofiBackground
 import java.time.LocalDateTime
 
@@ -40,6 +42,7 @@ private const val SHEET_MS = 220
  * The home screen. Stateless: everything comes from [state], [allApps] (null while the drawer is
  * closed), [edit] (null outside Edit favorites) and [settings] (the Settings sheet, null while closed;
  * it comes from `:feature:settings` through the app), and every action goes out through [actions].
+ * [developer] is the Developer mode panel's contents, null while Developer mode is off.
  * [now], [use24Hour], [timeSeconds] and [previewFocus] are set only by screenshot tests; the app leaves them null.
  */
 @Composable
@@ -51,6 +54,7 @@ fun HomeScreen(
     edit: EditUiState? = null,
     settings: (@Composable () -> Unit)? = null,
     actions: HomeActions = HomeActions(),
+    developer: (() -> DevPanelState)? = null,
     now: LocalDateTime? = null,
     use24Hour: Boolean? = null,
     timeSeconds: Float? = null,
@@ -103,6 +107,9 @@ fun HomeScreen(
                 modifier = Modifier.align(Alignment.BottomStart).padding(bottom = DijoMetrics.FAVORITES_BOTTOM.cdp),
             )
         }
+
+        // Over Home, in every mode, but under the scrim and sheets, as on the board.
+        developer?.let { DevPanel(it, Modifier.align(Alignment.TopEnd).padding(top = 144.cdp, end = 40.cdp)) }
 
         AnimatedVisibility(sheetOpen, enter = fadeIn(tween(SHEET_MS)), exit = fadeOut(tween(SHEET_MS))) {
             Box(Modifier.fillMaxSize().background(DijoColors.Scrim))

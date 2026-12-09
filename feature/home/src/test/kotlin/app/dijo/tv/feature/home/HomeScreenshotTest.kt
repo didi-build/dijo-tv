@@ -13,6 +13,7 @@ import app.dijo.tv.system.tv.TvApp
 import app.dijo.tv.core.model.WeatherCondition
 import app.dijo.tv.core.model.WeatherNow
 import app.dijo.tv.core.model.HomeTheme
+import app.dijo.tv.feature.home.dev.DevPanelState
 import app.dijo.tv.feature.home.lofi.LatLon
 import org.junit.Rule
 import org.junit.Test
@@ -40,6 +41,7 @@ class HomeScreenshotTest {
         allApps: AllAppsUiState? = null,
         edit: EditUiState? = null,
         at: LocalDateTime = now,
+        developer: DevPanelState? = null,
     ) = paparazzi.snapshot {
         val withRow = if (state.favorites.isEmpty()) state.copy(favorites = CanvasFavorites) else state
         DijoTheme {
@@ -51,6 +53,7 @@ class HomeScreenshotTest {
                 use24Hour = false,
                 timeSeconds = timeSeconds,
                 previewFocus = focus,
+                developer = developer?.let { d -> { d } },
             )
         }
     }
@@ -109,6 +112,24 @@ class HomeScreenshotTest {
 
     /** Lo-fi in the morning, the dawn light still fading into day. */
     @Test fun lofiMorning() = snap(lofi, at = LocalDateTime.of(2026, 12, 6, 8, 40))
+
+    /** Developer mode over Lo-fi, as the board locked Dec 9 ("Smooth"). */
+    @Test fun lofiDeveloperMode() = snap(lofi, developer = boardSmooth)
+
+    /** Developer mode over Default with frames dropping, as the board's "Struggling". */
+    @Test fun developerModeStruggling() = snap(
+        snow,
+        developer = boardSmooth.copy(
+            fps = "41 fps", smooth = false, slowest = "68 ms", dropped = "57 in the last 10 s",
+            redraw = "\u2013", memory = "24 MB", light = "\u2013", app = "1.1.0 \u00B7 Default theme",
+        ),
+    )
+
+    private val boardSmooth = DevPanelState(
+        fps = "60 fps", smooth = true, slowest = "22 ms", dropped = "0 in the last 10 s",
+        redraw = "96 ms \u00B7 2 min ago", memory = "71 MB (images 38 \u00B7 caches 33)", light = "Dusk 70% \u00B7 Night 30%",
+        weather = "Light snow \u00B7 12 min old", location = "TV \u00B7 High Park, Toronto", app = "1.1.0 \u00B7 Lo-fi theme",
+    )
 
     private val lofi = HomeUiState(WeatherNow(WeatherCondition.CLEAR_DAY, 2, "Sunny"), castName = "Living Room TV", theme = HomeTheme.LOFI, place = LatLon(51.5, -0.13))
 

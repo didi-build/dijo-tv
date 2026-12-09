@@ -130,7 +130,7 @@ One Activity. The home screen is always underneath; drawers and sheets slide ove
 
 | Screen | How it opens | What it shows |
 |---|---|---|
-| Home | Home button, or app start | Clock with weather effect, date and weather text, top-right Offline pill (only when offline), All apps and Settings icons, favorites row fixed to the bottom. The Settings icon carries a pulsing blue dot when an update is ready. |
+| Home | Home button, or app start | Clock (with a weather effect on the Default theme), date and weather text, top-right Offline pill (only when offline), All apps and Settings icons, favorites row fixed to the bottom. The Settings icon carries a pulsing blue dot when an update is ready. With Developer mode on, a see-through panel of numbers sits top right under the cast name (frame rate over 10 s, memory, weather age, location source and place name, app version and theme). |
 | Edit favorites | Hold OK on a favorite | Favorites jiggle. OK picks up and drops, ◀ ▶ moves, ▲ selects remove, an "Add favorite" tile at the end. Back finishes. |
 | All apps drawer | Grid icon (top right) | Right-hand sheet: Recent, All apps (A–Z grid), Inputs. Hold OK on any app or input to add it to or remove it from favorites. |
 | Settings sheet | Gear icon (top right) | Network card, the Home screen theme row (the theme in use, with a preview), TV settings and About and help tiles, Use this TV's location, and the update footer (up to date, downloading, or ready to install). |
