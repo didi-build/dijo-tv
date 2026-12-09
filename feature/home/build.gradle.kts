@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.dijo.android.library)
     alias(libs.plugins.dijo.android.compose)
     alias(libs.plugins.paparazzi)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 // Home screen, All apps drawer, Edit favorites mode, offline state.
@@ -15,5 +16,6 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:network"))
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.activity.compose)
 }

@@ -1,0 +1,4220 @@
+{
+ "clear": {
+  "tod-pots-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.6,
+    0,
+    0,
+    0
+   ]
+  },
+  "tod-pots-day": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.5,
+    0,
+    0
+   ]
+  },
+  "tod-pots-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.55,
+    0
+   ]
+  },
+  "tod-pots-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.65
+   ]
+  },
+  "tod-op-dawn": {
+   "prop": "opacity",
+   "values": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  "tod-op-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  "tod-op-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "tod-stars": {
+   "prop": "opacity",
+   "values": [
+    0.25,
+    0,
+    0.15,
+    1
+   ]
+  },
+  "tod-moon": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "tod-sun": {
+   "prop": "transform",
+   "values": [
+    "translate(600px,330px)",
+    "translate(1000px,60px)",
+    "translate(975px,322px)",
+    "translate(975px,480px)"
+   ]
+  },
+  "tod-sunwarm": {
+   "prop": "opacity",
+   "values": [
+    0.7,
+    0,
+    0.85,
+    0
+   ]
+  },
+  "tod-sundisc": {
+   "prop": "opacity",
+   "values": [
+    0.55,
+    0,
+    0.75,
+    0
+   ]
+  },
+  "tod-clouds": {
+   "prop": "filter",
+   "values": [
+    "brightness(1.000) sepia(.55) saturate(2.400) hue-rotate(-28deg)",
+    "brightness(1.000) sepia(0) saturate(1.000) hue-rotate(0deg)",
+    "brightness(0.920) sepia(.8) saturate(3.200) hue-rotate(-38deg)",
+    "brightness(0.320) sepia(0) saturate(0.600) hue-rotate(0deg)"
+   ]
+  },
+  "tod-roofs": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.780) sepia(.35) saturate(1.300)",
+    "brightness(1.000) sepia(0) saturate(1.000)",
+    "brightness(0.620) sepia(.55) saturate(1.600)",
+    "brightness(0.280) sepia(0) saturate(0.800)"
+   ]
+  },
+  "tod-citylights": {
+   "prop": "opacity",
+   "values": [
+    0.25,
+    0,
+    0.6,
+    1
+   ]
+  },
+  "tod-bshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.55,
+    0,
+    0,
+    0
+   ]
+  },
+  "tod-bshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.42,
+    0,
+    0
+   ]
+  },
+  "tod-bshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.45,
+    0
+   ]
+  },
+  "tod-bshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.6
+   ]
+  },
+  "tod-dshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.62,
+    0,
+    0,
+    0
+   ]
+  },
+  "tod-dshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.4,
+    0,
+    0
+   ]
+  },
+  "tod-dshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.5,
+    0
+   ]
+  },
+  "tod-dshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.7
+   ]
+  },
+  "tod-shade-dawn": {
+   "prop": "opacity",
+   "values": [
+    1,
+    0.45,
+    0,
+    0
+   ]
+  },
+  "tod-shade-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.7,
+    1
+   ]
+  },
+  "tod-patch-dawn": {
+   "prop": "opacity",
+   "values": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  "tod-patch-day": {
+   "prop": "opacity",
+   "values": [
+    0,
+    1,
+    0,
+    0
+   ]
+  },
+  "tod-patch-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  "tod-patch-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "tod-wash": {
+   "prop": "opacity",
+   "values": [
+    0.2,
+    1,
+    0.15,
+    0
+   ]
+  },
+  "tod-hi-win": {
+   "prop": "opacity",
+   "values": [
+    1,
+    0.5,
+    0,
+    0
+   ]
+  },
+  "tod-hi-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.7,
+    1
+   ]
+  },
+  "tod-lamps": {
+   "prop": "opacity",
+   "values": [
+    0.5,
+    0,
+    0.7,
+    1
+   ]
+  },
+  "tod-room": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.800) sepia(.28) saturate(1.150) hue-rotate(-12deg)",
+    "brightness(1.220) sepia(0) saturate(1.080) hue-rotate(0deg)",
+    "brightness(0.720) sepia(.4) saturate(1.250) hue-rotate(-18deg)",
+    "brightness(0.460) sepia(0) saturate(0.750) hue-rotate(0deg)"
+   ]
+  }
+ },
+ "partly": {
+  "tod-pots-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.44999999999999996,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.375,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.41250000000000003,
+    0.0
+   ]
+  },
+  "tod-pots-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.65
+   ]
+  },
+  "tod-op-dawn": {
+   "prop": "opacity",
+   "values": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  "tod-op-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  "tod-op-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "tod-stars": {
+   "prop": "opacity",
+   "values": [
+    0.225,
+    0.0,
+    0.135,
+    0.9
+   ]
+  },
+  "tod-moon": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.9
+   ]
+  },
+  "tod-sun": {
+   "prop": "transform",
+   "values": [
+    "translate(600px,330px)",
+    "translate(1000px,60px)",
+    "translate(975px,322px)",
+    "translate(975px,480px)"
+   ]
+  },
+  "tod-sunwarm": {
+   "prop": "opacity",
+   "values": [
+    0.7,
+    0,
+    0.85,
+    0
+   ]
+  },
+  "tod-sundisc": {
+   "prop": "opacity",
+   "values": [
+    0.55,
+    0,
+    0.75,
+    0
+   ]
+  },
+  "tod-clouds": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.970) sepia(.55) saturate(2.232) hue-rotate(-28deg)",
+    "brightness(0.970) sepia(0) saturate(0.930) hue-rotate(0deg)",
+    "brightness(0.892) sepia(.8) saturate(2.976) hue-rotate(-38deg)",
+    "brightness(0.310) sepia(0) saturate(0.558) hue-rotate(0deg)"
+   ]
+  },
+  "tod-roofs": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.757) sepia(.35) saturate(1.196)",
+    "brightness(0.970) sepia(0) saturate(0.920)",
+    "brightness(0.601) sepia(.55) saturate(1.472)",
+    "brightness(0.272) sepia(0) saturate(0.736)"
+   ]
+  },
+  "tod-citylights": {
+   "prop": "opacity",
+   "values": [
+    0.25,
+    0,
+    0.6,
+    1
+   ]
+  },
+  "tod-bshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.41250000000000003,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.315,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.45,
+    0
+   ]
+  },
+  "tod-bshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.6
+   ]
+  },
+  "tod-dshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.46499999999999997,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.30000000000000004,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.5,
+    0
+   ]
+  },
+  "tod-dshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.7
+   ]
+  },
+  "tod-shade-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.75,
+    0.3375,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-shade-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.7,
+    1
+   ]
+  },
+  "tod-patch-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.75,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.75,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.75,
+    0.0
+   ]
+  },
+  "tod-patch-night": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.9
+   ]
+  },
+  "tod-wash": {
+   "prop": "opacity",
+   "values": [
+    0.19,
+    0.95,
+    0.1425,
+    0.0
+   ]
+  },
+  "tod-hi-win": {
+   "prop": "opacity",
+   "values": [
+    0.75,
+    0.375,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-hi-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.7,
+    1
+   ]
+  },
+  "tod-lamps": {
+   "prop": "opacity",
+   "values": [
+    0.5,
+    0,
+    0.7,
+    1
+   ]
+  },
+  "tod-room": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.788) sepia(.28) saturate(1.115) hue-rotate(-12deg)",
+    "brightness(1.191) sepia(0) saturate(1.048) hue-rotate(0deg)",
+    "brightness(0.709) sepia(.4) saturate(1.212) hue-rotate(-18deg)",
+    "brightness(0.457) sepia(0) saturate(0.728) hue-rotate(0deg)"
+   ]
+  }
+ },
+ "cloudy": {
+  "tod-pots-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.18,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.15,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.165,
+    0.0
+   ]
+  },
+  "tod-pots-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.65
+   ]
+  },
+  "tod-op-dawn": {
+   "prop": "opacity",
+   "values": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  "tod-op-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  "tod-op-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "tod-stars": {
+   "prop": "opacity",
+   "values": [
+    0.075,
+    0.0,
+    0.045,
+    0.3
+   ]
+  },
+  "tod-moon": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.3
+   ]
+  },
+  "tod-sun": {
+   "prop": "transform",
+   "values": [
+    "translate(600px,330px)",
+    "translate(1000px,60px)",
+    "translate(975px,322px)",
+    "translate(975px,480px)"
+   ]
+  },
+  "tod-sunwarm": {
+   "prop": "opacity",
+   "values": [
+    0.7,
+    0,
+    0.85,
+    0
+   ]
+  },
+  "tod-sundisc": {
+   "prop": "opacity",
+   "values": [
+    0.55,
+    0,
+    0.75,
+    0
+   ]
+  },
+  "tod-clouds": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.850) sepia(.55) saturate(1.560) hue-rotate(-28deg)",
+    "brightness(0.850) sepia(0) saturate(0.650) hue-rotate(0deg)",
+    "brightness(0.782) sepia(.8) saturate(2.080) hue-rotate(-38deg)",
+    "brightness(0.272) sepia(0) saturate(0.390) hue-rotate(0deg)"
+   ]
+  },
+  "wx-sheet": {
+   "prop": "fill",
+   "values": [
+    "#8F899A",
+    "#A6AFBC",
+    "#867784",
+    "#1A2034"
+   ]
+  },
+  "wx-masses": {
+   "prop": "opacity",
+   "values": [
+    1,
+    1,
+    1,
+    0.45
+   ]
+  },
+  "wx-thru-warm": {
+   "prop": "opacity",
+   "values": [
+    0.6,
+    0,
+    0.7,
+    0
+   ]
+  },
+  "wx-moonthru": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.75
+   ]
+  },
+  "tod-roofs": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.663) sepia(.35) saturate(0.780)",
+    "brightness(0.850) sepia(0) saturate(0.600)",
+    "brightness(0.527) sepia(.55) saturate(0.960)",
+    "brightness(0.238) sepia(0) saturate(0.480)"
+   ]
+  },
+  "tod-citylights": {
+   "prop": "opacity",
+   "values": [
+    0.25,
+    0,
+    0.6,
+    1
+   ]
+  },
+  "tod-bshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.1925,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.147,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.45,
+    0
+   ]
+  },
+  "tod-bshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.6
+   ]
+  },
+  "tod-dshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.217,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.13999999999999999,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.5,
+    0
+   ]
+  },
+  "tod-dshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.7
+   ]
+  },
+  "tod-shade-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.3,
+    0.135,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-shade-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.105,
+    0.7,
+    1
+   ]
+  },
+  "tod-patch-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.3,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.3,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.3,
+    0.0
+   ]
+  },
+  "tod-patch-night": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.3
+   ]
+  },
+  "tod-wash": {
+   "prop": "opacity",
+   "values": [
+    0.13999999999999999,
+    0.7,
+    0.105,
+    0.0
+   ]
+  },
+  "tod-hi-win": {
+   "prop": "opacity",
+   "values": [
+    0.3,
+    0.15,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-hi-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.15,
+    0.7,
+    1
+   ]
+  },
+  "tod-lamps": {
+   "prop": "opacity",
+   "values": [
+    0.65,
+    0.3,
+    0.8,
+    1
+   ]
+  },
+  "tod-room": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.740) sepia(.28) saturate(0.977) hue-rotate(-12deg)",
+    "brightness(1.074) sepia(0) saturate(0.918) hue-rotate(0deg)",
+    "brightness(0.666) sepia(.4) saturate(1.062) hue-rotate(-18deg)",
+    "brightness(0.446) sepia(0) saturate(0.637) hue-rotate(0deg)"
+   ]
+  }
+ },
+ "fog": {
+  "tod-pots-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.18,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.15,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.165,
+    0.0
+   ]
+  },
+  "tod-pots-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.65
+   ]
+  },
+  "tod-op-dawn": {
+   "prop": "opacity",
+   "values": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  "tod-op-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  "tod-op-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "tod-stars": {
+   "prop": "opacity",
+   "values": [
+    0.1,
+    0.0,
+    0.06,
+    0.4
+   ]
+  },
+  "tod-moon": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.4
+   ]
+  },
+  "tod-sun": {
+   "prop": "transform",
+   "values": [
+    "translate(600px,330px)",
+    "translate(1000px,60px)",
+    "translate(975px,322px)",
+    "translate(975px,480px)"
+   ]
+  },
+  "tod-sunwarm": {
+   "prop": "opacity",
+   "values": [
+    0.7,
+    0,
+    0.85,
+    0
+   ]
+  },
+  "tod-sundisc": {
+   "prop": "opacity",
+   "values": [
+    0.55,
+    0,
+    0.75,
+    0
+   ]
+  },
+  "tod-clouds": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.865) sepia(.55) saturate(1.644) hue-rotate(-28deg)",
+    "brightness(0.865) sepia(0) saturate(0.685) hue-rotate(0deg)",
+    "brightness(0.796) sepia(.8) saturate(2.192) hue-rotate(-38deg)",
+    "brightness(0.277) sepia(0) saturate(0.411) hue-rotate(0deg)"
+   ]
+  },
+  "wx-sheet": {
+   "prop": "fill",
+   "values": [
+    "#A9A1B0",
+    "#C9CFD8",
+    "#9F909A",
+    "#232A40"
+   ]
+  },
+  "wx-masses": {
+   "prop": "opacity",
+   "values": [
+    1,
+    1,
+    1,
+    0.45
+   ]
+  },
+  "wx-thru-warm": {
+   "prop": "opacity",
+   "values": [
+    0.6,
+    0,
+    0.7,
+    0
+   ]
+  },
+  "wx-moonthru": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.7
+   ]
+  },
+  "tod-roofs": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.675) sepia(.35) saturate(0.832)",
+    "brightness(0.865) sepia(0) saturate(0.640)",
+    "brightness(0.536) sepia(.55) saturate(1.024)",
+    "brightness(0.242) sepia(0) saturate(0.512)"
+   ]
+  },
+  "tod-citylights": {
+   "prop": "opacity",
+   "values": [
+    0.1125,
+    0.0,
+    0.27,
+    0.45
+   ]
+  },
+  "wx-fogtone": {
+   "prop": "fill",
+   "values": [
+    "#BDB2BA",
+    "#D6DBE2",
+    "#B6A6AB",
+    "#2E354C"
+   ]
+  },
+  "tod-bshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.1925,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.147,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.45,
+    0
+   ]
+  },
+  "tod-bshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.6
+   ]
+  },
+  "tod-dshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.217,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.13999999999999999,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.5,
+    0
+   ]
+  },
+  "tod-dshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.7
+   ]
+  },
+  "tod-shade-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.3,
+    0.135,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-shade-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.12249999999999998,
+    0.7,
+    1
+   ]
+  },
+  "tod-patch-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.3,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.3,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.3,
+    0.0
+   ]
+  },
+  "tod-patch-night": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.4
+   ]
+  },
+  "tod-wash": {
+   "prop": "opacity",
+   "values": [
+    0.15000000000000002,
+    0.75,
+    0.11249999999999999,
+    0.0
+   ]
+  },
+  "tod-hi-win": {
+   "prop": "opacity",
+   "values": [
+    0.3,
+    0.15,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-hi-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.175,
+    0.7,
+    1
+   ]
+  },
+  "tod-lamps": {
+   "prop": "opacity",
+   "values": [
+    0.7,
+    0.35,
+    0.85,
+    1
+   ]
+  },
+  "tod-room": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.746) sepia(.28) saturate(0.995) hue-rotate(-12deg)",
+    "brightness(1.088) sepia(0) saturate(0.934) hue-rotate(0deg)",
+    "brightness(0.671) sepia(.4) saturate(1.081) hue-rotate(-18deg)",
+    "brightness(0.448) sepia(0) saturate(0.649) hue-rotate(0deg)"
+   ]
+  }
+ },
+ "drizzle": {
+  "tod-pots-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.168,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.14,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.15400000000000003,
+    0.0
+   ]
+  },
+  "tod-pots-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.65
+   ]
+  },
+  "tod-op-dawn": {
+   "prop": "opacity",
+   "values": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  "tod-op-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  "tod-op-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "tod-stars": {
+   "prop": "opacity",
+   "values": [
+    0.075,
+    0.0,
+    0.045,
+    0.3
+   ]
+  },
+  "tod-moon": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.3
+   ]
+  },
+  "tod-sun": {
+   "prop": "transform",
+   "values": [
+    "translate(600px,330px)",
+    "translate(1000px,60px)",
+    "translate(975px,322px)",
+    "translate(975px,480px)"
+   ]
+  },
+  "tod-sunwarm": {
+   "prop": "opacity",
+   "values": [
+    0.7,
+    0,
+    0.85,
+    0
+   ]
+  },
+  "tod-sundisc": {
+   "prop": "opacity",
+   "values": [
+    0.55,
+    0,
+    0.75,
+    0
+   ]
+  },
+  "tod-clouds": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.835) sepia(.55) saturate(1.476) hue-rotate(-28deg)",
+    "brightness(0.835) sepia(0) saturate(0.615) hue-rotate(0deg)",
+    "brightness(0.768) sepia(.8) saturate(1.968) hue-rotate(-38deg)",
+    "brightness(0.267) sepia(0) saturate(0.369) hue-rotate(0deg)"
+   ]
+  },
+  "wx-sheet": {
+   "prop": "fill",
+   "values": [
+    "#8F899A",
+    "#A6AFBC",
+    "#867784",
+    "#1A2034"
+   ]
+  },
+  "wx-masses": {
+   "prop": "opacity",
+   "values": [
+    1,
+    1,
+    1,
+    0.45
+   ]
+  },
+  "wx-thru-warm": {
+   "prop": "opacity",
+   "values": [
+    0.6,
+    0,
+    0.7,
+    0
+   ]
+  },
+  "wx-moonthru": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.7
+   ]
+  },
+  "tod-roofs": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.651) sepia(.35) saturate(0.728)",
+    "brightness(0.835) sepia(0) saturate(0.560)",
+    "brightness(0.518) sepia(.55) saturate(0.896)",
+    "brightness(0.234) sepia(0) saturate(0.448)"
+   ]
+  },
+  "tod-citylights": {
+   "prop": "opacity",
+   "values": [
+    0.25,
+    0,
+    0.6,
+    1
+   ]
+  },
+  "wx-rainvis": {
+   "prop": "opacity",
+   "values": [
+    0.85,
+    1,
+    0.85,
+    0.6
+   ]
+  },
+  "wx-dropvis": {
+   "prop": "opacity",
+   "values": [
+    0.85,
+    1,
+    0.85,
+    0.55
+   ]
+  },
+  "tod-bshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.1925,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.147,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.45,
+    0
+   ]
+  },
+  "tod-bshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.6
+   ]
+  },
+  "tod-dshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.217,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.13999999999999999,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.5,
+    0
+   ]
+  },
+  "tod-dshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.7
+   ]
+  },
+  "tod-shade-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.28,
+    0.12600000000000003,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-shade-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.175,
+    0.7,
+    1
+   ]
+  },
+  "tod-patch-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.28,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.28,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.28,
+    0.0
+   ]
+  },
+  "tod-patch-night": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.3
+   ]
+  },
+  "tod-wash": {
+   "prop": "opacity",
+   "values": [
+    0.13,
+    0.65,
+    0.0975,
+    0.0
+   ]
+  },
+  "tod-hi-win": {
+   "prop": "opacity",
+   "values": [
+    0.28,
+    0.14,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-hi-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.25,
+    0.7,
+    1
+   ]
+  },
+  "tod-lamps": {
+   "prop": "opacity",
+   "values": [
+    0.8,
+    0.5,
+    0.9,
+    1
+   ]
+  },
+  "tod-room": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.734) sepia(.28) saturate(0.960) hue-rotate(-12deg)",
+    "brightness(1.059) sepia(0) saturate(0.902) hue-rotate(0deg)",
+    "brightness(0.661) sepia(.4) saturate(1.044) hue-rotate(-18deg)",
+    "brightness(0.445) sepia(0) saturate(0.626) hue-rotate(0deg)"
+   ]
+  }
+ },
+ "rain": {
+  "tod-pots-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.12,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.11000000000000001,
+    0.0
+   ]
+  },
+  "tod-pots-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.65
+   ]
+  },
+  "tod-op-dawn": {
+   "prop": "opacity",
+   "values": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  "tod-op-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  "tod-op-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "tod-stars": {
+   "prop": "opacity",
+   "values": [
+    0.05,
+    0.0,
+    0.03,
+    0.2
+   ]
+  },
+  "tod-moon": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.2
+   ]
+  },
+  "tod-sun": {
+   "prop": "transform",
+   "values": [
+    "translate(600px,330px)",
+    "translate(1000px,60px)",
+    "translate(975px,322px)",
+    "translate(975px,480px)"
+   ]
+  },
+  "tod-sunwarm": {
+   "prop": "opacity",
+   "values": [
+    0.7,
+    0,
+    0.85,
+    0
+   ]
+  },
+  "tod-sundisc": {
+   "prop": "opacity",
+   "values": [
+    0.55,
+    0,
+    0.75,
+    0
+   ]
+  },
+  "tod-clouds": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.775) sepia(.55) saturate(1.140) hue-rotate(-28deg)",
+    "brightness(0.775) sepia(0) saturate(0.475) hue-rotate(0deg)",
+    "brightness(0.713) sepia(.8) saturate(1.520) hue-rotate(-38deg)",
+    "brightness(0.248) sepia(0) saturate(0.285) hue-rotate(0deg)"
+   ]
+  },
+  "wx-sheet": {
+   "prop": "fill",
+   "values": [
+    "#6F6B7B",
+    "#7E8797",
+    "#685C69",
+    "#121726"
+   ]
+  },
+  "wx-masses": {
+   "prop": "opacity",
+   "values": [
+    1,
+    1,
+    1,
+    0.45
+   ]
+  },
+  "wx-thru-warm": {
+   "prop": "opacity",
+   "values": [
+    0.6,
+    0,
+    0.7,
+    0
+   ]
+  },
+  "wx-moonthru": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.55
+   ]
+  },
+  "tod-roofs": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.605) sepia(.35) saturate(0.520)",
+    "brightness(0.775) sepia(0) saturate(0.400)",
+    "brightness(0.480) sepia(.55) saturate(0.640)",
+    "brightness(0.217) sepia(0) saturate(0.320)"
+   ]
+  },
+  "tod-citylights": {
+   "prop": "opacity",
+   "values": [
+    0.25,
+    0,
+    0.6,
+    1
+   ]
+  },
+  "wx-rainvis": {
+   "prop": "opacity",
+   "values": [
+    0.85,
+    1,
+    0.85,
+    0.6
+   ]
+  },
+  "wx-dropvis": {
+   "prop": "opacity",
+   "values": [
+    0.85,
+    1,
+    0.85,
+    0.55
+   ]
+  },
+  "tod-bshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.1925,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.147,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.45,
+    0
+   ]
+  },
+  "tod-bshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.6
+   ]
+  },
+  "tod-dshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.217,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.13999999999999999,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.5,
+    0
+   ]
+  },
+  "tod-dshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.7
+   ]
+  },
+  "tod-shade-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.2,
+    0.09000000000000001,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-shade-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.175,
+    0.7,
+    1
+   ]
+  },
+  "tod-patch-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.2,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.2,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.2,
+    0.0
+   ]
+  },
+  "tod-patch-night": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.2
+   ]
+  },
+  "tod-wash": {
+   "prop": "opacity",
+   "values": [
+    0.11000000000000001,
+    0.55,
+    0.0825,
+    0.0
+   ]
+  },
+  "tod-hi-win": {
+   "prop": "opacity",
+   "values": [
+    0.2,
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-hi-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.25,
+    0.7,
+    1
+   ]
+  },
+  "tod-lamps": {
+   "prop": "opacity",
+   "values": [
+    0.8,
+    0.5,
+    0.9,
+    1
+   ]
+  },
+  "tod-room": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.710) sepia(.28) saturate(0.891) hue-rotate(-12deg)",
+    "brightness(1.000) sepia(0) saturate(0.837) hue-rotate(0deg)",
+    "brightness(0.639) sepia(.4) saturate(0.969) hue-rotate(-18deg)",
+    "brightness(0.439) sepia(0) saturate(0.581) hue-rotate(0deg)"
+   ]
+  }
+ },
+ "heavyrain": {
+  "tod-pots-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.084,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.07,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.07700000000000001,
+    0.0
+   ]
+  },
+  "tod-pots-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.65
+   ]
+  },
+  "tod-op-dawn": {
+   "prop": "opacity",
+   "values": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  "tod-op-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  "tod-op-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "tod-stars": {
+   "prop": "opacity",
+   "values": [
+    0.035,
+    0.0,
+    0.021,
+    0.14
+   ]
+  },
+  "tod-moon": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.14
+   ]
+  },
+  "tod-sun": {
+   "prop": "transform",
+   "values": [
+    "translate(600px,330px)",
+    "translate(1000px,60px)",
+    "translate(975px,322px)",
+    "translate(975px,480px)"
+   ]
+  },
+  "tod-sunwarm": {
+   "prop": "opacity",
+   "values": [
+    0.7,
+    0,
+    0.85,
+    0
+   ]
+  },
+  "tod-sundisc": {
+   "prop": "opacity",
+   "values": [
+    0.55,
+    0,
+    0.75,
+    0
+   ]
+  },
+  "tod-clouds": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.730) sepia(.55) saturate(0.888) hue-rotate(-28deg)",
+    "brightness(0.730) sepia(0) saturate(0.370) hue-rotate(0deg)",
+    "brightness(0.672) sepia(.8) saturate(1.184) hue-rotate(-38deg)",
+    "brightness(0.234) sepia(0) saturate(0.222) hue-rotate(0deg)"
+   ]
+  },
+  "wx-sheet": {
+   "prop": "fill",
+   "values": [
+    "#6F6B7B",
+    "#7E8797",
+    "#685C69",
+    "#121726"
+   ]
+  },
+  "wx-masses": {
+   "prop": "opacity",
+   "values": [
+    1,
+    1,
+    1,
+    0.45
+   ]
+  },
+  "wx-thru-warm": {
+   "prop": "opacity",
+   "values": [
+    0.6,
+    0,
+    0.7,
+    0
+   ]
+  },
+  "wx-moonthru": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.4
+   ]
+  },
+  "tod-roofs": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.569) sepia(.35) saturate(0.364)",
+    "brightness(0.730) sepia(0) saturate(0.280)",
+    "brightness(0.453) sepia(.55) saturate(0.448)",
+    "brightness(0.204) sepia(0) saturate(0.224)"
+   ]
+  },
+  "tod-citylights": {
+   "prop": "opacity",
+   "values": [
+    0.25,
+    0,
+    0.6,
+    1
+   ]
+  },
+  "wx-rainvis": {
+   "prop": "opacity",
+   "values": [
+    0.85,
+    1,
+    0.85,
+    0.6
+   ]
+  },
+  "wx-dropvis": {
+   "prop": "opacity",
+   "values": [
+    0.85,
+    1,
+    0.85,
+    0.55
+   ]
+  },
+  "tod-bshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.1925,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.147,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.45,
+    0
+   ]
+  },
+  "tod-bshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.6
+   ]
+  },
+  "tod-dshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.217,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.13999999999999999,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.5,
+    0
+   ]
+  },
+  "tod-dshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.7
+   ]
+  },
+  "tod-shade-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.14,
+    0.06300000000000001,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-shade-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.1925,
+    0.7,
+    1
+   ]
+  },
+  "tod-patch-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.14,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.14,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.14,
+    0.0
+   ]
+  },
+  "tod-patch-night": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.14
+   ]
+  },
+  "tod-wash": {
+   "prop": "opacity",
+   "values": [
+    0.09000000000000001,
+    0.45,
+    0.0675,
+    0.0
+   ]
+  },
+  "tod-hi-win": {
+   "prop": "opacity",
+   "values": [
+    0.14,
+    0.07,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-hi-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.275,
+    0.7,
+    1
+   ]
+  },
+  "tod-lamps": {
+   "prop": "opacity",
+   "values": [
+    0.85,
+    0.55,
+    0.95,
+    1
+   ]
+  },
+  "tod-room": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.692) sepia(.28) saturate(0.839) hue-rotate(-12deg)",
+    "brightness(0.956) sepia(0) saturate(0.788) hue-rotate(0deg)",
+    "brightness(0.623) sepia(.4) saturate(0.912) hue-rotate(-18deg)",
+    "brightness(0.435) sepia(0) saturate(0.547) hue-rotate(0deg)"
+   ]
+  }
+ },
+ "storm": {
+  "tod-pots-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.072,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.06,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.066,
+    0.0
+   ]
+  },
+  "tod-pots-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.65
+   ]
+  },
+  "tod-op-dawn": {
+   "prop": "opacity",
+   "values": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  "tod-op-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  "tod-op-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "tod-stars": {
+   "prop": "opacity",
+   "values": [
+    0.03,
+    0.0,
+    0.018,
+    0.12
+   ]
+  },
+  "tod-moon": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.12
+   ]
+  },
+  "tod-sun": {
+   "prop": "transform",
+   "values": [
+    "translate(600px,330px)",
+    "translate(1000px,60px)",
+    "translate(975px,322px)",
+    "translate(975px,480px)"
+   ]
+  },
+  "tod-sunwarm": {
+   "prop": "opacity",
+   "values": [
+    0.7,
+    0,
+    0.85,
+    0
+   ]
+  },
+  "tod-sundisc": {
+   "prop": "opacity",
+   "values": [
+    0.55,
+    0,
+    0.75,
+    0
+   ]
+  },
+  "tod-clouds": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.700) sepia(.55) saturate(0.720) hue-rotate(-28deg)",
+    "brightness(0.700) sepia(0) saturate(0.300) hue-rotate(0deg)",
+    "brightness(0.644) sepia(.8) saturate(0.960) hue-rotate(-38deg)",
+    "brightness(0.224) sepia(0) saturate(0.180) hue-rotate(0deg)"
+   ]
+  },
+  "wx-sheet": {
+   "prop": "fill",
+   "values": [
+    "#4E4B5D",
+    "#5B6373",
+    "#4D4453",
+    "#0C101C"
+   ]
+  },
+  "wx-masses": {
+   "prop": "opacity",
+   "values": [
+    1,
+    1,
+    1,
+    0.45
+   ]
+  },
+  "wx-thru-warm": {
+   "prop": "opacity",
+   "values": [
+    0.6,
+    0,
+    0.7,
+    0
+   ]
+  },
+  "wx-moonthru": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.35
+   ]
+  },
+  "tod-roofs": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.546) sepia(.35) saturate(0.260)",
+    "brightness(0.700) sepia(0) saturate(0.200)",
+    "brightness(0.434) sepia(.55) saturate(0.320)",
+    "brightness(0.196) sepia(0) saturate(0.160)"
+   ]
+  },
+  "tod-citylights": {
+   "prop": "opacity",
+   "values": [
+    0.25,
+    0,
+    0.6,
+    1
+   ]
+  },
+  "wx-rainvis": {
+   "prop": "opacity",
+   "values": [
+    0.85,
+    1,
+    0.85,
+    0.6
+   ]
+  },
+  "wx-dropvis": {
+   "prop": "opacity",
+   "values": [
+    0.85,
+    1,
+    0.85,
+    0.55
+   ]
+  },
+  "tod-bshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.1925,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.147,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.45,
+    0
+   ]
+  },
+  "tod-bshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.6
+   ]
+  },
+  "tod-dshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.217,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.13999999999999999,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.5,
+    0
+   ]
+  },
+  "tod-dshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.7
+   ]
+  },
+  "tod-shade-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.12,
+    0.054,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-shade-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.21,
+    0.7,
+    1
+   ]
+  },
+  "tod-patch-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.12,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.12,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.12,
+    0.0
+   ]
+  },
+  "tod-patch-night": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.12
+   ]
+  },
+  "tod-wash": {
+   "prop": "opacity",
+   "values": [
+    0.08000000000000002,
+    0.4,
+    0.06,
+    0.0
+   ]
+  },
+  "tod-hi-win": {
+   "prop": "opacity",
+   "values": [
+    0.12,
+    0.06,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-hi-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.3,
+    0.7,
+    1
+   ]
+  },
+  "tod-lamps": {
+   "prop": "opacity",
+   "values": [
+    0.85,
+    0.6,
+    0.95,
+    1
+   ]
+  },
+  "tod-room": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.680) sepia(.28) saturate(0.805) hue-rotate(-12deg)",
+    "brightness(0.927) sepia(0) saturate(0.756) hue-rotate(0deg)",
+    "brightness(0.612) sepia(.4) saturate(0.875) hue-rotate(-18deg)",
+    "brightness(0.432) sepia(0) saturate(0.525) hue-rotate(0deg)"
+   ]
+  }
+ },
+ "sleet": {
+  "tod-pots-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.12,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.11000000000000001,
+    0.0
+   ]
+  },
+  "tod-pots-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.65
+   ]
+  },
+  "tod-op-dawn": {
+   "prop": "opacity",
+   "values": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  "tod-op-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  "tod-op-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "tod-stars": {
+   "prop": "opacity",
+   "values": [
+    0.05,
+    0.0,
+    0.03,
+    0.2
+   ]
+  },
+  "tod-moon": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.2
+   ]
+  },
+  "tod-sun": {
+   "prop": "transform",
+   "values": [
+    "translate(600px,330px)",
+    "translate(1000px,60px)",
+    "translate(975px,322px)",
+    "translate(975px,480px)"
+   ]
+  },
+  "tod-sunwarm": {
+   "prop": "opacity",
+   "values": [
+    0.7,
+    0,
+    0.85,
+    0
+   ]
+  },
+  "tod-sundisc": {
+   "prop": "opacity",
+   "values": [
+    0.55,
+    0,
+    0.75,
+    0
+   ]
+  },
+  "tod-clouds": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.775) sepia(.55) saturate(1.140) hue-rotate(-28deg)",
+    "brightness(0.775) sepia(0) saturate(0.475) hue-rotate(0deg)",
+    "brightness(0.713) sepia(.8) saturate(1.520) hue-rotate(-38deg)",
+    "brightness(0.248) sepia(0) saturate(0.285) hue-rotate(0deg)"
+   ]
+  },
+  "wx-sheet": {
+   "prop": "fill",
+   "values": [
+    "#8F899A",
+    "#A6AFBC",
+    "#867784",
+    "#1A2034"
+   ]
+  },
+  "wx-masses": {
+   "prop": "opacity",
+   "values": [
+    1,
+    1,
+    1,
+    0.45
+   ]
+  },
+  "wx-thru-warm": {
+   "prop": "opacity",
+   "values": [
+    0.6,
+    0,
+    0.7,
+    0
+   ]
+  },
+  "wx-moonthru": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.5
+   ]
+  },
+  "tod-roofs": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.605) sepia(.35) saturate(0.520)",
+    "brightness(0.775) sepia(0) saturate(0.400)",
+    "brightness(0.480) sepia(.55) saturate(0.640)",
+    "brightness(0.217) sepia(0) saturate(0.320)"
+   ]
+  },
+  "tod-citylights": {
+   "prop": "opacity",
+   "values": [
+    0.25,
+    0,
+    0.6,
+    1
+   ]
+  },
+  "wx-rainvis": {
+   "prop": "opacity",
+   "values": [
+    0.85,
+    1,
+    0.85,
+    0.6
+   ]
+  },
+  "wx-snowvis": {
+   "prop": "opacity",
+   "values": [
+    0.9,
+    1,
+    0.9,
+    0.6
+   ]
+  },
+  "wx-dropvis": {
+   "prop": "opacity",
+   "values": [
+    0.85,
+    1,
+    0.85,
+    0.55
+   ]
+  },
+  "tod-bshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.1925,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.147,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.45,
+    0
+   ]
+  },
+  "tod-bshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.6
+   ]
+  },
+  "tod-dshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.217,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.13999999999999999,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.5,
+    0
+   ]
+  },
+  "tod-dshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.7
+   ]
+  },
+  "tod-shade-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.2,
+    0.09000000000000001,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-shade-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.175,
+    0.7,
+    1
+   ]
+  },
+  "tod-patch-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.2,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.2,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.2,
+    0.0
+   ]
+  },
+  "tod-patch-night": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.2
+   ]
+  },
+  "tod-wash": {
+   "prop": "opacity",
+   "values": [
+    0.11000000000000001,
+    0.55,
+    0.0825,
+    0.0
+   ]
+  },
+  "tod-hi-win": {
+   "prop": "opacity",
+   "values": [
+    0.2,
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-hi-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.25,
+    0.7,
+    1
+   ]
+  },
+  "tod-lamps": {
+   "prop": "opacity",
+   "values": [
+    0.8,
+    0.5,
+    0.9,
+    1
+   ]
+  },
+  "tod-room": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.710) sepia(.28) saturate(0.891) hue-rotate(-12deg)",
+    "brightness(1.000) sepia(0) saturate(0.837) hue-rotate(0deg)",
+    "brightness(0.639) sepia(.4) saturate(0.969) hue-rotate(-18deg)",
+    "brightness(0.439) sepia(0) saturate(0.581) hue-rotate(0deg)"
+   ]
+  }
+ },
+ "flurries": {
+  "tod-pots-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.3,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.25,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.275,
+    0.0
+   ]
+  },
+  "tod-pots-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.65
+   ]
+  },
+  "tod-op-dawn": {
+   "prop": "opacity",
+   "values": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  "tod-op-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  "tod-op-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "tod-stars": {
+   "prop": "opacity",
+   "values": [
+    0.1375,
+    0.0,
+    0.0825,
+    0.55
+   ]
+  },
+  "tod-moon": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.55
+   ]
+  },
+  "tod-sun": {
+   "prop": "transform",
+   "values": [
+    "translate(600px,330px)",
+    "translate(1000px,60px)",
+    "translate(975px,322px)",
+    "translate(975px,480px)"
+   ]
+  },
+  "tod-sunwarm": {
+   "prop": "opacity",
+   "values": [
+    0.7,
+    0,
+    0.85,
+    0
+   ]
+  },
+  "tod-sundisc": {
+   "prop": "opacity",
+   "values": [
+    0.55,
+    0,
+    0.75,
+    0
+   ]
+  },
+  "tod-clouds": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.910) sepia(.55) saturate(1.896) hue-rotate(-28deg)",
+    "brightness(0.910) sepia(0) saturate(0.790) hue-rotate(0deg)",
+    "brightness(0.837) sepia(.8) saturate(2.528) hue-rotate(-38deg)",
+    "brightness(0.291) sepia(0) saturate(0.474) hue-rotate(0deg)"
+   ]
+  },
+  "wx-sheet": {
+   "prop": "fill",
+   "values": [
+    "#A9A1B0",
+    "#C9CFD8",
+    "#9F909A",
+    "#232A40"
+   ]
+  },
+  "wx-masses": {
+   "prop": "opacity",
+   "values": [
+    1,
+    1,
+    1,
+    0.45
+   ]
+  },
+  "wx-thru-warm": {
+   "prop": "opacity",
+   "values": [
+    0.6,
+    0,
+    0.7,
+    0
+   ]
+  },
+  "wx-moonthru": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.8
+   ]
+  },
+  "tod-roofs": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.710) sepia(.35) saturate(0.988)",
+    "brightness(0.910) sepia(0) saturate(0.760)",
+    "brightness(0.564) sepia(.55) saturate(1.216)",
+    "brightness(0.255) sepia(0) saturate(0.608)"
+   ]
+  },
+  "tod-citylights": {
+   "prop": "opacity",
+   "values": [
+    0.25,
+    0,
+    0.6,
+    1
+   ]
+  },
+  "wx-mound": {
+   "prop": "filter",
+   "values": [
+    "brightness(.85)",
+    "brightness(1)",
+    "brightness(.78)",
+    "brightness(.4)"
+   ]
+  },
+  "wx-snowvis": {
+   "prop": "opacity",
+   "values": [
+    0.9,
+    1,
+    0.9,
+    0.6
+   ]
+  },
+  "tod-bshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.275,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.21,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.45,
+    0
+   ]
+  },
+  "tod-bshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.6
+   ]
+  },
+  "tod-dshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.31,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.2,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.5,
+    0
+   ]
+  },
+  "tod-dshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.7
+   ]
+  },
+  "tod-shade-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.5,
+    0.225,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-shade-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.06999999999999999,
+    0.7,
+    1
+   ]
+  },
+  "tod-patch-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.5,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.5,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.5,
+    0.0
+   ]
+  },
+  "tod-patch-night": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.55
+   ]
+  },
+  "tod-wash": {
+   "prop": "opacity",
+   "values": [
+    0.17,
+    0.85,
+    0.1275,
+    0.0
+   ]
+  },
+  "tod-hi-win": {
+   "prop": "opacity",
+   "values": [
+    0.5,
+    0.25,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-hi-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.1,
+    0.7,
+    1
+   ]
+  },
+  "tod-lamps": {
+   "prop": "opacity",
+   "values": [
+    0.6,
+    0.2,
+    0.8,
+    1
+   ]
+  },
+  "tod-room": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.764) sepia(.28) saturate(1.046) hue-rotate(-12deg)",
+    "brightness(1.132) sepia(0) saturate(0.983) hue-rotate(0deg)",
+    "brightness(0.688) sepia(.4) saturate(1.137) hue-rotate(-18deg)",
+    "brightness(0.452) sepia(0) saturate(0.682) hue-rotate(0deg)"
+   ]
+  }
+ },
+ "snow": {
+  "tod-pots-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.18,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.15,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.165,
+    0.0
+   ]
+  },
+  "tod-pots-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.65
+   ]
+  },
+  "tod-op-dawn": {
+   "prop": "opacity",
+   "values": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  "tod-op-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  "tod-op-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "tod-stars": {
+   "prop": "opacity",
+   "values": [
+    0.075,
+    0.0,
+    0.045,
+    0.3
+   ]
+  },
+  "tod-moon": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.3
+   ]
+  },
+  "tod-sun": {
+   "prop": "transform",
+   "values": [
+    "translate(600px,330px)",
+    "translate(1000px,60px)",
+    "translate(975px,322px)",
+    "translate(975px,480px)"
+   ]
+  },
+  "tod-sunwarm": {
+   "prop": "opacity",
+   "values": [
+    0.7,
+    0,
+    0.85,
+    0
+   ]
+  },
+  "tod-sundisc": {
+   "prop": "opacity",
+   "values": [
+    0.55,
+    0,
+    0.75,
+    0
+   ]
+  },
+  "tod-clouds": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.865) sepia(.55) saturate(1.644) hue-rotate(-28deg)",
+    "brightness(0.865) sepia(0) saturate(0.685) hue-rotate(0deg)",
+    "brightness(0.796) sepia(.8) saturate(2.192) hue-rotate(-38deg)",
+    "brightness(0.277) sepia(0) saturate(0.411) hue-rotate(0deg)"
+   ]
+  },
+  "wx-sheet": {
+   "prop": "fill",
+   "values": [
+    "#A9A1B0",
+    "#C9CFD8",
+    "#9F909A",
+    "#232A40"
+   ]
+  },
+  "wx-masses": {
+   "prop": "opacity",
+   "values": [
+    1,
+    1,
+    1,
+    0.45
+   ]
+  },
+  "wx-thru-warm": {
+   "prop": "opacity",
+   "values": [
+    0.6,
+    0,
+    0.7,
+    0
+   ]
+  },
+  "wx-moonthru": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.65
+   ]
+  },
+  "tod-roofs": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.675) sepia(.35) saturate(0.832)",
+    "brightness(0.865) sepia(0) saturate(0.640)",
+    "brightness(0.536) sepia(.55) saturate(1.024)",
+    "brightness(0.242) sepia(0) saturate(0.512)"
+   ]
+  },
+  "tod-citylights": {
+   "prop": "opacity",
+   "values": [
+    0.25,
+    0,
+    0.6,
+    1
+   ]
+  },
+  "wx-mound": {
+   "prop": "filter",
+   "values": [
+    "brightness(.85)",
+    "brightness(1)",
+    "brightness(.78)",
+    "brightness(.4)"
+   ]
+  },
+  "wx-snowvis": {
+   "prop": "opacity",
+   "values": [
+    0.9,
+    1,
+    0.9,
+    0.6
+   ]
+  },
+  "tod-bshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.1925,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.147,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.45,
+    0
+   ]
+  },
+  "tod-bshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.6
+   ]
+  },
+  "tod-dshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.217,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.13999999999999999,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.5,
+    0
+   ]
+  },
+  "tod-dshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.7
+   ]
+  },
+  "tod-shade-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.3,
+    0.135,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-shade-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.12249999999999998,
+    0.7,
+    1
+   ]
+  },
+  "tod-patch-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.3,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.3,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.3,
+    0.0
+   ]
+  },
+  "tod-patch-night": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.3
+   ]
+  },
+  "tod-wash": {
+   "prop": "opacity",
+   "values": [
+    0.16000000000000003,
+    0.8,
+    0.12,
+    0.0
+   ]
+  },
+  "tod-hi-win": {
+   "prop": "opacity",
+   "values": [
+    0.3,
+    0.15,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-hi-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.175,
+    0.7,
+    1
+   ]
+  },
+  "tod-lamps": {
+   "prop": "opacity",
+   "values": [
+    0.7,
+    0.35,
+    0.85,
+    1
+   ]
+  },
+  "tod-room": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.746) sepia(.28) saturate(0.995) hue-rotate(-12deg)",
+    "brightness(1.088) sepia(0) saturate(0.934) hue-rotate(0deg)",
+    "brightness(0.671) sepia(.4) saturate(1.081) hue-rotate(-18deg)",
+    "brightness(0.448) sepia(0) saturate(0.649) hue-rotate(0deg)"
+   ]
+  }
+ },
+ "heavysnow": {
+  "tod-pots-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.12,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-pots-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.11000000000000001,
+    0.0
+   ]
+  },
+  "tod-pots-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.65
+   ]
+  },
+  "tod-op-dawn": {
+   "prop": "opacity",
+   "values": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  "tod-op-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  "tod-op-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "tod-stars": {
+   "prop": "opacity",
+   "values": [
+    0.05,
+    0.0,
+    0.03,
+    0.2
+   ]
+  },
+  "tod-moon": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.2
+   ]
+  },
+  "tod-sun": {
+   "prop": "transform",
+   "values": [
+    "translate(600px,330px)",
+    "translate(1000px,60px)",
+    "translate(975px,322px)",
+    "translate(975px,480px)"
+   ]
+  },
+  "tod-sunwarm": {
+   "prop": "opacity",
+   "values": [
+    0.7,
+    0,
+    0.85,
+    0
+   ]
+  },
+  "tod-sundisc": {
+   "prop": "opacity",
+   "values": [
+    0.55,
+    0,
+    0.75,
+    0
+   ]
+  },
+  "tod-clouds": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.820) sepia(.55) saturate(1.392) hue-rotate(-28deg)",
+    "brightness(0.820) sepia(0) saturate(0.580) hue-rotate(0deg)",
+    "brightness(0.754) sepia(.8) saturate(1.856) hue-rotate(-38deg)",
+    "brightness(0.262) sepia(0) saturate(0.348) hue-rotate(0deg)"
+   ]
+  },
+  "wx-sheet": {
+   "prop": "fill",
+   "values": [
+    "#A9A1B0",
+    "#C9CFD8",
+    "#9F909A",
+    "#232A40"
+   ]
+  },
+  "wx-masses": {
+   "prop": "opacity",
+   "values": [
+    1,
+    1,
+    1,
+    0.45
+   ]
+  },
+  "wx-thru-warm": {
+   "prop": "opacity",
+   "values": [
+    0.6,
+    0,
+    0.7,
+    0
+   ]
+  },
+  "wx-moonthru": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.45
+   ]
+  },
+  "tod-roofs": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.640) sepia(.35) saturate(0.676)",
+    "brightness(0.820) sepia(0) saturate(0.520)",
+    "brightness(0.508) sepia(.55) saturate(0.832)",
+    "brightness(0.230) sepia(0) saturate(0.416)"
+   ]
+  },
+  "tod-citylights": {
+   "prop": "opacity",
+   "values": [
+    0.25,
+    0,
+    0.6,
+    1
+   ]
+  },
+  "wx-mound": {
+   "prop": "filter",
+   "values": [
+    "brightness(.85)",
+    "brightness(1)",
+    "brightness(.78)",
+    "brightness(.4)"
+   ]
+  },
+  "wx-snowvis": {
+   "prop": "opacity",
+   "values": [
+    0.9,
+    1,
+    0.9,
+    0.6
+   ]
+  },
+  "tod-bshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.1925,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.147,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-bshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.45,
+    0
+   ]
+  },
+  "tod-bshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.6
+   ]
+  },
+  "tod-dshadow-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.217,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.13999999999999999,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-dshadow-dusk": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0.5,
+    0
+   ]
+  },
+  "tod-dshadow-night": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0,
+    0,
+    0.7
+   ]
+  },
+  "tod-shade-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.2,
+    0.09000000000000001,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-shade-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.1575,
+    0.7,
+    1
+   ]
+  },
+  "tod-patch-dawn": {
+   "prop": "opacity",
+   "values": [
+    0.2,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-day": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.2,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-patch-dusk": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.2,
+    0.0
+   ]
+  },
+  "tod-patch-night": {
+   "prop": "opacity",
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.2
+   ]
+  },
+  "tod-wash": {
+   "prop": "opacity",
+   "values": [
+    0.13999999999999999,
+    0.7,
+    0.105,
+    0.0
+   ]
+  },
+  "tod-hi-win": {
+   "prop": "opacity",
+   "values": [
+    0.2,
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "tod-hi-lamp": {
+   "prop": "opacity",
+   "values": [
+    0,
+    0.225,
+    0.7,
+    1
+   ]
+  },
+  "tod-lamps": {
+   "prop": "opacity",
+   "values": [
+    0.75,
+    0.45,
+    0.9,
+    1
+   ]
+  },
+  "tod-room": {
+   "prop": "filter",
+   "values": [
+    "brightness(0.728) sepia(.28) saturate(0.943) hue-rotate(-12deg)",
+    "brightness(1.044) sepia(0) saturate(0.886) hue-rotate(0deg)",
+    "brightness(0.655) sepia(.4) saturate(1.025) hue-rotate(-18deg)",
+    "brightness(0.443) sepia(0) saturate(0.615) hue-rotate(0deg)"
+   ]
+  }
+ }
+}

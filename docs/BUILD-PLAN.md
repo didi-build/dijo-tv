@@ -1,6 +1,6 @@
 # dijo-tv build plan
 
-Last updated: 2026-12-09 (revision 4: Settings theme design locked). Deadline: 2026-12-25.
+Last updated: 2026-12-09 (revision 4: Settings theme design locked; M8 step 2 done). Deadline: 2026-12-25.
 
 Sources of truth:
 
@@ -138,14 +138,19 @@ The design is locked on the canvas: the anime cozy room (base), its time-of-day 
 
 - **Kojo picks the theme in Settings, and the choice is saved on the TV,** like favorites. The default is built into the app: **Default** (the current orbs). The theme no longer comes from the GitHub config; its unused `theme` field is removed (step 4).
 - **The room is pre-drawn; only the small moving parts are drawn live.** Blur and layered light would be too slow to draw live on the TV, so the room is exported as finished images from the design source. The app draws the sky, clouds, rain, snow, drops, steam, lightning and the breathing dog live, with no blur.
-- **Real time, not a loop.** The room follows the clock, today's sunrise and sunset (Open-Meteo), and the real moon phase.
+- **Real time, not a loop.** The room follows the clock, today's sunrise and sunset, and the real moon phase. *(Dec 9: sunrise and sunset are worked out on the TV from the date and the weather location, not fetched from Open-Meteo. It works offline, and the weather call does not change.)*
 - **Music stays in the backlog.** Choosing a music source is its own decision.
 - **The speed check on Kojo's TV happens later** (no visit needed to build). Lo-fi ships with Default selected, so nothing changes on his screen until someone picks it. A hidden speed readout gives real numbers at the next visit, or when Kojo tries it with his OK.
 
 **Steps:**
 
 1. **Export the room images.** `design/lofi/export/build.sh` renders 30 layers from the design source into `feature/home/src/main/assets/lofi/` (1.1 MB of WebP plus `manifest.json`), then puts them back together and checks the result against the board (mean difference under 1.5 of 255 for every time of day). The room is split around the dog's body (back, body, front) so he can breathe; light the weather changes (window light, sun shadows, lamps, daylight wash) is kept in separate layers. *(Done Dec 8. Not carried over: the gentle sway of the curtains and plants, which would need many more layers. The dog's breathing, steam, clouds and weather all stay animated.)*
-2. **Scene logic** (pure Kotlin, unit tested): from the time, sunrise, sunset and weather code, work out how much of each time of day is showing, the sun's position, the moon phase and which of the 12 weather looks applies, with each look's settings from the manifest.
+2. **Scene logic** (pure Kotlin, unit tested): from the time, sunrise, sunset and weather code, work out how much of each time of day is showing, the sun's position, the moon phase and which of the 12 weather looks applies, with each look's settings from the manifest. *(Done Dec 9, in `feature/home/.../lofi/`:*
+   - *`SunTimes`: NOAA's equations, within 2 minutes of the published Toronto times. It also handles midnight sun and polar night.*
+   - *`DayCycle`: night eases into dawn over the hour before sunrise. Dawn holds 15 minutes, then eases into day over 75. Day eases into dusk over the 75 minutes before sunset. Dusk holds 15 minutes, then eases into night over 60. The easing curve is the design's.*
+   - *`MoonPhase`: the design's formula, within a day of published new and full moons.*
+   - *`LofiWeather`: the header's 15 conditions fold into the 12 looks. A test checks every weather code against the codes each board lists.*
+   - *`LofiScene`: the design's weather adjustments ported, then blended by time of day. Every value is checked against the design source for all 12 looks at all four times of day (`design/lofi/export/parity.sh` writes the fixture).)*
 3. **Draw the scene** in `:feature:home`: layers composed into a cached image that is redrawn only when the light changes, plus the live sky and moving parts. Screenshot tests against the canvas boards; smooth on the emulator.
 4. **Theme row in Settings,** saved on the TV with DataStore; remove the config's `theme` field and update ARCHITECTURE.md. Design locked Dec 9 (canvas boards "Settings sheet · LOCKED Dec 9" and "Settings › Home screen theme · LOCKED Dec 9"; copies in `design/lofi/boards/SettingsTheme*.dc.html`):
    - A full-width **Home screen theme** row between the Network card and the two tiles: a small preview of the theme in use, its name large, a one-line description, and a chevron.

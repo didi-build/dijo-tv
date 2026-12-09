@@ -1,0 +1,70 @@
+package app.dijo.tv.feature.home.lofi
+
+import app.dijo.tv.core.model.WeatherCodes
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+
+class LofiManifestTest {
+    private val manifest = LofiTestData.manifest
+
+    @Test
+    fun `every layer's image is in the assets and sits on the canvas`() {
+        assertEquals(29, manifest.layers.size)
+        assertTrue(File(LofiTestData.assets, manifest.cloudSprite.file).isFile, "missing cloud sprite")
+        for ((name, layer) in manifest.layers) {
+            assertTrue(File(LofiTestData.assets, layer.file).isFile, "missing image for $name")
+            assertTrue(layer.x >= 0 && layer.y >= 0 && layer.x + layer.w <= 1280.5f && layer.y + layer.h <= 720.5f, "$name is off the canvas")
+        }
+        assertEquals(LofiManifest.Blend.OVERLAY, manifest.layers.getValue("lamplit_night").blend)
+        assertEquals(LofiManifest.Blend.SCREEN, manifest.layers.getValue("sunlight_day").blend)
+    }
+
+    @Test
+    fun `keyframes are typed as opacity, the sun's path and colour filters`() {
+        assertEquals(Keyframe.Opacity(listOf(0f, 0f, 0f, 1f)), manifest.keyframes["tod-moon"])
+        assertEquals(Point(1000f, 60f), (manifest.keyframes.getValue("tod-sun") as Keyframe.Offset).values[1])
+        val room = (manifest.keyframes.getValue("tod-room") as Keyframe.Filter).values
+        assertEquals(CssFilter(brightness = 0.8f, sepia = 0.28f, saturate = 1.15f, hueRotate = -12f), room[0])
+        val roofs = (manifest.keyframes.getValue("tod-roofs") as Keyframe.Filter).values
+        assertEquals(0f, roofs[0].hueRotate, "no hue-rotate means none")
+    }
+
+    @Test
+    fun `there are settings for each of the 12 looks`() {
+        assertEquals(LofiWeather.entries.map { it.key }.toSet(), manifest.weathers.keys)
+        val storm = manifest.weather(LofiWeather.THUNDERSTORM)
+        assertTrue(storm.bolt)
+        assertEquals(3, storm.rain.size)
+        assertEquals(manifest.tones.keys, manifest.weathers.values.map { it.tone }.toSet() + manifest.tones.keys)
+    }
+
+    @Test
+    fun `each weather code reaches the look whose board lists it`() {
+        // The boards name their codes ("codes 61, 63, 80, 81", "codes 95–99"); the header's mapping must agree.
+        fun listed(codes: String): Set<Int> = Regex("""(\d+)(?:–(\d+))?""").findAll(codes).flatMap { m ->
+            val from = m.groupValues[1].toInt()
+            val to = m.groupValues[2].ifEmpty { m.groupValues[1] }.toInt()
+            (from..to).asSequence()
+        }.toSet()
+        for (code in 0..99) {
+            for (isDay in listOf(true, false)) {
+                val condition = WeatherCodes.lookOf(code, isDay)?.condition ?: continue
+                val look = LofiWeather.of(condition)
+                assertTrue(code in listed(manifest.weather(look).codes), "code $code → $look, whose board does not list it")
+            }
+        }
+    }
+
+    @Test
+    fun `no weather draws the room clear`() {
+        assertEquals(LofiWeather.CLEAR, LofiWeather.of(null))
+    }
+
+    @Test
+    fun `a manifest from a newer export is refused rather than misread`() {
+        assertFailsWith<IllegalArgumentException> { LofiManifest.parse("""{"version": 2}""") }
+    }
+}

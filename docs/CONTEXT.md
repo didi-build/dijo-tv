@@ -56,6 +56,8 @@ Installed apps seen on the home screen: Netflix, Prime Video, a TV/inputs app, Y
 | **Lo-fi theme**: a second home-screen look, an animated anime-style cozy room whose window follows the real time of day (sunrise and sunset) and weather. Design locked on the canvas | Decided 2026-12-08 |
 | **The theme is picked in Settings and saved on the TV**: Default (the orbs) or Lo-fi. The default is built into the app; the GitHub config no longer sets the theme | Decided 2026-12-08 |
 | Lo-fi music when nothing else is playing: wanted, source not chosen | Backlog 2026-12-08 |
+| Lo-fi sunrise and sunset are worked out on the TV (date + weather location), not fetched from Open-Meteo: works offline, weather call unchanged | Decided 2026-12-09 |
+| Settings theme design: a full-width "Home screen theme" row above the tiles opens its own page; OK switches at once, Home changes live behind | Decided 2026-12-09 |
 | Network resilient: never waits on the network, renders from cache, shows a calm offline state and disables only what needs the internet | Decided 2026-12-06 |
 | Weather location: High Park, Toronto (near Keele station), stored rounded to 43.66, -79.46 | Decided 2026-12-07 |
 | Dijo Games is a regular app tile: shown only when installed, no special styling | Decided 2026-12-07 |

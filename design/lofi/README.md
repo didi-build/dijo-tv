@@ -80,3 +80,11 @@ This renders the room's layers from the design source into `feature/home/src/mai
 - **The sky is not exported.** The app draws it live: gradients, sun, moon, stars, clouds (one cloud image), rain, snow and fog.
 
 It needs python3 with Pillow and numpy, and node with Playwright.
+
+## Keeping the app's scene logic in step
+
+```sh
+design/lofi/export/parity.sh
+```
+
+This writes every weather look's time-of-day values, after the design's own weather adjustments, to `feature/home/src/test/resources/lofi/keyframes-by-weather.json`. The app's `LofiSceneTest` checks its own numbers against this file for all 12 looks at dawn, day, dusk and night. Run it after changing `wx_block.py` or `tod.py`, together with `build.sh`. It needs python3 only.
