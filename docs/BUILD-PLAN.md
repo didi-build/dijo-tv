@@ -177,7 +177,13 @@ The design is locked on the canvas: the anime cozy room (base), its time-of-day 
 - **Theme music** (decided Dec 9, not started). One short clip per theme, built into the app, looped while that theme's Home shows. Lo-fi gets one; a future theme brings its own. Several clips per theme may come later, not now.
   1. *Pick the track* — **done Dec 9**: **Still Life** by Holizna (CC0), chosen by the user from 13 CC0 tracks Claude gathered from Free Music Archive and OpenGameArt.
   2. *Cut the loop* — **done Dec 9**: 4 bars, 12.55 s, crossfaded at the join, 152 KB OGG at `feature/home/src/main/assets/music/lofi.ogg`. Source, licence and how it was cut: `design/lofi/music/SOURCE.md`.
-  3. *Play it:* how and when it plays (only on that theme's Home and with nothing else playing, the Settings switch and its default, volume, fade) is decided before building.
+  3. *Play it* — decided Dec 9, design next:
+     - **A music button in the header,** just left of All apps, shown only on a theme that has music (Lo-fi). OK switches the music on or off; off, the icon has a line through it. Saved on the TV; **off by default**, so sound never starts by surprise.
+     - **Plays** only while Home is on screen with that theme and nothing else is playing; it keeps playing while Settings or All apps is open over Home. *(May change with the media player widget.)*
+     - **Stops** when an app or HDMI input opens, a phone casts, another app plays sound, or the screen turns off; it comes back on return to Home. It never competes with other sound.
+     - **Volume:** about a third of the TV's own volume, so the remote still controls it. Fades in over 3 s when it starts and out over 1 s when it stops; no fade inside the loop.
+     - **Credit** in About and help: "Music: Still Life by Holizna (CC0)".
+     - **Developer mode** gets a Music row: playing, or why not.
 - **Media player widget** (backlog): what is playing, on Home. Needs access to the TV's media sessions, so a research spike comes first. After theme music.
 - **Pixel-art Lo-fi** (backlog, only if needed): revisit only if the speed test on Kojo's TV shows Lo-fi struggling. A Dec 9 test showed that shrinking the current room does not give the look (it turns blurry and the dog is lost at 320 px wide), so it would mean new art made at a small size. Inspiration: an Instagram reel by shanef3d (a pixel-art bell in a forest pool). Before that, the cheaper fix is drawing the room's large layers at 720p.
 
