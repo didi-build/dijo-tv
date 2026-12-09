@@ -33,6 +33,7 @@ import app.dijo.tv.core.model.HomeTheme
 import app.dijo.tv.feature.home.dev.DevPanel
 import app.dijo.tv.feature.home.dev.DevPanelState
 import app.dijo.tv.feature.home.lofi.LofiBackground
+import app.dijo.tv.feature.home.lofi.LofiReport
 import java.time.LocalDateTime
 
 /** How long the All apps sheet takes to slide in or out. */
@@ -42,7 +43,8 @@ private const val SHEET_MS = 220
  * The home screen. Stateless: everything comes from [state], [allApps] (null while the drawer is
  * closed), [edit] (null outside Edit favorites) and [settings] (the Settings sheet, null while closed;
  * it comes from `:feature:settings` through the app), and every action goes out through [actions].
- * [developer] is the Developer mode panel's contents, null while Developer mode is off.
+ * [developer] is the Developer mode panel's contents, null while Developer mode is off; [onLofiFrame]
+ * hears about each Lo-fi frame drawn, for it.
  * [now], [use24Hour], [timeSeconds] and [previewFocus] are set only by screenshot tests; the app leaves them null.
  */
 @Composable
@@ -55,6 +57,7 @@ fun HomeScreen(
     settings: (@Composable () -> Unit)? = null,
     actions: HomeActions = HomeActions(),
     developer: (() -> DevPanelState)? = null,
+    onLofiFrame: (LofiReport) -> Unit = {},
     now: LocalDateTime? = null,
     use24Hour: Boolean? = null,
     timeSeconds: Float? = null,
@@ -81,7 +84,7 @@ fun HomeScreen(
     ) {
         when (state.theme) {
             HomeTheme.DEFAULT -> AmbientBackground(timeSeconds = timeSeconds)
-            HomeTheme.LOFI -> LofiBackground(clock, state.place, state.weather?.condition, timeSeconds = timeSeconds?.toDouble())
+            HomeTheme.LOFI -> LofiBackground(clock, state.place, state.weather?.condition, timeSeconds = timeSeconds?.toDouble(), onFrame = onLofiFrame)
             null -> Box(Modifier.fillMaxSize().background(DijoColors.Background))
         }
         // While the drawer is open, what is behind it stays visible under the scrim but out of focus order.

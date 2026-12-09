@@ -1,6 +1,7 @@
 package app.dijo.tv.feature.home.dev
 
 import android.os.Debug
+import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -11,8 +12,8 @@ import androidx.compose.ui.platform.LocalView
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
-/** What Developer mode measures itself, once a second. */
-data class DevReadout(val frames: FrameSummary?, val memoryBytes: Long)
+/** What Developer mode measures itself, once a second, taken at [atMillis] (the elapsed-realtime clock). */
+data class DevReadout(val frames: FrameSummary?, val memoryBytes: Long, val atMillis: Long = 0L)
 
 /**
  * Times every frame while composed (only while Developer mode is on) and publishes a summary once a
@@ -22,7 +23,7 @@ data class DevReadout(val frames: FrameSummary?, val memoryBytes: Long)
 fun rememberDevReadout(): State<DevReadout> {
     val view = LocalView.current
     val stats = remember { FrameStats() }
-    val readout = remember { mutableStateOf(DevReadout(null, usedMemory())) }
+    val readout = remember { mutableStateOf(DevReadout(null, usedMemory(), SystemClock.elapsedRealtime())) }
     LaunchedEffect(stats) {
         while (isActive) withFrameNanos(stats::record)
     }
@@ -30,7 +31,7 @@ fun rememberDevReadout(): State<DevReadout> {
         while (isActive) {
             delay(1_000)
             val hz = view.display?.refreshRate?.takeIf { it > 0f } ?: DEFAULT_HZ
-            readout.value = DevReadout(stats.summary((1e9 / hz).toLong()), usedMemory())
+            readout.value = DevReadout(stats.summary((1e9 / hz).toLong()), usedMemory(), SystemClock.elapsedRealtime())
         }
     }
     return readout

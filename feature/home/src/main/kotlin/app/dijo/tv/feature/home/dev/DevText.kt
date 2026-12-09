@@ -1,7 +1,10 @@
 package app.dijo.tv.feature.home.dev
 
 import app.dijo.tv.core.model.HomeTheme
+import app.dijo.tv.feature.home.lofi.LofiReport
+import app.dijo.tv.feature.home.lofi.PhaseMix
 import java.time.Duration
+import kotlin.math.roundToInt
 
 /** The Developer mode panel's wording. Pure, so it is tested without drawing. */
 object DevText {
@@ -14,7 +17,33 @@ object DevText {
 
     fun dropped(frames: FrameSummary?) = frames?.let { "${it.dropped} in the last 10 s" } ?: NONE
 
-    fun memory(bytes: Long?) = bytes?.let { "${(it + MB / 2) / MB} MB" } ?: NONE
+    fun memory(bytes: Long?) = bytes?.let { "${mb(it)} MB" } ?: NONE
+
+    /** "92 MB (images 38 · caches 33)": the app's total, then what the Lo-fi room holds of it. */
+    fun memory(bytes: Long, room: LofiReport) = "${mb(bytes)} MB (images ${mb(room.imageBytes)} \u00B7 caches ${mb(room.cacheBytes)})"
+
+    /** "96 ms · 2 min ago": the last Lo-fi frame's draw time (decoding included) and how long ago. */
+    fun redraw(room: LofiReport, nowMillis: Long): String {
+        val ago = maxOf(0L, nowMillis - room.atMillis) / 1000
+        val since = when {
+            ago < 60 -> "$ago s ago"
+            ago < 3600 -> "${ago / 60} min ago"
+            else -> "${ago / 3600} h ago"
+        }
+        return "${room.redrawMs} ms \u00B7 $since"
+    }
+
+    /**
+     * "Dusk 70% · Night 30%": the times of day in the light, the biggest share first. The biggest
+     * takes what rounding leaves, so the shares always add up to 100%.
+     */
+    fun light(mix: PhaseMix): String {
+        val shares = listOf("Dawn" to mix.dawn, "Day" to mix.day, "Dusk" to mix.dusk, "Night" to mix.night)
+            .sortedByDescending { it.second }
+        val rest = shares.drop(1).map { (name, share) -> name to (share * 100).roundToInt() }
+        val first = shares.first().first to 100 - rest.sumOf { it.second }
+        return (listOf(first) + rest).filter { it.second > 0 }.joinToString(" \u00B7 ") { (name, percent) -> "$name $percent%" }
+    }
 
     /**
      * "Light snow · 12 min old". [shown] is the header's label, null when the reading is too old or
@@ -40,18 +69,20 @@ object DevText {
         else -> "${age.toDays()} days"
     }
 
+    private fun mb(bytes: Long) = (bytes + MB / 2) / MB
+
     private const val MB = 1024L * 1024L
 }
 
-/** The panel's rows from what was measured; the Lo-fi rows ([DevText.NONE]) come with the next piece. */
-fun devPanelState(readout: DevReadout, weather: String, location: String, app: String) = DevPanelState(
+/** The panel's rows from what was measured. [room] is the Lo-fi room's last frame, null on Default: its rows show a dash. */
+fun devPanelState(readout: DevReadout, room: LofiReport?, weather: String, location: String, app: String) = DevPanelState(
     fps = DevText.fps(readout.frames),
     smooth = readout.frames?.smooth ?: true,
     slowest = DevText.slowest(readout.frames),
     dropped = DevText.dropped(readout.frames),
-    redraw = DevText.NONE,
-    memory = DevText.memory(readout.memoryBytes),
-    light = DevText.NONE,
+    redraw = room?.let { DevText.redraw(it, readout.atMillis) } ?: DevText.NONE,
+    memory = room?.let { DevText.memory(readout.memoryBytes, it) } ?: DevText.memory(readout.memoryBytes),
+    light = room?.let { DevText.light(it.mix) } ?: DevText.NONE,
     weather = weather,
     location = location,
     app = app,

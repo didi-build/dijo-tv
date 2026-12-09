@@ -59,6 +59,9 @@ class LofiFrame private constructor(
     internal val cloudFilter: ColorFilter,
     internal val steamFilter: ColorFilter,
 ) {
+    /** Memory this frame's offscreen images take (the window, room and light caches), for Developer mode. */
+    fun cacheBytes(): Long = listOf(skyBack, skyFront, glass, back, front, head, light).sumOf { with(LofiImages) { it.bytes() } }
+
     companion object {
         /** Draws [scene] for a box of [size] px. Decodes the images it needs and lets go of the others. */
         fun build(images: LofiImages, scene: LofiScene, size: IntSize): LofiFrame {

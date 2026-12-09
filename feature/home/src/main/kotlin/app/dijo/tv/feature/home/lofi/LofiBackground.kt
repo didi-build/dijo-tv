@@ -1,5 +1,6 @@
 package app.dijo.tv.feature.home.lofi
 
+import android.os.SystemClock
 import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -11,6 +12,7 @@ import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -28,10 +30,17 @@ import java.time.ZoneId
  * Home's Lo-fi background: the room at [now] (the minute clock) in the TV's time zone, at [place],
  * in the weather [condition]. Images decode and frames are drawn off the main thread; until the first
  * frame is ready the screen shows Home's plain background. [timeSeconds] fixes the moving parts for
- * screenshot tests.
+ * screenshot tests. [onFrame] hears about each frame drawn off the main thread, for Developer mode.
  */
 @Composable
-fun LofiBackground(now: LocalDateTime, place: LatLon?, condition: WeatherCondition?, modifier: Modifier = Modifier, timeSeconds: Double? = null) {
+fun LofiBackground(
+    now: LocalDateTime,
+    place: LatLon?,
+    condition: WeatherCondition?,
+    modifier: Modifier = Modifier,
+    timeSeconds: Double? = null,
+    onFrame: (LofiReport) -> Unit = {},
+) {
     // Screenshot tests (the only callers that fix the time) and previews draw at once: they cannot wait.
     val inPreview = timeSeconds != null || LocalInspectionMode.current
     val assets = LocalContext.current.assets
@@ -42,19 +51,30 @@ fun LofiBackground(now: LocalDateTime, place: LatLon?, condition: WeatherConditi
     BoxWithConstraints(modifier.fillMaxSize().background(DijoColors.Background)) {
         val loaded = images ?: return@BoxWithConstraints
         val size = with(LocalDensity.current) { IntSize(maxWidth.roundToPx(), maxHeight.roundToPx()) }
-        val frame = rememberFrame(loaded, moment, size, drawNow = inPreview) ?: return@BoxWithConstraints
+        val frame = rememberFrame(loaded, moment, size, drawNow = inPreview, onFrame) ?: return@BoxWithConstraints
         val seconds = rememberSeconds(timeSeconds)
         LofiView(loaded, frame, seconds = seconds)
     }
 }
 
-/** The frame for [moment], drawn off the main thread; the previous one stays up until it is ready. */
+/**
+ * The frame for [moment], drawn off the main thread; the previous one stays up until it is ready.
+ * Each one drawn there is timed and reported to [onFrame].
+ */
 @Composable
-private fun rememberFrame(images: LofiImages, moment: LofiMoment, size: IntSize, drawNow: Boolean): LofiFrame? {
+private fun rememberFrame(images: LofiImages, moment: LofiMoment, size: IntSize, drawNow: Boolean, onFrame: (LofiReport) -> Unit): LofiFrame? {
     if (drawNow) return remember(images, moment, size) { LofiFrame.build(images, moment.scene(images.manifest), size) }
     var frame by remember(images) { mutableStateOf<LofiFrame?>(null) }
+    val tell by rememberUpdatedState(onFrame)
     LaunchedEffect(images, moment, size) {
-        frame = withContext(Dispatchers.Default) { LofiFrame.build(images, moment.scene(images.manifest), size) }
+        val (built, report) = withContext(Dispatchers.Default) {
+            val start = SystemClock.elapsedRealtimeNanos()
+            val built = LofiFrame.build(images, moment.scene(images.manifest), size)
+            val end = SystemClock.elapsedRealtimeNanos()
+            built to LofiReport((end - start) / 1_000_000, end / 1_000_000, images.decodedBytes(), built.cacheBytes(), moment.mix)
+        }
+        frame = built
+        tell(report)
     }
     return frame
 }

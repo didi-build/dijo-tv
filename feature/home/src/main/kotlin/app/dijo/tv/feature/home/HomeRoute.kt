@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import app.dijo.tv.core.model.FavoriteRef
 import app.dijo.tv.core.model.HomeTheme
 import app.dijo.tv.feature.home.lofi.LatLon
+import app.dijo.tv.feature.home.lofi.LofiReport
 import app.dijo.tv.core.network.Connectivity
 import app.dijo.tv.data.config.ConfigState
 import app.dijo.tv.data.favorites.FavoritesRepository
@@ -111,6 +112,8 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
     val weatherFromTv by deps.weatherFromTv.collectAsState(initial = false)
     // Frames are timed only while Developer mode is on.
     val readout = if (developerMode) rememberDevReadout() else null
+    // The Lo-fi room's last frame; read only by the panel, so a new one redraws nothing else.
+    val lofiReport = remember { mutableStateOf<LofiReport?>(null) }
     var editing by remember { mutableStateOf<Editing?>(null) }
     // Shown from Done until the store reports the saved list, so the row never flashes the old order.
     var justSaved by remember { mutableStateOf<List<FavoriteRef>?>(null) }
@@ -201,8 +204,10 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
         val locationLine = DevText.location(weatherFromTv, weatherConfig.label)
         val appLine = DevText.app(deps.version, theme)
         // Read inside the panel, so the readout changing each second redraws only the panel.
-        val rows: () -> DevPanelState = { devPanelState(r.value, weatherLine, locationLine, appLine) }
+        val rows: () -> DevPanelState = {
+            devPanelState(r.value, lofiReport.value.takeIf { theme == HomeTheme.LOFI }, weatherLine, locationLine, appLine)
+        }
         rows
     }
-    HomeScreen(state = state, allApps = allApps, edit = edit, settings = settingsSheet, actions = actions, developer = developer)
+    HomeScreen(state = state, allApps = allApps, edit = edit, settings = settingsSheet, actions = actions, developer = developer, onLofiFrame = { lofiReport.value = it })
 }

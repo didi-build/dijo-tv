@@ -37,6 +37,25 @@ class LofiViewScreenshotTest {
         assertTrue("back_day" in day && "back_dawn" !in day && "front_dawn" !in day && "sunlight_dawn" !in day, "$day")
     }
 
+    /**
+     * What Developer mode reports at 1080p, held to the 3d memory budget: one time of day about 65 MB,
+     * a cross-fade about 85 MB (images and caches together).
+     */
+    @Test fun memoryReportedForDeveloperMode() {
+        val mb = 1024.0 * 1024.0
+        fun total(mix: PhaseMix): Double {
+            val frame = LofiFrame.build(images, LofiScene(images.manifest, mix, LofiWeather.CLEAR, MoonPhase(0.5)), IntSize(1920, 1080))
+            val caches = frame.cacheBytes() / mb
+            val decoded = images.decodedBytes() / mb
+            println("Lo-fi memory at 1080p, $mix: images ${"%.1f".format(decoded)} MB, caches ${"%.1f".format(caches)} MB")
+            return decoded + caches
+        }
+        val one = total(PhaseMix.DUSK)
+        val fade = total(PhaseMix(0f, 0f, 0.5f, 0.5f))
+        assertTrue(one in 40.0..75.0, "one time of day: $one MB")
+        assertTrue(fade in 50.0..95.0 && fade > one, "cross-fade: $fade MB")
+    }
+
     @Test fun dawn() = shot(PhaseMix.DAWN)
     @Test fun day() = shot(PhaseMix.DAY)
     @Test fun dusk() = shot(PhaseMix.DUSK)
