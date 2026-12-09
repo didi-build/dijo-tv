@@ -8,7 +8,7 @@
 | Artist | Holizna (HoliznaCC0) |
 | Album | Public Domain Lofi, released Nov 17, 2024 |
 | Source | https://freemusicarchive.org/music/holiznacc0/public-domain-lofi (track: https://freemusicarchive.org/track/still-life-lofi-chill-nostalgic/) |
-| Licence | **CC0 1.0 Universal** (public domain). The album page, checked Dec 9 2026: "The songs in this album are licensed under: CC0 1.0 Universal". No credit is required; About and help credits the artist anyway, as a courtesy. |
+| Licence | **CC0 1.0 Universal** (public domain). The album page, checked Dec 9 2026: "The songs in this album are licensed under: CC0 1.0 Universal". No credit is required; a courtesy credit in About and help is proposed, not yet built. |
 | Downloaded | Dec 9 2026, 320 kbps MP3, 134.8 s (SHA-256 starts `f33eb15592fac175`) |
 | Picked | By the user, from 13 CC0 tracks, then from two cuts of five shortlisted tracks ("Lo-fi loop picker" artifact). |
 
