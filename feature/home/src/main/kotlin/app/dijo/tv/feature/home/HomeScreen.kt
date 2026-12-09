@@ -29,6 +29,8 @@ import app.dijo.tv.core.designsystem.DijoColors
 import app.dijo.tv.core.designsystem.DijoMetrics
 import app.dijo.tv.core.designsystem.EaseInOut
 import app.dijo.tv.core.designsystem.cdp
+import app.dijo.tv.core.model.HomeTheme
+import app.dijo.tv.feature.home.lofi.LofiBackground
 import java.time.LocalDateTime
 
 /** How long the All apps sheet takes to slide in or out. */
@@ -73,7 +75,10 @@ fun HomeScreen(
             .focusProperties { enter = { if (hasFavorites && edit == null && !sheetOpen) firstFavorite else FocusRequester.Default } }
             .focusGroup(),
     ) {
-        AmbientBackground(timeSeconds = timeSeconds)
+        when (state.theme) {
+            HomeTheme.DEFAULT -> AmbientBackground(timeSeconds = timeSeconds)
+            HomeTheme.LOFI -> LofiBackground(clock, state.place, state.weather?.condition, timeSeconds = timeSeconds?.toDouble())
+        }
         // While the drawer is open, what is behind it stays visible under the scrim but out of focus order.
         if (edit != null) {
             EditFavorites(edit, actions, addFavorite, enabled = !drawerOpen, timeSeconds = timeSeconds, previewFocus = previewFocus)

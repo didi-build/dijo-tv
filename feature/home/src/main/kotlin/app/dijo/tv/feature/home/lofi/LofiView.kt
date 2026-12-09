@@ -3,9 +3,8 @@ package app.dijo.tv.feature.home.lofi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -23,6 +22,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.unit.IntRect
+import kotlin.math.ceil
+import kotlin.math.floor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.PathParser
@@ -33,32 +36,47 @@ import androidx.compose.ui.unit.LayoutDirection
 import kotlin.math.roundToInt
 
 /**
- * The Lo-fi room with its live sky, filling its box (16:9). [seconds] is read only while drawing, so
- * the clouds and stars move without recomposing.
- *
- * What only changes with the light (the sky's colours, sun and moon; the room behind and in front of
- * the dog; the light) is drawn into images when [scene] changes. Each frame copies them, with the
- * stars, clouds and the dog's body drawn live in between.
+ * What only changes with the light, drawn once into images: the sky's colours, sun and moon; the
+ * roofs, fog and drops in front of the clouds; the room behind and in front of the dog; his head; the
+ * light. [build] does the drawing and can run off the main thread, so a new frame never stalls the
+ * animation. [LofiView] copies these images every frame, with the moving parts drawn live in between.
  */
-@Composable
-fun LofiView(images: LofiImages, scene: LofiScene, seconds: () -> Double, modifier: Modifier = Modifier) {
-    val plan = remember(scene) { RoomPlan.of(scene, images.manifest) }
-    Box(
-        modifier.fillMaxSize().drawWithCache {
+class LofiFrame private constructor(
+    val scene: LofiScene,
+    val size: IntSize,
+    internal val plan: RoomPlan,
+    internal val scale: Float,
+    internal val glassAt: IntOffset,
+    internal val skyBack: ImageBitmap,
+    internal val skyFront: ImageBitmap,
+    internal val glass: ImageBitmap,
+    internal val back: ImageBitmap,
+    internal val front: ImageBitmap,
+    internal val headAt: IntOffset,
+    internal val head: ImageBitmap,
+    internal val light: ImageBitmap,
+    internal val grade: ColorFilter?,
+    internal val cloudFilter: ColorFilter,
+    internal val steamFilter: ColorFilter,
+) {
+    companion object {
+        /** Draws [scene] for a box of [size] px. Decodes the images it needs and lets go of the others. */
+        fun build(images: LofiImages, scene: LofiScene, size: IntSize): LofiFrame {
+            val plan = RoomPlan.of(scene, images.manifest)
             val scale = size.width / CANVAS_WIDTH
-            val cloudFilter = ColorFilter.colorMatrix(ColorMatrix(scene.filter("tod-clouds").colorMatrix()))
             val roofFilter = ColorFilter.colorMatrix(ColorMatrix(scene.filter("tod-roofs").colorMatrix()))
-            val stars = scene.opacity("tod-stars")
             val cityLights = scene.opacity("tod-citylights")
-            val clouds = images.manifest.clouds + scene.weather.layout.clouds
-            val px = IntSize(size.width.roundToInt(), size.height.roundToInt())
             val grade = matrixFilter(plan.grade)
-            fun canvasPx(draw: DrawScope.() -> Unit) = offscreen(px) {
-                scale(scale, pivot = Offset.Zero) { clipRect(SkyMath.GLASS_LEFT, SkyMath.GLASS_TOP, SkyMath.GLASS_RIGHT, SkyMath.GLASS_BOTTOM) { draw() } }
+            // The window's images only cover the glass.
+            val glassBox = pixelBox(SkyMath.GLASS_LEFT, SkyMath.GLASS_TOP, SkyMath.GLASS_RIGHT, SkyMath.GLASS_BOTTOM, scale)
+            fun inGlass(draw: DrawScope.() -> Unit) = offscreen(glassBox.size) {
+                translate(-glassBox.left.toFloat(), -glassBox.top.toFloat()) {
+                    scale(scale, pivot = Offset.Zero) { clipRect(SkyMath.GLASS_LEFT, SkyMath.GLASS_TOP, SkyMath.GLASS_RIGHT, SkyMath.GLASS_BOTTOM) { draw() } }
+                }
             }
-            val skyBack = canvasPx { skyColoursSunAndMoon(scene) }
+            val skyBack = inGlass { skyColoursSunAndMoon(scene) }
             // still, in front of the clouds and overcast: roofs (snow on them), city lights, fog, snow on the sill
-            val skyFront = canvasPx {
+            val skyFront = inGlass {
                 withTransform({ scale(1f / scale, pivot = Offset.Zero) }) {
                     layer(images, RoomPlan.LayerDraw("roofs", 1f), scale, colorFilter = roofFilter)
                     if (scene.weather.snowcap > 0f) layer(images, RoomPlan.LayerDraw("roofcaps", scene.weather.snowcap), scale, colorFilter = roofFilter)
@@ -67,55 +85,84 @@ fun LofiView(images: LofiImages, scene: LofiScene, seconds: () -> Double, modifi
                 fog(scene)
                 sillSnow(scene)
             }
-            val glass = canvasPx { drops(scene) }
-            val back = offscreen(px) { plan.back.forEach { group(it, images, scale, grade) } }
+            val glass = inGlass { drops(scene) }
+            val back = offscreen(size) { plan.back.forEach { group(it, images, scale, grade) } }
             // The dog's head moves as he breathes: it is lifted out of the front image and drawn on its own.
-            val front = offscreen(px) {
+            val front = offscreen(size) {
                 plan.front.forEach { group(it, images, scale, grade) }
                 layer(images, RoomPlan.LayerDraw(HEAD, 1f), scale, blendMode = BlendMode.DstOut)
             }
-            // DstIn only reaches the pixels the mask image covers, so the rest is clipped away first.
-            val head = offscreen(px) {
-                val box = images.manifest.layers.getValue(HEAD)
-                clipRect(box.x * scale, box.y * scale, (box.x + box.w) * scale, (box.y + box.h) * scale) {
+            val mask = images.manifest.layers.getValue(HEAD)
+            val headBox = pixelBox(mask.x, mask.y, mask.x + mask.w, mask.y + mask.h, scale)
+            val head = offscreen(headBox.size) {
+                translate(-headBox.left.toFloat(), -headBox.top.toFloat()) {
                     plan.front.forEach { group(it, images, scale, grade) }
                     layer(images, RoomPlan.LayerDraw(HEAD, 1f), scale, blendMode = BlendMode.DstIn)
                 }
             }
-            val steamFilter = ColorFilter.colorMatrix(ColorMatrix(scene.filter("tod-room").colorMatrix()))
-            val light = offscreen(px, Color.Black) { plan.light.forEach { layer(images, it, scale, blendMode = BlendMode.Screen) } }
-            onDrawBehind {
-                val t = seconds()
-                drawImage(skyBack)
-                clipRect(SkyMath.GLASS_LEFT * scale, SkyMath.GLASS_TOP * scale, SkyMath.GLASS_RIGHT * scale, SkyMath.GLASS_BOTTOM * scale) {
-                    if (stars > 0f) starField(images.manifest, stars, t, scale)
-                    drawClouds(images, clouds, scene.weather.wind, cloudFilter, t, scale)
-                    scale(scale, pivot = Offset.Zero) {
-                        overcast(scene, t)
-                        glowThrough(scene)
-                        lightning(scene, t)
-                    }
-                    drawImage(skyFront)
-                    scale(scale, pivot = Offset.Zero) { falling(scene, t) }
-                    drawImage(glass)
-                    scale(scale, pivot = Offset.Zero) { trickles(scene, t) }
-                }
-                drawImage(back)
-                scale(scale, pivot = Offset.Zero) { steam(t, steamFilter) }
-                withTransform({ transform(composeMatrix(RoomMotion.body(t), scale)) }) {
-                    plan.body.forEach { layer(images, it, scale, colorFilter = grade) }
-                }
-                drawImage(front)
-                withTransform({ transform(composeMatrix(RoomMotion.head(t), scale)) }) { drawImage(head) }
-                plan.lamplit.forEach { layer(images, it, scale, blendMode = BlendMode.Overlay) }
-                drawImage(light, blendMode = BlendMode.Screen)
-            }
-        },
-    )
+            val light = offscreen(size, Color.Black) { plan.light.forEach { layer(images, it, scale, blendMode = BlendMode.Screen) } }
+            images.retainPhases(plan.layers)
+            return LofiFrame(
+                scene, size, plan, scale,
+                glassBox.topLeft, skyBack, skyFront, glass, back, front, headBox.topLeft, head, light,
+                grade,
+                cloudFilter = ColorFilter.colorMatrix(ColorMatrix(scene.filter("tod-clouds").colorMatrix())),
+                steamFilter = ColorFilter.colorMatrix(ColorMatrix(scene.filter("tod-room").colorMatrix())),
+            )
+        }
+    }
 }
+
+/**
+ * The Lo-fi room with its live sky, filling its box (16:9), from a [frame] built for that box's size.
+ * [seconds] is read only while drawing, so the clouds, rain and the dog move without recomposing.
+ */
+@Composable
+fun LofiView(images: LofiImages, frame: LofiFrame, seconds: () -> Double, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxSize().drawBehind { drawFrame(images, frame, seconds()) })
+}
+
+private fun DrawScope.drawFrame(images: LofiImages, frame: LofiFrame, t: Double) {
+    val scene = frame.scene
+    val scale = frame.scale
+    val stars = scene.opacity("tod-stars")
+    val clouds = images.manifest.clouds + scene.weather.layout.clouds
+    drawImage(frame.skyBack, topLeft = frame.glassAt.toOffset())
+    clipRect(SkyMath.GLASS_LEFT * scale, SkyMath.GLASS_TOP * scale, SkyMath.GLASS_RIGHT * scale, SkyMath.GLASS_BOTTOM * scale) {
+        if (stars > 0f) starField(images.manifest, stars, t, scale)
+        drawClouds(images, clouds, scene.weather.wind, frame.cloudFilter, t, scale)
+        scale(scale, pivot = Offset.Zero) {
+            overcast(scene, t)
+            glowThrough(scene)
+            lightning(scene, t)
+        }
+        drawImage(frame.skyFront, topLeft = frame.glassAt.toOffset())
+        scale(scale, pivot = Offset.Zero) { falling(scene, t) }
+        drawImage(frame.glass, topLeft = frame.glassAt.toOffset())
+        scale(scale, pivot = Offset.Zero) { trickles(scene, t) }
+    }
+    drawImage(frame.back)
+    scale(scale, pivot = Offset.Zero) { steam(t, frame.steamFilter) }
+    withTransform({ transform(composeMatrix(RoomMotion.body(t), scale)) }) {
+        frame.plan.body.forEach { layer(images, it, scale, colorFilter = frame.grade) }
+    }
+    drawImage(frame.front)
+    withTransform({ transform(composeMatrix(RoomMotion.head(t), scale)) }) { drawImage(frame.head, topLeft = frame.headAt.toOffset()) }
+    frame.plan.lamplit.forEach { layer(images, it, scale, blendMode = BlendMode.Overlay) }
+    drawImage(frame.light, blendMode = BlendMode.Screen)
+}
+
+/** A canvas-px rectangle at [scale], rounded outwards to whole screen px. */
+private fun pixelBox(left: Float, top: Float, right: Float, bottom: Float, scale: Float) = IntRect(
+    floor(left * scale).toInt(), floor(top * scale).toInt(), ceil(right * scale).toInt(), ceil(bottom * scale).toInt(),
+)
+
+private fun IntOffset.toOffset() = Offset(x.toFloat(), y.toFloat())
 
 private const val CANVAS_WIDTH = 1280f
 private const val HEAD = "headmask"
+private val GLASS = Rect(SkyMath.GLASS_LEFT, SkyMath.GLASS_TOP, SkyMath.GLASS_RIGHT, SkyMath.GLASS_BOTTOM)
+private val EVERYWHERE = Rect(-1e5f, -1e5f, 1e5f, 1e5f)
 
 /** A canvas-px transform as a matrix for screen px drawn at [scale]. */
 private fun composeMatrix(t: RoomMotion.Affine, scale: Float) = androidx.compose.ui.graphics.Matrix(floatArrayOf(
@@ -168,7 +215,7 @@ private fun DrawScope.moon(scene: LofiScene) {
     val alpha = scene.opacity("tod-moon")
     if (alpha <= 0f) return
     val center = Offset(790f, 88f)
-    drawContext.canvas.saveLayer(Rect(Offset.Zero, size), Paint().apply { this.alpha = alpha })
+    drawContext.canvas.saveLayer(GLASS, Paint().apply { this.alpha = alpha })
     softDisc(center, 64f, 24f, Color(0xFFDDE6FF), scene.moon.glow)
     drawCircle(Color(0xFF2B3766), 22f, center, alpha = 0.6f)
     drawPath(moonPath(scene), Color(0xFFF4F1E4))
@@ -180,7 +227,7 @@ private fun DrawScope.sun(scene: LofiScene) {
     val visible = scene.weather.sunvis
     if (visible <= 0f) return
     val at = scene.offset("tod-sun").let { Offset(it.x, it.y) }
-    drawContext.canvas.saveLayer(Rect(Offset.Zero, size), Paint().apply { alpha = visible })
+    drawContext.canvas.saveLayer(GLASS, Paint().apply { alpha = visible })
     softDisc(at, 130f, 24f, Color(0xFFFFF6D6), 0.55f)
     softDisc(at, 110f, 24f, Color(0xFFFF9A55), scene.opacity("tod-sunwarm"))
     drawCircle(Color(0xFFFFFDF2), 34f, at)
@@ -229,7 +276,7 @@ private fun DrawScope.group(group: RoomPlan.PhaseGroup, images: LofiImages, scal
         alpha = group.alpha
         colorFilter = grade
     }
-    drawContext.canvas.saveLayer(Rect(Offset.Zero, size), paint)
+    drawContext.canvas.saveLayer(EVERYWHERE, paint) // the caller may have moved the origin
     group.layers.forEach { layer(images, it, scale) }
     drawContext.canvas.restore()
 }

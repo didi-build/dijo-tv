@@ -1,6 +1,8 @@
 package app.dijo.tv.feature.home
 
+import app.dijo.tv.core.model.HomeTheme
 import app.dijo.tv.core.model.WeatherNow
+import app.dijo.tv.feature.home.lofi.LatLon
 
 /** Everything the home screen draws. Built by [HomeRoute] from the data sources; set directly by screenshot tests. */
 data class HomeUiState(
@@ -12,4 +14,8 @@ data class HomeUiState(
     val favorites: List<FavoriteTile> = emptyList(),
     /** The name phones show for this TV in their Cast menu; null hides the line. */
     val castName: String? = null,
+    /** What Home looks like behind the clock and favorites. */
+    val theme: HomeTheme = HomeTheme.DEFAULT,
+    /** The weather location, for the Lo-fi room's sunrise and sunset. */
+    val place: LatLon? = null,
 )

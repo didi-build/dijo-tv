@@ -14,6 +14,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import app.dijo.tv.core.model.FavoriteRef
+import app.dijo.tv.core.model.HomeTheme
+import app.dijo.tv.feature.home.lofi.LatLon
 import app.dijo.tv.core.network.Connectivity
 import app.dijo.tv.data.config.ConfigState
 import app.dijo.tv.data.favorites.FavoritesRepository
@@ -49,6 +51,8 @@ class HomeDependencies(
     val updates: StateFlow<UpdateStatus>,
     /** The TV's Cast name, under the header buttons. */
     val castName: StateFlow<String?>,
+    /** Default or Lo-fi. Until the Settings row (M8 step 4) the app passes Default. */
+    val theme: StateFlow<HomeTheme>,
 )
 
 /** An Edit favorites session in progress, plus what it needs to save correctly on Done. */
@@ -89,6 +93,7 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     val update by deps.updates.collectAsState()
     val castName by deps.castName.collectAsState()
+    val theme by deps.theme.collectAsState()
     var editing by remember { mutableStateOf<Editing?>(null) }
     // Shown from Done until the store reports the saved list, so the row never flashes the old order.
     var justSaved by remember { mutableStateOf<List<FavoriteRef>?>(null) }
@@ -168,6 +173,8 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
         updateReady = update is UpdateStatus.ReadyToInstall,
         favorites = tiles,
         castName = castName,
+        theme = theme,
+        place = LatLon(weatherConfig.latitude, weatherConfig.longitude),
     )
     val settingsSheet: (@Composable () -> Unit)? = if (settingsOpen) ({ settings { settingsOpen = false } }) else null
     HomeScreen(state = state, allApps = allApps, edit = edit, settings = settingsSheet, actions = actions)

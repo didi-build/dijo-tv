@@ -12,6 +12,8 @@ import app.dijo.tv.core.model.FavoriteRef
 import app.dijo.tv.system.tv.TvApp
 import app.dijo.tv.core.model.WeatherCondition
 import app.dijo.tv.core.model.WeatherNow
+import app.dijo.tv.core.model.HomeTheme
+import app.dijo.tv.feature.home.lofi.LatLon
 import org.junit.Rule
 import org.junit.Test
 import java.time.LocalDateTime
@@ -37,6 +39,7 @@ class HomeScreenshotTest {
         focus: PreviewFocus = PreviewFocus.Favorite(0),
         allApps: AllAppsUiState? = null,
         edit: EditUiState? = null,
+        at: LocalDateTime = now,
     ) = paparazzi.snapshot {
         val withRow = if (state.favorites.isEmpty()) state.copy(favorites = CanvasFavorites) else state
         DijoTheme {
@@ -44,7 +47,7 @@ class HomeScreenshotTest {
                 withRow,
                 allApps = allApps,
                 edit = edit,
-                now = now,
+                now = at,
                 use24Hour = false,
                 timeSeconds = timeSeconds,
                 previewFocus = focus,
@@ -101,6 +104,17 @@ class HomeScreenshotTest {
     )
 
     /** The PlayStation input focused: its own surface color under the white border. */
+    /** Lo-fi on a December evening after sunset, snowing. Times are read in UTC (see [utc]). */
+    @Test fun lofiEveningSnow() = snap(lofi.copy(weather = WeatherNow(WeatherCondition.SNOW, -3, "Light snow")))
+
+    /** Lo-fi in the morning, the dawn light still fading into day. */
+    @Test fun lofiMorning() = snap(lofi, at = LocalDateTime.of(2026, 12, 6, 8, 40))
+
+    private val lofi = HomeUiState(WeatherNow(WeatherCondition.CLEAR_DAY, 2, "Sunny"), theme = HomeTheme.LOFI, place = LatLon(51.5, -0.13))
+
+    @get:Rule
+    val utc = UtcTimeZone()
+
     @Test fun inputFocused() = snap(HomeUiState(WeatherNow(WeatherCondition.SNOW, -3, "Light snow")), focus = PreviewFocus.Favorite(3))
 
     private companion object {

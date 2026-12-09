@@ -22,6 +22,10 @@ data class RoomPlan(
     /** The weather's grade on the room: darker and greyer under heavy skies. */
     val grade: Grade,
 ) {
+    /** Every image this plan draws. */
+    val layers: Set<String>
+        get() = (back.flatMap { it.layers } + body + front.flatMap { it.layers } + lamplit + light).mapTo(HashSet()) { it.layer }
+
     data class LayerDraw(val layer: String, val alpha: Float)
 
     data class PhaseGroup(val alpha: Float, val layers: List<LayerDraw>)
