@@ -16,6 +16,12 @@ object SkyMath {
     const val GLASS_BOTTOM = 414f
 
     /**
+     * The sky drifts at half the design's pace (`wx_block.py`): calmer to sit in front of. Clouds and
+     * overcast masses both.
+     */
+    const val DRIFT_PACE = 0.5f
+
+    /**
      * How far a cloud has drifted right of where the layout drew it, after [seconds]. It enters and
      * leaves fully outside the glass, so the loop never pops (`drift` in `wx_block.py`).
      */
@@ -29,7 +35,7 @@ object SkyMath {
     private fun driftOffset(cx: Float, half: Float, speed: Float, wind: Float, seconds: Double): Float {
         val from = GLASS_LEFT - half - cx
         val to = GLASS_RIGHT + half - cx
-        val travelled = (-from + speed * wind * seconds).mod((to - from).toDouble())
+        val travelled = (-from + speed * DRIFT_PACE * wind * seconds).mod((to - from).toDouble())
         return (from + travelled).toFloat()
     }
 
