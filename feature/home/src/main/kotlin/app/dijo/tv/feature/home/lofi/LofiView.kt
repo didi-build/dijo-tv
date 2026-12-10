@@ -102,7 +102,10 @@ class LofiFrame private constructor(
                     scale(scale, pivot = Offset.Zero) { clipRect(SkyMath.GLASS_LEFT, SkyMath.GLASS_TOP, SkyMath.GLASS_RIGHT, SkyMath.GLASS_BOTTOM) { draw() } }
                 }
             }
-            val skyBack = inGlass { skyColoursAndMoon(scene) }
+            val skyBack = inGlass {
+                skyColours(scene)
+                moon(scene)
+            }
             // The sun moves all day: it is drawn on its own, so it can glide between frames.
             val sun = if (scene.weather.sunvis > 0f) {
                 val side = ceil(2 * SUN_REACH * scale).toInt()
@@ -185,32 +188,35 @@ fun LofiView(
 
 /**
  * The room as it looks at [t] seconds with the [light] mix, drawn into one image of the frame's size
- * (for [RoomSnapshot] and [BuiltInRoom]). Without the clouds: they never sit where the live room's
- * will, so in the still the sky is clear and the clouds fade in with the live room instead of jumping.
+ * (for [RoomSnapshot] and [BuiltInRoom]). The sky in it is blank, only its colours: no sun, moon,
+ * stars, clouds or falling weather, so all of them fade in with the live room instead of jumping
+ * from where the still had them (the user's call, Dec 10).
  */
 internal fun LofiFrame.picture(images: LofiImages, t: Double, light: PhaseMix): ImageBitmap =
-    offscreen(size) { drawFrame(images, this@picture, t, light, withClouds = false) }
+    offscreen(size) { drawFrame(images, this@picture, t, light, still = true) }
 
-private fun DrawScope.drawFrame(images: LofiImages, frame: LofiFrame, t: Double, light: PhaseMix, withClouds: Boolean = true) {
+private fun DrawScope.drawFrame(images: LofiImages, frame: LofiFrame, t: Double, light: PhaseMix, still: Boolean = false) {
     val scene = frame.scene
     val scale = frame.scale
     val sunAt = scene.offset("tod-sun", light).let { Offset(it.x, it.y) }
     val stars = scene.opacity("tod-stars")
     val clouds = images.manifest.clouds + scene.weather.layout.clouds
-    drawImage(frame.skyBack, topLeft = frame.glassAt.toOffset())
+    if (still) scale(scale, pivot = Offset.Zero) { skyColours(scene) } else drawImage(frame.skyBack, topLeft = frame.glassAt.toOffset())
     clipRect(SkyMath.GLASS_LEFT * scale, SkyMath.GLASS_TOP * scale, SkyMath.GLASS_RIGHT * scale, SkyMath.GLASS_BOTTOM * scale) {
-        frame.sun?.let { drawImage(it, Offset(sunAt.x * scale - it.width / 2f, sunAt.y * scale - it.height / 2f), alpha = scene.weather.sunvis) }
-        if (stars > 0f) starField(images.manifest, stars, t, scale)
-        if (withClouds) drawClouds(images, clouds, scene.weather.wind, frame.cloudFilter, t, scale)
-        scale(scale, pivot = Offset.Zero) {
-            overcast(scene, t)
-            glowThrough(scene, sunAt)
-            lightning(scene, t)
+        if (!still) {
+            frame.sun?.let { drawImage(it, Offset(sunAt.x * scale - it.width / 2f, sunAt.y * scale - it.height / 2f), alpha = scene.weather.sunvis) }
+            if (stars > 0f) starField(images.manifest, stars, t, scale)
+            drawClouds(images, clouds, scene.weather.wind, frame.cloudFilter, t, scale)
+            scale(scale, pivot = Offset.Zero) {
+                overcast(scene, t)
+                glowThrough(scene, sunAt)
+                lightning(scene, t)
+            }
         }
         drawImage(frame.skyFront, topLeft = frame.glassAt.toOffset())
-        scale(scale, pivot = Offset.Zero) { falling(scene, t) }
+        if (!still) scale(scale, pivot = Offset.Zero) { falling(scene, t) }
         frame.glass?.let { drawImage(it, topLeft = frame.glassAt.toOffset()) }
-        scale(scale, pivot = Offset.Zero) { trickles(scene, t) }
+        if (!still) scale(scale, pivot = Offset.Zero) { trickles(scene, t) }
     }
     drawImage(frame.room)
     scale(scale, pivot = Offset.Zero) { steam(t, frame.steamFilter) }
@@ -282,7 +288,7 @@ private val DUSK_SKY = listOf(0f to Color(0xFF3A3C8C), 0.5f to Color(0xFFD9677A)
 private val NIGHT_SKY = listOf(0f to Color(0xFF070C24), 0.6f to Color(0xFF16224D), 1f to Color(0xFF2A3A6E))
 
 /** The design's sky rectangle (its gradients run from y 20 to 440), clipped to the glass. */
-private fun DrawScope.skyColoursAndMoon(scene: LofiScene) {
+private fun DrawScope.skyColours(scene: LofiScene) {
     clipRect(SkyMath.GLASS_LEFT, SkyMath.GLASS_TOP, SkyMath.GLASS_RIGHT, SkyMath.GLASS_BOTTOM) {
         fun gradient(stops: List<Pair<Float, Color>>, alpha: Float) {
             if (alpha <= 0f) return
@@ -295,7 +301,6 @@ private fun DrawScope.skyColoursAndMoon(scene: LofiScene) {
         gradient(DAWN_SKY, scene.opacity("tod-op-dawn"))
         gradient(DUSK_SKY, scene.opacity("tod-op-dusk"))
         gradient(NIGHT_SKY, scene.opacity("tod-op-night"))
-        moon(scene)
     }
 }
 
