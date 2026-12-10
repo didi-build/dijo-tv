@@ -22,10 +22,17 @@ object DevText {
     /** "3.2 app · 6.8 GPU / 16.7 ms": average ms of work per frame, against the screen's frame time. */
     fun work(work: WorkSummary?, budgetMs: Float) = work?.let { "${it.appMs} app \u00B7 ${it.gpuMs} GPU / ${"%.1f".format(Locale.ROOT, budgetMs)} ms" } ?: NONE
 
-    /** "Room in 2.4 s · 14 min ago": from Android starting the app to the room's first frame, and how long ago that start was. */
-    fun start(afterMs: Long?, atMillis: Long, nowMillis: Long) = afterMs?.let {
-        "Room in ${"%.1f".format(Locale.ROOT, it / 1000.0)} s \u00B7 ${ago(nowMillis - atMillis)}"
-    } ?: NONE
+    /**
+     * "0.3 s, live 2.4 s · 14 min ago": from Home first asking for the room to the saved picture of it
+     * ([pictureMs], null on a first run: "Live 2.4 s · …") and to the live room, and how long ago that start was.
+     */
+    fun start(pictureMs: Long?, liveMs: Long?, atMillis: Long, nowMillis: Long): String {
+        if (liveMs == null) return NONE
+        val live = "${seconds(liveMs)} s \u00B7 ${ago(nowMillis - atMillis)}"
+        return if (pictureMs != null) "${seconds(pictureMs)} s, live $live" else "Live $live"
+    }
+
+    private fun seconds(ms: Long) = "%.1f".format(Locale.ROOT, ms / 1000.0)
 
     fun memory(bytes: Long?) = bytes?.let { "${mb(it)} MB" } ?: NONE
 

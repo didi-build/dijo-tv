@@ -134,7 +134,7 @@ class HomeScreenshotTest {
     private val boardSmooth = DevPanelState(
         fps = "60 fps", smooth = true, slowest = "22 ms", dropped = "0 in the last 10 s",
         work = "3.4 app \u00B7 6.1 GPU / 16.7 ms",
-        redraw = "96 ms \u00B7 2 min ago", start = "Room in 2.4 s \u00B7 14 min ago", memory = "71 MB (images 38 \u00B7 caches 33)", light = "Dusk 70% \u00B7 Night 30%",
+        redraw = "96 ms \u00B7 2 min ago", start = "0.3 s, live 2.4 s \u00B7 14 min ago", memory = "71 MB (images 38 \u00B7 caches 33)", light = "Dusk 70% \u00B7 Night 30%",
         weather = "Light snow \u00B7 12 min old", location = "TV \u00B7 High Park, Toronto", app = "1.1.0 \u00B7 Lo-fi theme",
         music = "Playing",
     )

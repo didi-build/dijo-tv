@@ -141,6 +141,10 @@ fun LofiView(
     Box(modifier.fillMaxSize().drawBehind { drawFrame(images, frame, seconds(), light()) })
 }
 
+/** The room as it looks at [t] seconds with the [light] mix, drawn into one image of the frame's size (for [RoomSnapshot]). */
+internal fun LofiFrame.picture(images: LofiImages, t: Double, light: PhaseMix): ImageBitmap =
+    offscreen(size) { drawFrame(images, this@picture, t, light) }
+
 private fun DrawScope.drawFrame(images: LofiImages, frame: LofiFrame, t: Double, light: PhaseMix) {
     val scene = frame.scene
     val scale = frame.scale

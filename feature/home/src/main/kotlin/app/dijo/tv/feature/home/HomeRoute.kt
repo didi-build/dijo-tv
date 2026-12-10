@@ -218,7 +218,7 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
         // Read inside the panel, so the readout changing each second redraws only the panel.
         val rows: () -> DevPanelState = {
             val readout = r.value
-            val start = if (theme == HomeTheme.LOFI) DevText.start(RoomStart.afterMs, RoomStart.atMillis, readout.atMillis) else DevText.NONE
+            val start = if (theme == HomeTheme.LOFI) DevText.start(RoomStart.pictureAfterMs, RoomStart.afterMs, RoomStart.atMillis, readout.atMillis) else DevText.NONE
             devPanelState(readout, lofiReport.value.takeIf { theme == HomeTheme.LOFI }, weatherLine, locationLine, appLine, musicStatus, start)
         }
         rows

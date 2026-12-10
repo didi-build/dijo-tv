@@ -1,7 +1,10 @@
 package app.dijo.tv.feature.home.lofi
 
 import android.os.SystemClock
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,10 +18,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.IntSize
+import androidx.lifecycle.compose.LifecycleStartEffect
 import app.dijo.tv.core.designsystem.DijoColors
 import app.dijo.tv.core.model.WeatherCondition
 import kotlinx.coroutines.Dispatchers
@@ -30,7 +36,8 @@ import java.time.ZoneId
 /**
  * Home's Lo-fi background: the room at [now] (the minute clock) in the TV's time zone, at [place],
  * in the weather [condition]. Images decode and frames are drawn off the main thread; until the first
- * frame is ready the screen shows Home's plain background. [timeSeconds] fixes the moving parts for
+ * frame is ready the screen shows the picture of the room saved when Home was last left
+ * ([RoomSnapshot]), which then fades into the live room (Home's plain background only on the very first run). [timeSeconds] fixes the moving parts for
  * screenshot tests. [onFrame] hears about each frame drawn off the main thread, for Developer mode.
  */
 @Composable
@@ -44,21 +51,47 @@ fun LofiBackground(
 ) {
     // Screenshot tests (the only callers that fix the time) and previews draw at once: they cannot wait.
     val inPreview = timeSeconds != null || LocalInspectionMode.current
-    val assets = LocalContext.current.assets
+    val context = LocalContext.current
+    val assets = context.assets
     val images by produceState(if (inPreview) LofiImages.load(assets) else null, assets) {
         if (value == null) value = withContext(Dispatchers.IO) { LofiImages.load(assets) }
     }
+    // Last time's picture of the room, shown until the live room is ready (never in previews).
+    val snapshots = remember(context, inPreview) { if (inPreview) null else RoomSnapshot(context.filesDir).also { RoomStart.opened() } }
+    val picture by produceState<ImageBitmap?>(null, snapshots) {
+        if (snapshots != null) value = withContext(Dispatchers.IO) { snapshots.load() }?.also { RoomStart.pictureShown() }
+    }
     val moment = remember(now, place, condition) { LofiMoment.at(now.atZone(ZoneId.systemDefault()), place, condition) }
     BoxWithConstraints(modifier.fillMaxSize().background(DijoColors.Background)) {
-        val loaded = images ?: return@BoxWithConstraints
         val size = with(LocalDensity.current) { IntSize(maxWidth.roundToPx(), maxHeight.roundToPx()) }
-        val frame = rememberFrame(loaded, moment, size, drawNow = inPreview, onFrame) ?: return@BoxWithConstraints
-        val seconds = rememberSeconds(timeSeconds)
-        val sun = remember(now.toLocalDate(), place) { LofiMoment.sunTimes(now.atZone(ZoneId.systemDefault()), place) }
-        val light = remember(sun, frame, inPreview) { if (inPreview) ({ frame.scene.mix }) else ({ DayCycle.mix(Instant.now(), sun) }) }
-        LofiView(loaded, frame, seconds = seconds, light = light)
+        val loaded = images
+        val frame = if (loaded != null) rememberFrame(loaded, moment, size, drawNow = inPreview, onFrame) else null
+        if (loaded != null && frame != null) {
+            val seconds = rememberSeconds(timeSeconds)
+            val sun = remember(now.toLocalDate(), place) { LofiMoment.sunTimes(now.atZone(ZoneId.systemDefault()), place) }
+            val light = remember(sun, frame, inPreview) { if (inPreview) ({ frame.scene.mix }) else ({ DayCycle.mix(Instant.now(), sun) }) }
+            LofiView(loaded, frame, seconds = seconds, light = light)
+            if (snapshots != null) SaveWhenLeaving(snapshots) { frame.picture(loaded, seconds(), light()) }
+        }
+        // The picture fades out as the live room comes up underneath it, so Home never pops.
+        val cover by animateFloatAsState(if (frame == null) 1f else 0f, tween(COVER_FADE_MS), label = "room picture")
+        val shown = picture
+        if (shown != null && cover > 0f) {
+            Image(shown, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds, alpha = cover)
+        }
     }
 }
+
+/** Saves the room's picture each time Home goes out of view (an app opens, the screen turns off), drawn with the latest [draw]. */
+@Composable
+private fun SaveWhenLeaving(snapshots: RoomSnapshot, draw: () -> ImageBitmap) {
+    val latest by rememberUpdatedState(draw)
+    LifecycleStartEffect(snapshots) {
+        onStopOrDispose { snapshots.save(latest) }
+    }
+}
+
+private const val COVER_FADE_MS = 900
 
 /**
  * The frame for [moment], drawn off the main thread; the previous one stays up until it is ready.
