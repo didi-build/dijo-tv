@@ -64,8 +64,9 @@ class DevTextTest {
     }
 
     @Test fun `cold start time and how long ago`() {
-        assertEquals("Room in 2.4 s \u00B7 14 min ago", DevText.start(2_400, atMillis = 1_000, nowMillis = 1_000 + 14 * 60_000))
-        assertEquals("\u2013", DevText.start(null, 0, 5_000))
+        assertEquals("0.3 s, live 2.4 s \u00B7 14 min ago", DevText.start(320, 2_400, atMillis = 1_000, nowMillis = 1_000 + 14 * 60_000))
+        assertEquals("Live 2.4 s \u00B7 5 s ago", DevText.start(null, 2_400, atMillis = 1_000, nowMillis = 6_000))
+        assertEquals("\u2013", DevText.start(320, null, 0, 5_000))
     }
 
     @Test fun `on Lo-fi memory shows what the room holds`() {
