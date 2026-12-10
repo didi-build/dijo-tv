@@ -5,6 +5,7 @@ import app.dijo.tv.feature.home.lofi.LofiReport
 import app.dijo.tv.feature.home.music.MusicStatus
 import app.dijo.tv.feature.home.lofi.PhaseMix
 import java.time.Duration
+import java.util.Locale
 import kotlin.math.roundToInt
 
 /** The Developer mode panel's wording. Pure, so it is tested without drawing. */
@@ -18,6 +19,14 @@ object DevText {
 
     fun dropped(frames: FrameSummary?) = frames?.let { "${it.dropped} in the last 10 s" } ?: NONE
 
+    /** "3.2 app · 6.8 GPU / 16.7 ms": average ms of work per frame, against the screen's frame time. */
+    fun work(work: WorkSummary?, budgetMs: Float) = work?.let { "${it.appMs} app \u00B7 ${it.gpuMs} GPU / ${"%.1f".format(Locale.ROOT, budgetMs)} ms" } ?: NONE
+
+    /** "Room in 2.4 s · 14 min ago": from Android starting the app to the room's first frame, and how long ago that start was. */
+    fun start(afterMs: Long?, atMillis: Long, nowMillis: Long) = afterMs?.let {
+        "Room in ${"%.1f".format(Locale.ROOT, it / 1000.0)} s \u00B7 ${ago(nowMillis - atMillis)}"
+    } ?: NONE
+
     fun memory(bytes: Long?) = bytes?.let { "${mb(it)} MB" } ?: NONE
 
     /** "92 MB (images 38 · caches 33)": the app's total, then what the Lo-fi room holds of it. */
@@ -25,13 +34,16 @@ object DevText {
 
     /** "96 ms · 2 min ago": the last Lo-fi frame's draw time (decoding included) and how long ago. */
     fun redraw(room: LofiReport, nowMillis: Long): String {
-        val ago = maxOf(0L, nowMillis - room.atMillis) / 1000
-        val since = when {
+        return "${room.redrawMs} ms \u00B7 ${ago(nowMillis - room.atMillis)}"
+    }
+
+    private fun ago(millis: Long): String {
+        val ago = maxOf(0L, millis) / 1000
+        return when {
             ago < 60 -> "$ago s ago"
             ago < 3600 -> "${ago / 60} min ago"
             else -> "${ago / 3600} h ago"
         }
-        return "${room.redrawMs} ms \u00B7 $since"
     }
 
     /**
@@ -84,12 +96,22 @@ object DevText {
 }
 
 /** The panel's rows from what was measured. [room] is the Lo-fi room's last frame, null on Default: its rows show a dash. */
-fun devPanelState(readout: DevReadout, room: LofiReport?, weather: String, location: String, app: String, music: MusicStatus) = DevPanelState(
+fun devPanelState(
+    readout: DevReadout,
+    room: LofiReport?,
+    weather: String,
+    location: String,
+    app: String,
+    music: MusicStatus,
+    start: String = DevText.NONE,
+) = DevPanelState(
     fps = DevText.fps(readout.frames),
     smooth = readout.frames?.smooth ?: true,
     slowest = DevText.slowest(readout.frames),
     dropped = DevText.dropped(readout.frames),
+    work = DevText.work(readout.work, readout.budgetMs),
     redraw = room?.let { DevText.redraw(it, readout.atMillis) } ?: DevText.NONE,
+    start = start,
     memory = room?.let { DevText.memory(readout.memoryBytes, it) } ?: DevText.memory(readout.memoryBytes),
     light = room?.let { DevText.light(it.mix) } ?: DevText.NONE,
     music = DevText.music(music),

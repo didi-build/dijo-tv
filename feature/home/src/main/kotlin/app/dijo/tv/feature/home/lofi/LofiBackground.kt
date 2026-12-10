@@ -77,6 +77,7 @@ private fun rememberFrame(images: LofiImages, moment: LofiMoment, size: IntSize,
             built to LofiReport((end - start) / 1_000_000, end / 1_000_000, images.decodedBytes(), built.cacheBytes(), moment.mix)
         }
         frame = built
+        RoomStart.shown()
         tell(report)
     }
     return frame

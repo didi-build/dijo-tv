@@ -58,6 +58,16 @@ class DevTextTest {
         assertEquals("96 ms \u00B7 1 h ago", DevText.redraw(room, nowMillis = 10_000 + 3_700_000))
     }
 
+    @Test fun `frame work against the screen's frame time`() {
+        assertEquals("3.4 app \u00B7 6.1 GPU / 16.7 ms", DevText.work(WorkSummary(3.4f, 6.1f), 1000f / 60))
+        assertEquals("\u2013", DevText.work(null, 16.7f))
+    }
+
+    @Test fun `cold start time and how long ago`() {
+        assertEquals("Room in 2.4 s \u00B7 14 min ago", DevText.start(2_400, atMillis = 1_000, nowMillis = 1_000 + 14 * 60_000))
+        assertEquals("\u2013", DevText.start(null, 0, 5_000))
+    }
+
     @Test fun `on Lo-fi memory shows what the room holds`() {
         assertEquals("92 MB (images 38 \u00B7 caches 33)", DevText.memory(92 * mb, room))
     }
