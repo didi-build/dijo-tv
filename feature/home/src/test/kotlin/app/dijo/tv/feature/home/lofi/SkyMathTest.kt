@@ -7,20 +7,21 @@ import kotlin.test.assertTrue
 
 class SkyMathTest {
     private val cloud = LofiManifest.Cloud(cx = 640f, cy = 120f, scale = 1.25f, speed = 2.459f)
+    private val pace = cloud.speed * SkyMath.DRIFT_PACE
 
     @Test
-    fun `clouds start where the layout drew them and drift right at their speed and the wind's`() {
+    fun `clouds start where the layout drew them and drift right at half their speed, times the wind`() {
         assertEquals(0f, SkyMath.cloudOffset(cloud, wind = 1f, seconds = 0.0), 1e-3f)
-        assertEquals(24.59f, SkyMath.cloudOffset(cloud, wind = 1f, seconds = 10.0), 1e-2f)
-        assertEquals(49.18f, SkyMath.cloudOffset(cloud, wind = 2f, seconds = 10.0), 1e-2f)
+        assertEquals(12.295f, SkyMath.cloudOffset(cloud, wind = 1f, seconds = 10.0), 1e-2f)
+        assertEquals(24.59f, SkyMath.cloudOffset(cloud, wind = 2f, seconds = 10.0), 1e-2f)
     }
 
     @Test
     fun `a cloud leaves fully past the right of the glass and comes back fully off the left`() {
         val half = 150f * cloud.scale
-        val loop = (SkyMath.GLASS_RIGHT - SkyMath.GLASS_LEFT + 2 * half) / cloud.speed
-        val justBefore = cloud.cx + SkyMath.cloudOffset(cloud, 1f, (SkyMath.GLASS_RIGHT + half - cloud.cx) / cloud.speed - 0.01)
-        val justAfter = cloud.cx + SkyMath.cloudOffset(cloud, 1f, (SkyMath.GLASS_RIGHT + half - cloud.cx) / cloud.speed + 0.01)
+        val loop = (SkyMath.GLASS_RIGHT - SkyMath.GLASS_LEFT + 2 * half) / pace
+        val justBefore = cloud.cx + SkyMath.cloudOffset(cloud, 1f, (SkyMath.GLASS_RIGHT + half - cloud.cx) / pace - 0.01)
+        val justAfter = cloud.cx + SkyMath.cloudOffset(cloud, 1f, (SkyMath.GLASS_RIGHT + half - cloud.cx) / pace + 0.01)
         assertEquals(SkyMath.GLASS_RIGHT + half, justBefore, 0.1f)
         assertEquals(SkyMath.GLASS_LEFT - half, justAfter, 0.1f)
         assertEquals(0f, SkyMath.cloudOffset(cloud, 1f, loop.toDouble()), 0.05f, "one full loop later it is back")

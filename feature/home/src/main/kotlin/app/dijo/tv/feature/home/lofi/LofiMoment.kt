@@ -26,13 +26,16 @@ data class LofiMoment(val mix: PhaseMix, val moon: MoonPhase, val look: LofiWeat
          * follows a day), in the weather [condition] (null: clear).
          */
         fun at(now: ZonedDateTime, place: LatLon?, condition: WeatherCondition?): LofiMoment {
-            val sun = if (place != null) {
-                SunTimes.of(now.toLocalDate(), place.latitude, place.longitude)
-            } else {
-                SunTimes.RiseAndSet(at(now, SUNRISE), at(now, SUNSET))
-            }
+            val sun = sunTimes(now, place)
             val instant = now.toInstant()
             return LofiMoment(DayCycle.mix(instant, sun).rounded(), MoonPhase(round(MoonPhase.at(instant).phase)), LofiWeather.of(condition))
+        }
+
+        /** Today's sunrise and sunset at [place] (null: 7:00 and 19:00 in [now]'s time zone). */
+        fun sunTimes(now: ZonedDateTime, place: LatLon?): SunTimes = if (place != null) {
+            SunTimes.of(now.toLocalDate(), place.latitude, place.longitude)
+        } else {
+            SunTimes.RiseAndSet(at(now, SUNRISE), at(now, SUNSET))
         }
 
         private fun at(now: ZonedDateTime, time: LocalTime): Instant = now.toLocalDate().atTime(time).atZone(now.zone).toInstant()

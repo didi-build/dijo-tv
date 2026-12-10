@@ -23,6 +23,7 @@ import app.dijo.tv.core.designsystem.DijoColors
 import app.dijo.tv.core.model.WeatherCondition
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 
@@ -53,7 +54,9 @@ fun LofiBackground(
         val size = with(LocalDensity.current) { IntSize(maxWidth.roundToPx(), maxHeight.roundToPx()) }
         val frame = rememberFrame(loaded, moment, size, drawNow = inPreview, onFrame) ?: return@BoxWithConstraints
         val seconds = rememberSeconds(timeSeconds)
-        LofiView(loaded, frame, seconds = seconds)
+        val sun = remember(now.toLocalDate(), place) { LofiMoment.sunTimes(now.atZone(ZoneId.systemDefault()), place) }
+        val light = remember(sun, frame, inPreview) { if (inPreview) ({ frame.scene.mix }) else ({ DayCycle.mix(Instant.now(), sun) }) }
+        LofiView(loaded, frame, seconds = seconds, light = light)
     }
 }
 
