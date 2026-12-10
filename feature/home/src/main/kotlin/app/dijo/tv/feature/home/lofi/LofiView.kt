@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import kotlin.math.roundToInt
 
 /**
- * What only changes with the light, drawn once into images: the sky's colours, sun and moon; the
+ * What only changes with the light, drawn once into images: the sky's colours and moon; the sun; the
  * roofs, fog and drops in front of the clouds; the room behind and in front of the dog; his head; the
  * light. [build] does the drawing and can run off the main thread, so a new frame never stalls the
  * animation. [LofiView] copies these images every frame, with the moving parts drawn live in between.
@@ -48,6 +48,7 @@ class LofiFrame private constructor(
     internal val scale: Float,
     internal val glassAt: IntOffset,
     internal val skyBack: ImageBitmap,
+    internal val sun: ImageBitmap?,
     internal val skyFront: ImageBitmap,
     internal val glass: ImageBitmap,
     internal val back: ImageBitmap,
@@ -60,7 +61,7 @@ class LofiFrame private constructor(
     internal val steamFilter: ColorFilter,
 ) {
     /** Memory this frame's offscreen images take (the window, room and light caches), for Developer mode. */
-    fun cacheBytes(): Long = listOf(skyBack, skyFront, glass, back, front, head, light).sumOf { with(LofiImages) { it.bytes() } }
+    fun cacheBytes(): Long = listOfNotNull(skyBack, sun, skyFront, glass, back, front, head, light).sumOf { with(LofiImages) { it.bytes() } }
 
     companion object {
         /** Draws [scene] for a box of [size] px. Decodes the images it needs and lets go of the others. */
@@ -77,7 +78,14 @@ class LofiFrame private constructor(
                     scale(scale, pivot = Offset.Zero) { clipRect(SkyMath.GLASS_LEFT, SkyMath.GLASS_TOP, SkyMath.GLASS_RIGHT, SkyMath.GLASS_BOTTOM) { draw() } }
                 }
             }
-            val skyBack = inGlass { skyColoursSunAndMoon(scene) }
+            val skyBack = inGlass { skyColoursAndMoon(scene) }
+            // The sun moves all day: it is drawn on its own, so it can glide between frames.
+            val sun = if (scene.weather.sunvis > 0f) {
+                val side = ceil(2 * SUN_REACH * scale).toInt()
+                offscreen(IntSize(side, side)) { scale(scale, pivot = Offset.Zero) { sun(scene, Offset(side / 2f / scale, side / 2f / scale)) } }
+            } else {
+                null
+            }
             // still, in front of the clouds and overcast: roofs (snow on them), city lights, fog, snow on the sill
             val skyFront = inGlass {
                 withTransform({ scale(1f / scale, pivot = Offset.Zero) }) {
@@ -107,7 +115,7 @@ class LofiFrame private constructor(
             images.retainPhases(plan.layers)
             return LofiFrame(
                 scene, size, plan, scale,
-                glassBox.topLeft, skyBack, skyFront, glass, back, front, headBox.topLeft, head, light,
+                glassBox.topLeft, skyBack, sun, skyFront, glass, back, front, headBox.topLeft, head, light,
                 grade,
                 cloudFilter = ColorFilter.colorMatrix(ColorMatrix(scene.filter("tod-clouds").colorMatrix())),
                 steamFilter = ColorFilter.colorMatrix(ColorMatrix(scene.filter("tod-room").colorMatrix())),
@@ -119,24 +127,34 @@ class LofiFrame private constructor(
 /**
  * The Lo-fi room with its live sky, filling its box (16:9), from a [frame] built for that box's size.
  * [seconds] is read only while drawing, so the clouds, rain and the dog move without recomposing.
+ * [light] is the time-of-day mix right now, read while drawing too, so the sun glides along its path
+ * between frames (which are drawn only when the light visibly changes); by default the frame's own.
  */
 @Composable
-fun LofiView(images: LofiImages, frame: LofiFrame, seconds: () -> Double, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().drawBehind { drawFrame(images, frame, seconds()) })
+fun LofiView(
+    images: LofiImages,
+    frame: LofiFrame,
+    seconds: () -> Double,
+    modifier: Modifier = Modifier,
+    light: () -> PhaseMix = { frame.scene.mix },
+) {
+    Box(modifier.fillMaxSize().drawBehind { drawFrame(images, frame, seconds(), light()) })
 }
 
-private fun DrawScope.drawFrame(images: LofiImages, frame: LofiFrame, t: Double) {
+private fun DrawScope.drawFrame(images: LofiImages, frame: LofiFrame, t: Double, light: PhaseMix) {
     val scene = frame.scene
     val scale = frame.scale
+    val sunAt = scene.offset("tod-sun", light).let { Offset(it.x, it.y) }
     val stars = scene.opacity("tod-stars")
     val clouds = images.manifest.clouds + scene.weather.layout.clouds
     drawImage(frame.skyBack, topLeft = frame.glassAt.toOffset())
     clipRect(SkyMath.GLASS_LEFT * scale, SkyMath.GLASS_TOP * scale, SkyMath.GLASS_RIGHT * scale, SkyMath.GLASS_BOTTOM * scale) {
+        frame.sun?.let { drawImage(it, Offset(sunAt.x * scale - it.width / 2f, sunAt.y * scale - it.height / 2f), alpha = scene.weather.sunvis) }
         if (stars > 0f) starField(images.manifest, stars, t, scale)
         drawClouds(images, clouds, scene.weather.wind, frame.cloudFilter, t, scale)
         scale(scale, pivot = Offset.Zero) {
             overcast(scene, t)
-            glowThrough(scene)
+            glowThrough(scene, sunAt)
             lightning(scene, t)
         }
         drawImage(frame.skyFront, topLeft = frame.glassAt.toOffset())
@@ -196,7 +214,7 @@ private val DUSK_SKY = listOf(0f to Color(0xFF3A3C8C), 0.5f to Color(0xFFD9677A)
 private val NIGHT_SKY = listOf(0f to Color(0xFF070C24), 0.6f to Color(0xFF16224D), 1f to Color(0xFF2A3A6E))
 
 /** The design's sky rectangle (its gradients run from y 20 to 440), clipped to the glass. */
-private fun DrawScope.skyColoursSunAndMoon(scene: LofiScene) {
+private fun DrawScope.skyColoursAndMoon(scene: LofiScene) {
     clipRect(SkyMath.GLASS_LEFT, SkyMath.GLASS_TOP, SkyMath.GLASS_RIGHT, SkyMath.GLASS_BOTTOM) {
         fun gradient(stops: List<Pair<Float, Color>>, alpha: Float) {
             if (alpha <= 0f) return
@@ -210,7 +228,6 @@ private fun DrawScope.skyColoursSunAndMoon(scene: LofiScene) {
         gradient(DUSK_SKY, scene.opacity("tod-op-dusk"))
         gradient(NIGHT_SKY, scene.opacity("tod-op-night"))
         moon(scene)
-        sun(scene)
     }
 }
 
@@ -225,17 +242,15 @@ private fun DrawScope.moon(scene: LofiScene) {
     drawContext.canvas.restore()
 }
 
-/** The crisp sun; the weather lets only [WeatherSettings.sunvis] of it through. */
-private fun DrawScope.sun(scene: LofiScene) {
-    val visible = scene.weather.sunvis
-    if (visible <= 0f) return
-    val at = scene.offset("tod-sun").let { Offset(it.x, it.y) }
-    drawContext.canvas.saveLayer(GLASS, Paint().apply { alpha = visible })
+/** How far the sun's glow reaches from its centre: the widest soft disc, 130 + 3 sigma. */
+private const val SUN_REACH = 130f + 3 * 24f
+
+/** The crisp sun at [at], fully visible: the weather lets only [WeatherSettings.sunvis] of it through when it is drawn. */
+private fun DrawScope.sun(scene: LofiScene, at: Offset) {
     softDisc(at, 130f, 24f, Color(0xFFFFF6D6), 0.55f)
     softDisc(at, 110f, 24f, Color(0xFFFF9A55), scene.opacity("tod-sunwarm"))
     drawCircle(Color(0xFFFFFDF2), 34f, at)
     drawCircle(Color(0xFFFFC27A), 34f, at, alpha = scene.opacity("tod-sundisc"))
-    drawContext.canvas.restore()
 }
 
 private fun DrawScope.starField(manifest: LofiManifest, alpha: Float, t: Double, scale: Float) {
@@ -250,15 +265,21 @@ private fun DrawScope.drawClouds(images: LofiImages, clouds: List<LofiManifest.C
     for (cloud in clouds) {
         val x = cloud.cx + SkyMath.cloudOffset(cloud, wind, t)
         val s = cloud.scale
-        drawImage(
-            image,
-            srcOffset = IntOffset.Zero,
-            srcSize = IntSize(image.width, image.height),
-            dstOffset = IntOffset(((x + sprite.x0 * s) * scale).roundToInt(), ((cloud.cy + sprite.y0 * s) * scale).roundToInt()),
-            dstSize = IntSize((sprite.w * s * scale).roundToInt(), (sprite.h * s * scale).roundToInt()),
-            colorFilter = filter,
-            filterQuality = FilterQuality.Medium,
-        )
+        // Clouds drift a few px a second: drawn at whole pixels they would step, not glide. The image
+        // goes to a whole pixel and the canvas moves it the fraction left over.
+        val left = (x + sprite.x0 * s) * scale
+        val top = (cloud.cy + sprite.y0 * s) * scale
+        translate(left - floor(left), top - floor(top)) {
+            drawImage(
+                image,
+                srcOffset = IntOffset.Zero,
+                srcSize = IntSize(image.width, image.height),
+                dstOffset = IntOffset(floor(left).toInt(), floor(top).toInt()),
+                dstSize = IntSize((sprite.w * s * scale).roundToInt(), (sprite.h * s * scale).roundToInt()),
+                colorFilter = filter,
+                filterQuality = FilterQuality.Medium,
+            )
+        }
     }
 }
 

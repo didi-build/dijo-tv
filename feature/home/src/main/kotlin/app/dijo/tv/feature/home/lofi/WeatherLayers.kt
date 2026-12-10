@@ -43,10 +43,9 @@ internal fun DrawScope.overcast(scene: LofiScene, seconds: Double) {
 }
 
 /** Sun and moon still glowing through cloud, fog or snow. */
-internal fun DrawScope.glowThrough(scene: LofiScene) {
+internal fun DrawScope.glowThrough(scene: LofiScene, sun: Offset) {
     val t = scene.weather.thru
     if (t <= 0f) return
-    val sun = scene.offset("tod-sun").let { Offset(it.x, it.y) }
     softDisc(sun, 120f, 24f, Color(0xFFFFF4DC), 0.45f * t)
     softDisc(sun, 100f, 24f, Color(0xFFFF9A55), scene.opacity("wx-thru-warm") * t)
     softDisc(sun, 30f, 10f, Color(0xFFFFFBEC), 0.8f * t)

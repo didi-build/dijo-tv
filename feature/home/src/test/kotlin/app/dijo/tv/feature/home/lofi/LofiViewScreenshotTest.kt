@@ -20,10 +20,10 @@ class LofiViewScreenshotTest {
 
     private val images by lazy { LofiImages.load(paparazzi.context.assets) }
 
-    private fun shot(mix: PhaseMix, look: LofiWeather = LofiWeather.CLEAR, moon: MoonPhase = MoonPhase(0.5), seconds: Double = 0.0) {
+    private fun shot(mix: PhaseMix, look: LofiWeather = LofiWeather.CLEAR, moon: MoonPhase = MoonPhase(0.5), seconds: Double = 0.0, light: PhaseMix = mix) {
         val frame = LofiFrame.build(images, LofiScene(images.manifest, mix, look, moon), IntSize(1920, 1080))
         paparazzi.snapshot {
-            Box(Modifier.fillMaxSize()) { LofiView(images, frame, seconds = { seconds }) }
+            Box(Modifier.fillMaxSize()) { LofiView(images, frame, seconds = { seconds }, light = { light }) }
         }
     }
 
@@ -55,6 +55,9 @@ class LofiViewScreenshotTest {
         assertTrue(one in 40.0..75.0, "one time of day: $one MB")
         assertTrue(fade in 50.0..95.0 && fade > one, "cross-fade: $fade MB")
     }
+
+    /** A frame drawn for midday, shown later in the afternoon: only the sun has moved on, down its path towards dusk. */
+    @Test fun sunMovesOnBetweenFrames() = shot(PhaseMix.DAY, light = PhaseMix(0f, 0.6f, 0.4f, 0f))
 
     @Test fun dawn() = shot(PhaseMix.DAWN)
     @Test fun day() = shot(PhaseMix.DAY)

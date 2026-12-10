@@ -7,6 +7,8 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.math.abs
 
 class LofiSceneTest {
     private val manifest = LofiTestData.manifest
@@ -60,6 +62,29 @@ class LofiSceneTest {
         val scene = LofiScene(manifest, halfway, LofiWeather.CLEAR, moon)
         assertEquals((1f + 0.15f) / 2, scene.opacity("tod-wash"), 1e-4f)
         assertEquals(Point((1000f + 975f) / 2, (60f + 322f) / 2), scene.offset("tod-sun"))
+    }
+
+    @Test
+    fun `the sun can be placed at the live mix, between frames`() {
+        val frame = LofiScene(manifest, PhaseMix.DAY, LofiWeather.CLEAR, moon)
+        assertEquals(Point(1000f, 60f), frame.offset("tod-sun"))
+        assertEquals(Point(975f, 322f), frame.offset("tod-sun", PhaseMix.DUSK))
+    }
+
+    @Test
+    fun `followed second by second, the sun glides rather than jumps`() {
+        val noon = Instant.parse("2026-12-10T12:00:00Z")
+        val sun = SunTimes.RiseAndSet(noon.minusSeconds(5 * 3600), noon.plusSeconds(5 * 3600))
+        val scene = LofiScene(manifest, PhaseMix.DAY, LofiWeather.CLEAR, moon)
+        // across the whole slide from day into dusk, before sunset
+        var at = scene.offset("tod-sun", DayCycle.mix(noon, sun))
+        for (s in 1..5 * 3600L) {
+            val next = scene.offset("tod-sun", DayCycle.mix(noon.plusSeconds(s), sun))
+            assertTrue(abs(next.x - at.x) < 0.2f && abs(next.y - at.y) < 0.2f, "moved from $at to $next at +$s s")
+            at = next
+        }
+        assertEquals(975f, at.x, 0.01f)
+        assertEquals(322f, at.y, 0.01f)
     }
 
     @Test

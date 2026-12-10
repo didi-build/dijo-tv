@@ -23,10 +23,10 @@ class LofiScene(
         return mix.blend(values)
     }
 
-    /** A keyframe's position now (the sun's path). */
-    fun offset(name: String): Point {
+    /** A keyframe's position now (the sun's path), or at another [at] mix, such as the live one between frames. */
+    fun offset(name: String, at: PhaseMix = mix): Point {
         val k = manifest.keyframes[name] as? Keyframe.Offset ?: error("no position keyframe $name")
-        return Point(mix.blend(k.values.map { it.x }), mix.blend(k.values.map { it.y }))
+        return Point(at.blend(k.values.map { it.x }), at.blend(k.values.map { it.y }))
     }
 
     /** A keyframe's colour filter now (room, clouds, roofs). */
