@@ -11,6 +11,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -37,9 +38,17 @@ import kotlin.math.roundToInt
 
 /**
  * What only changes with the light, drawn once into images: the sky's colours and moon; the sun; the
- * roofs, fog and drops in front of the clouds; the room behind and in front of the dog; his head; the
- * light. [build] does the drawing and can run off the main thread, so a new frame never stalls the
- * animation. [LofiView] copies these images every frame, with the moving parts drawn live in between.
+ * roofs, fog and drops in front of the clouds; the whole room, lit, in one image; and a small patch
+ * around the dog, the only part of the room that moves. [build] does the drawing and can run off the
+ * main thread, so a new frame never stalls the animation. [LofiView] copies these images every frame,
+ * with the moving parts drawn live in between.
+ *
+ * Kept to as few full-screen images as possible, because copying them is most of the TV's work each
+ * frame (Dec 10: 10.9 ms of GPU time of a 16.7 ms frame with the room in three full-screen layers).
+ * Outside the window the room is solid, so its light is painted straight into [room]. Inside the
+ * window the light also falls on the moving sky, so there it is drawn live ([windowLight]) over the
+ * room and sky, as before. Around the dog, the room's layers are kept as small crops ([dog]) so he can
+ * breathe between them.
  */
 class LofiFrame private constructor(
     val scene: LofiScene,
@@ -50,18 +59,33 @@ class LofiFrame private constructor(
     internal val skyBack: ImageBitmap,
     internal val sun: ImageBitmap?,
     internal val skyFront: ImageBitmap,
-    internal val glass: ImageBitmap,
-    internal val back: ImageBitmap,
-    internal val front: ImageBitmap,
+    /** Drops on the glass; null when the weather has none. */
+    internal val glass: ImageBitmap?,
+    /** The whole room, lit, with the window clear where the sky shows. Light inside the window is not in it. */
+    internal val room: ImageBitmap,
+    /** The light that falls through the window, screen-blended live over the room and sky in the glass. */
+    internal val windowLight: ImageBitmap,
+    internal val dog: DogPatch,
     internal val headAt: IntOffset,
     internal val head: ImageBitmap,
-    internal val light: ImageBitmap,
     internal val grade: ColorFilter?,
     internal val cloudFilter: ColorFilter,
     internal val steamFilter: ColorFilter,
 ) {
     /** Memory this frame's offscreen images take (the window, room and light caches), for Developer mode. */
-    fun cacheBytes(): Long = listOfNotNull(skyBack, sun, skyFront, glass, back, front, head, light).sumOf { with(LofiImages) { it.bytes() } }
+    fun cacheBytes(): Long = listOfNotNull(skyBack, sun, skyFront, glass, room, windowLight, dog.back, dog.front, dog.light, head)
+        .sumOf { with(LofiImages) { it.bytes() } }
+
+    /**
+     * The room around the dog, at [at] in screen px, in the layers he moves between: what is behind
+     * him, what is in front of him (with a hole where his head goes), and the light on top.
+     */
+    class DogPatch internal constructor(
+        internal val at: IntOffset,
+        internal val back: ImageBitmap,
+        internal val front: ImageBitmap,
+        internal val light: ImageBitmap,
+    )
 
     companion object {
         /** Draws [scene] for a box of [size] px. Decodes the images it needs and lets go of the others. */
@@ -96,26 +120,44 @@ class LofiFrame private constructor(
                 fog(scene)
                 sillSnow(scene)
             }
-            val glass = inGlass { drops(scene) }
-            val back = offscreen(size) { plan.back.forEach { group(it, images, scale, grade) } }
-            // The dog's head moves as he breathes: it is lifted out of the front image and drawn on its own.
-            val front = offscreen(size) {
-                plan.front.forEach { group(it, images, scale, grade) }
-                layer(images, RoomPlan.LayerDraw(HEAD, 1f), scale, blendMode = BlendMode.DstOut)
+            val glass = if (scene.weather.layout.drops.isEmpty()) null else inGlass { drops(scene) }
+            fun DrawScope.back() = plan.back.forEach { group(it, images, scale, grade) }
+            fun DrawScope.front() = plan.front.forEach { group(it, images, scale, grade) }
+            fun DrawScope.lamplit() = plan.lamplit.forEach { layer(images, it, scale, blendMode = BlendMode.Overlay) }
+            fun DrawScope.light() = plan.light.forEach { layer(images, it, scale, blendMode = BlendMode.Screen) }
+            val room = offscreen(size) {
+                back()
+                front()
+                lamplit()
+                // Outside the window the room is solid, so its light can be painted straight on.
+                clipRect(glassBox.left.toFloat(), glassBox.top.toFloat(), glassBox.right.toFloat(), glassBox.bottom.toFloat(), ClipOp.Difference) { light() }
             }
+            fun crop(box: IntRect, background: Color = Color.Transparent, draw: DrawScope.() -> Unit) =
+                offscreen(box.size, background) { translate(-box.left.toFloat(), -box.top.toFloat()) { draw() } }
+            val windowLight = crop(glassBox, Color.Black) { light() }
+            // The dog breathes between the room's back and front layers, under its lamp light and window light.
+            val dogBox = pixelBox(DOG.left, DOG.top, DOG.right, DOG.bottom, scale)
+            val dog = DogPatch(
+                at = dogBox.topLeft,
+                back = crop(dogBox) { back() },
+                front = crop(dogBox) {
+                    front()
+                    layer(images, RoomPlan.LayerDraw(HEAD, 1f), scale, blendMode = BlendMode.DstOut)
+                },
+                light = crop(dogBox, Color.Black) { light() },
+            )
             val mask = images.manifest.layers.getValue(HEAD)
             val headBox = pixelBox(mask.x, mask.y, mask.x + mask.w, mask.y + mask.h, scale)
             val head = offscreen(headBox.size) {
                 translate(-headBox.left.toFloat(), -headBox.top.toFloat()) {
-                    plan.front.forEach { group(it, images, scale, grade) }
+                    front()
                     layer(images, RoomPlan.LayerDraw(HEAD, 1f), scale, blendMode = BlendMode.DstIn)
                 }
             }
-            val light = offscreen(size, Color.Black) { plan.light.forEach { layer(images, it, scale, blendMode = BlendMode.Screen) } }
             images.retainPhases(plan.layers)
             return LofiFrame(
                 scene, size, plan, scale,
-                glassBox.topLeft, skyBack, sun, skyFront, glass, back, front, headBox.topLeft, head, light,
+                glassBox.topLeft, skyBack, sun, skyFront, glass, room, windowLight, dog, headBox.topLeft, head,
                 grade,
                 cloudFilter = ColorFilter.colorMatrix(ColorMatrix(scene.filter("tod-clouds").colorMatrix())),
                 steamFilter = ColorFilter.colorMatrix(ColorMatrix(scene.filter("tod-room").colorMatrix())),
@@ -163,18 +205,29 @@ private fun DrawScope.drawFrame(images: LofiImages, frame: LofiFrame, t: Double,
         }
         drawImage(frame.skyFront, topLeft = frame.glassAt.toOffset())
         scale(scale, pivot = Offset.Zero) { falling(scene, t) }
-        drawImage(frame.glass, topLeft = frame.glassAt.toOffset())
+        frame.glass?.let { drawImage(it, topLeft = frame.glassAt.toOffset()) }
         scale(scale, pivot = Offset.Zero) { trickles(scene, t) }
     }
-    drawImage(frame.back)
+    drawImage(frame.room)
     scale(scale, pivot = Offset.Zero) { steam(t, frame.steamFilter) }
-    withTransform({ transform(composeMatrix(RoomMotion.body(t), scale)) }) {
-        frame.plan.body.forEach { layer(images, it, scale, colorFilter = frame.grade) }
+    // The window's light falls on the room, the steam and the sky alike: screen-blended over all of them.
+    val glass = frame.glassAt.toOffset()
+    clipRect(glass.x, glass.y, glass.x + frame.windowLight.width, glass.y + frame.windowLight.height) {
+        drawImage(frame.windowLight, topLeft = glass, blendMode = BlendMode.Screen)
     }
-    drawImage(frame.front)
-    withTransform({ transform(composeMatrix(RoomMotion.head(t), scale)) }) { drawImage(frame.head, topLeft = frame.headAt.toOffset()) }
-    frame.plan.lamplit.forEach { layer(images, it, scale, blendMode = BlendMode.Overlay) }
-    drawImage(frame.light, blendMode = BlendMode.Screen)
+    // The dog, breathing between the room's layers. Only this small patch of the room is redrawn.
+    val dog = frame.dog
+    val at = dog.at.toOffset()
+    drawImage(dog.back, topLeft = at)
+    clipRect(at.x, at.y, at.x + dog.back.width, at.y + dog.back.height) {
+        withTransform({ transform(composeMatrix(RoomMotion.body(t), scale)) }) {
+            frame.plan.body.forEach { layer(images, it, scale, colorFilter = frame.grade) }
+        }
+        drawImage(dog.front, topLeft = at)
+        withTransform({ transform(composeMatrix(RoomMotion.head(t), scale)) }) { drawImage(frame.head, topLeft = frame.headAt.toOffset()) }
+        frame.plan.lamplit.forEach { layer(images, it, scale, blendMode = BlendMode.Overlay) }
+        drawImage(dog.light, topLeft = at, blendMode = BlendMode.Screen)
+    }
 }
 
 /** A canvas-px rectangle at [scale], rounded outwards to whole screen px. */
@@ -187,6 +240,13 @@ private fun IntOffset.toOffset() = Offset(x.toFloat(), y.toFloat())
 private const val CANVAS_WIDTH = 1280f
 private const val HEAD = "headmask"
 private val GLASS = Rect(SkyMath.GLASS_LEFT, SkyMath.GLASS_TOP, SkyMath.GLASS_RIGHT, SkyMath.GLASS_BOTTOM)
+
+/**
+ * Everywhere the breathing dog can reach (canvas px): his body grows up to 1.5% wider and 7.5% taller
+ * from his belly, his head lifts 2 px and nods 1°, with a few px to spare. Outside the window, so the
+ * room is solid under it.
+ */
+private val DOG = Rect(1038f, 474f, 1194f, 558f)
 private val EVERYWHERE = Rect(-1e5f, -1e5f, 1e5f, 1e5f)
 
 /** A canvas-px transform as a matrix for screen px drawn at [scale]. */
