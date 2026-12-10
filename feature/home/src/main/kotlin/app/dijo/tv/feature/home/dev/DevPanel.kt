@@ -32,7 +32,11 @@ data class DevPanelState(
     val smooth: Boolean,
     val slowest: String,
     val dropped: String,
+    /** Average work per frame, app and GPU, against the frame time (added Dec 10, after the panel's board). */
+    val work: String,
     val redraw: String,
+    /** How long the room took to appear after the app last started, and when (added Dec 10). */
+    val start: String,
     val memory: String,
     val light: String,
     /** Whether the theme music is playing, and why not (added Dec 9, after the panel's board). */
@@ -69,7 +73,9 @@ fun DevPanel(state: () -> DevPanelState, modifier: Modifier = Modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(1.cdp)) {
             Line("Slowest frame", s.slowest)
             Line("Dropped", s.dropped)
+            Line("Frame work", s.work)
             Line("Room redraw", s.redraw)
+            Line("Cold start", s.start)
             Line("Memory", s.memory)
             Line("Light", s.light)
             Line("Music", s.music)

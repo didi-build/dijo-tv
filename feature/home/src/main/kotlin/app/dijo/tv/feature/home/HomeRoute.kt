@@ -36,6 +36,7 @@ import kotlinx.coroutines.withContext
 import app.dijo.tv.feature.home.dev.DevPanelState
 import app.dijo.tv.feature.home.dev.DevText
 import app.dijo.tv.feature.home.dev.devPanelState
+import app.dijo.tv.feature.home.lofi.RoomStart
 import app.dijo.tv.feature.home.dev.rememberDevReadout
 import app.dijo.tv.feature.home.music.musicAsset
 import app.dijo.tv.feature.home.music.rememberThemeMusic
@@ -216,7 +217,9 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
         val appLine = DevText.app(deps.version, theme)
         // Read inside the panel, so the readout changing each second redraws only the panel.
         val rows: () -> DevPanelState = {
-            devPanelState(r.value, lofiReport.value.takeIf { theme == HomeTheme.LOFI }, weatherLine, locationLine, appLine, musicStatus)
+            val readout = r.value
+            val start = if (theme == HomeTheme.LOFI) DevText.start(RoomStart.afterMs, RoomStart.atMillis, readout.atMillis) else DevText.NONE
+            devPanelState(readout, lofiReport.value.takeIf { theme == HomeTheme.LOFI }, weatherLine, locationLine, appLine, musicStatus, start)
         }
         rows
     }
