@@ -183,11 +183,15 @@ fun LofiView(
     Box(modifier.fillMaxSize().drawBehind { drawFrame(images, frame, seconds(), light()) })
 }
 
-/** The room as it looks at [t] seconds with the [light] mix, drawn into one image of the frame's size (for [RoomSnapshot]). */
+/**
+ * The room as it looks at [t] seconds with the [light] mix, drawn into one image of the frame's size
+ * (for [RoomSnapshot] and [BuiltInRoom]). Without the clouds: they never sit where the live room's
+ * will, so in the still the sky is clear and the clouds fade in with the live room instead of jumping.
+ */
 internal fun LofiFrame.picture(images: LofiImages, t: Double, light: PhaseMix): ImageBitmap =
-    offscreen(size) { drawFrame(images, this@picture, t, light) }
+    offscreen(size) { drawFrame(images, this@picture, t, light, withClouds = false) }
 
-private fun DrawScope.drawFrame(images: LofiImages, frame: LofiFrame, t: Double, light: PhaseMix) {
+private fun DrawScope.drawFrame(images: LofiImages, frame: LofiFrame, t: Double, light: PhaseMix, withClouds: Boolean = true) {
     val scene = frame.scene
     val scale = frame.scale
     val sunAt = scene.offset("tod-sun", light).let { Offset(it.x, it.y) }
@@ -197,7 +201,7 @@ private fun DrawScope.drawFrame(images: LofiImages, frame: LofiFrame, t: Double,
     clipRect(SkyMath.GLASS_LEFT * scale, SkyMath.GLASS_TOP * scale, SkyMath.GLASS_RIGHT * scale, SkyMath.GLASS_BOTTOM * scale) {
         frame.sun?.let { drawImage(it, Offset(sunAt.x * scale - it.width / 2f, sunAt.y * scale - it.height / 2f), alpha = scene.weather.sunvis) }
         if (stars > 0f) starField(images.manifest, stars, t, scale)
-        drawClouds(images, clouds, scene.weather.wind, frame.cloudFilter, t, scale)
+        if (withClouds) drawClouds(images, clouds, scene.weather.wind, frame.cloudFilter, t, scale)
         scale(scale, pivot = Offset.Zero) {
             overcast(scene, t)
             glowThrough(scene, sunAt)

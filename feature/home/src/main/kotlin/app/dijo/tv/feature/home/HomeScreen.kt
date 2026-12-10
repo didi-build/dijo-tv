@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalInspectionMode
 import app.dijo.tv.core.designsystem.requestWhenAttached
 import app.dijo.tv.core.designsystem.AmbientBackground
 import app.dijo.tv.core.designsystem.DijoColors
@@ -79,6 +80,7 @@ fun HomeScreen(
     Box(
         modifier
             .fillMaxSize()
+            .wakeFade(enabled = timeSeconds == null && !LocalInspectionMode.current)
             .focusProperties { enter = { if (hasFavorites && edit == null && !sheetOpen) firstFavorite else FocusRequester.Default } }
             .focusGroup(),
     ) {

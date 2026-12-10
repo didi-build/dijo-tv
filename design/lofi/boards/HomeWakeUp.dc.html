@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dijo-tv, home, the room wakes up</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.wake-still, .wake-still *{animation-play-state: paused !important}
+@keyframes wake-up{from{opacity:1}to{opacity:0}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; font-family: Manrope, system-ui, sans-serif; color: #F2F4F8; background: #000">
+  <div aria-hidden="true" class="{{ roomClass }}" style="position: absolute; inset: 0">
+    <dc-import name="LofiTimeOfDay" hint-size="1280px,720px" phase="{{ phase }}"></dc-import>
+  </div>
+  <header style="position: absolute; left: 64px; top: 32px; width: 460px">
+    <div style="font-size: 88px; font-weight: 300; letter-spacing: -3px; line-height: 0.95">6:06</div>
+    <div style="margin-top: 10px; font-size: 19px; font-weight: 500; color: #C3CADB">Saturday, December 6 · −3° Light snow</div>
+  </header>
+  <div style="position: absolute; top: 40px; right: 64px; display: flex; gap: 14px">
+    <button aria-label="Theme music" style="width: 56px; height: 56px; border-radius: 28px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.08); color: #E6EAF3; display: flex; align-items: center; justify-content: center; padding: 0; color: #7D869B"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="wk-gap"><rect width="24" height="24" fill="#fff"></rect><path d="M3 3l18 18" stroke="#000" stroke-width="7" stroke-linecap="round"></path></mask></defs><g mask="url(#wk-gap)" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></g><path d="M3 3l18 18" fill="none" stroke="#E6EAF3" stroke-width="2.8" stroke-linecap="round"></path></svg></button>
+    <button aria-label="All apps" style="width: 56px; height: 56px; border-radius: 28px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.08); color: #E6EAF3; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg></button>
+    <button aria-label="Settings" style="width: 56px; height: 56px; border-radius: 28px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.08); color: #E6EAF3; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+  </div>
+  <div style="position: absolute; top: 108px; right: 64px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: #C3CADB"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M2 12a9 9 0 0 1 8 8M2 16a5 5 0 0 1 4 4M2 20h.01" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>Living room TV</div>
+  <section aria-label="Favorites" style="position: absolute; left: 64px; right: 0; bottom: 56px">
+    <h2 style="margin: 0 0 12px 0; font-size: 17px; font-weight: 600; color: #C9D0E0">Favorites</h2>
+    <div style="display: flex; gap: 20px; align-items: center">
+      <button style="flex: 0 0 auto; width: 220px; height: 124px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.07); color: #E6EAF3; font-family: inherit; font-size: 19px; font-weight: 600; display: flex; align-items: flex-end; padding: 14px 16px; box-sizing: border-box; text-align: left; width: 236px; height: 133px; border: 3px solid #FFFFFF; background: rgba(255,255,255,0.16)">Netflix</button>
+      <button style="flex: 0 0 auto; width: 220px; height: 124px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.07); color: #E6EAF3; font-family: inherit; font-size: 19px; font-weight: 600; display: flex; align-items: flex-end; padding: 14px 16px; box-sizing: border-box; text-align: left">YouTube</button>
+      <button style="flex: 0 0 auto; width: 220px; height: 124px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.07); color: #E6EAF3; font-family: inherit; font-size: 19px; font-weight: 600; display: flex; align-items: flex-end; padding: 14px 16px; box-sizing: border-box; text-align: left">Dijo Games</button>
+      <button style="flex: 0 0 auto; width: 220px; height: 124px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.07); color: #E6EAF3; font-family: inherit; font-size: 19px; font-weight: 600; display: flex; align-items: flex-end; padding: 14px 16px; box-sizing: border-box; text-align: left">PlayStation</button>
+      <button style="flex: 0 0 auto; width: 220px; height: 124px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.07); color: #E6EAF3; font-family: inherit; font-size: 19px; font-weight: 600; display: flex; align-items: flex-end; padding: 14px 16px; box-sizing: border-box; text-align: left">Crave</button>
+    </div>
+  </section>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: #000; pointer-events: none; {{ curtain }}"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"moment":{"editor":"enum","options":["1 · From black","2 · Still picture","3 · Awake","Play: from black"],"default":"2 · Still picture"},"picture":{"editor":"enum","options":["Saved last time","First run (built in, by the clock)"],"default":"Saved last time"},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const m = this.props.moment ?? '2 · Still picture';
+    const firstRun = (this.props.picture ?? 'Saved last time') !== 'Saved last time';
+    const awake = m.startsWith('3');
+    const play = m.startsWith('Play');
+    return {
+      // the saved picture is the room as Home was last left; the first run shows the built-in picture for the time of day (dusk here)
+      phase: firstRun ? 'dusk' : 'day',
+      roomClass: awake ? '' : 'wake-still',
+      curtain: m.startsWith('1') ? 'opacity: 1' : play ? 'animation: wake-up 0.6s ease-out 0.4s both' : 'opacity: 0',
+    };
+  }
+}
+</script>
+</body>
+</html>

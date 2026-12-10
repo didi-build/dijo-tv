@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -35,9 +36,11 @@ import java.time.ZoneId
 
 /**
  * Home's Lo-fi background: the room at [now] (the minute clock) in the TV's time zone, at [place],
- * in the weather [condition]. Images decode and frames are drawn off the main thread; until the first
- * frame is ready the screen shows the picture of the room saved when Home was last left
- * ([RoomSnapshot]), which then fades into the live room (Home's plain background only on the very first run). [timeSeconds] fixes the moving parts for
+ * in the weather [condition]. Images decode and frames are drawn off the main thread. Until the live
+ * room is drawing steadily ([WakeHold]) the screen holds a still picture of the room: the one saved
+ * when Home was last left ([RoomSnapshot]), or on the very first run the built-in one for the time of
+ * day ([BuiltInRoom]); the live room then cross-fades in over it ("the room wakes up", locked Dec 10).
+ * [timeSeconds] fixes the moving parts for
  * screenshot tests. [onFrame] hears about each frame drawn off the main thread, for Developer mode.
  */
 @Composable
@@ -56,12 +59,17 @@ fun LofiBackground(
     val images by produceState(if (inPreview) LofiImages.load(assets) else null, assets) {
         if (value == null) value = withContext(Dispatchers.IO) { LofiImages.load(assets) }
     }
-    // Last time's picture of the room, shown until the live room is ready (never in previews).
-    val snapshots = remember(context, inPreview) { if (inPreview) null else RoomSnapshot(context.filesDir).also { RoomStart.opened() } }
-    val picture by produceState<ImageBitmap?>(null, snapshots) {
-        if (snapshots != null) value = withContext(Dispatchers.IO) { snapshots.load() }?.also { RoomStart.pictureShown() }
-    }
     val moment = remember(now, place, condition) { LofiMoment.at(now.atZone(ZoneId.systemDefault()), place, condition) }
+    // Last time's picture of the room (or the built-in one), held until the live room is ready (never in previews).
+    val snapshots = remember(context, inPreview) { if (inPreview) null else RoomSnapshot(context.filesDir).also { RoomStart.opened() } }
+    val openedAt = remember { System.nanoTime() }
+    val picture by produceState<Cover?>(null, snapshots) {
+        if (snapshots == null) return@produceState
+        value = withContext(Dispatchers.IO) {
+            snapshots.load()?.let { Cover(it, builtIn = false) }
+                ?: BuiltInRoom.load(assets, moment.mix)?.let { Cover(it, builtIn = true) }
+        }?.also { RoomStart.pictureShown() }
+    }
     BoxWithConstraints(modifier.fillMaxSize().background(DijoColors.Background)) {
         val size = with(LocalDensity.current) { IntSize(maxWidth.roundToPx(), maxHeight.roundToPx()) }
         val loaded = images
@@ -73,11 +81,17 @@ fun LofiBackground(
             LofiView(loaded, frame, seconds = seconds, light = light)
             if (snapshots != null) SaveWhenLeaving(snapshots) { frame.picture(loaded, seconds(), light()) }
         }
-        // The picture fades out as the live room comes up underneath it, so Home never pops.
-        val cover by animateFloatAsState(if (frame == null) 1f else 0f, tween(COVER_FADE_MS), label = "room picture")
+        // The picture holds until the live room underneath is drawing steadily, then fades out over it,
+        // so Home never pops; softer from a built-in picture, which matches the live room less closely.
         val shown = picture
+        val settled = rememberSettled(ready = frame != null && !inPreview, openedAt)
+        val cover by animateFloatAsState(
+            if (frame == null || (!inPreview && !settled)) 1f else 0f,
+            tween(if (shown?.builtIn == true) BUILT_IN_FADE_MS else COVER_FADE_MS),
+            label = "room picture",
+        )
         if (shown != null && cover > 0f) {
-            Image(shown, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds, alpha = cover)
+            Image(shown.image, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds, alpha = cover)
         }
     }
 }
@@ -91,7 +105,23 @@ private fun SaveWhenLeaving(snapshots: RoomSnapshot, draw: () -> ImageBitmap) {
     }
 }
 
+private class Cover(val image: ImageBitmap, val builtIn: Boolean)
+
 private const val COVER_FADE_MS = 900
+private const val BUILT_IN_FADE_MS = 1500
+
+/** True once the live room, drawing since [ready], has run steadily long enough to take over ([WakeHold]). */
+@Composable
+private fun rememberSettled(ready: Boolean, openedAtNanos: Long): Boolean {
+    var settled by remember { mutableStateOf(false) }
+    LaunchedEffect(ready) {
+        if (!ready || settled) return@LaunchedEffect
+        val hold = WakeHold(openedAtNanos)
+        while (!withFrameNanos { hold.frame(it) }) Unit
+        settled = true
+    }
+    return settled
+}
 
 /**
  * The frame for [moment], drawn off the main thread; the previous one stays up until it is ready.
