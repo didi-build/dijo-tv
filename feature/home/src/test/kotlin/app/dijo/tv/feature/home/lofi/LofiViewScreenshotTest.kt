@@ -38,8 +38,8 @@ class LofiViewScreenshotTest {
     }
 
     /**
-     * What Developer mode reports at 1080p, held to the 3d memory budget: one time of day about 65 MB,
-     * a cross-fade about 85 MB (images and caches together).
+     * What Developer mode reports at 1080p, held to the budget since the room became one image (Dec 10):
+     * one time of day about 47 MB, a cross-fade about 64 MB (images and caches together; before, 65 and 85).
      */
     @Test fun memoryReportedForDeveloperMode() {
         val mb = 1024.0 * 1024.0
@@ -52,8 +52,8 @@ class LofiViewScreenshotTest {
         }
         val one = total(PhaseMix.DUSK)
         val fade = total(PhaseMix(0f, 0f, 0.5f, 0.5f))
-        assertTrue(one in 40.0..75.0, "one time of day: $one MB")
-        assertTrue(fade in 50.0..95.0 && fade > one, "cross-fade: $fade MB")
+        assertTrue(one in 35.0..55.0, "one time of day: $one MB")
+        assertTrue(fade in 45.0..72.0 && fade > one, "cross-fade: $fade MB")
     }
 
     /** A frame drawn for midday, shown later in the afternoon: only the sun has moved on, down its path towards dusk. */
