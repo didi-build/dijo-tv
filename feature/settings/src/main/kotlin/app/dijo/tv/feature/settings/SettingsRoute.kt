@@ -1,8 +1,10 @@
 package app.dijo.tv.feature.settings
 
 import android.Manifest
+import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import android.os.SystemClock
@@ -116,7 +118,7 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
     // Android's location prompt. If it never showed (said no for good), the app's settings page opens.
     var askedAt by remember { mutableStateOf(0L) }
     val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (promptWasSkipped(granted, SystemClock.uptimeMillis() - askedAt)) context.openAppSettings()
+        if (promptWasSkipped(granted, SystemClock.uptimeMillis() - askedAt)) context.openAppSettings(deps.homeCapture)
         scope.launch { deps.weatherLocation.locate() }
     }
     // Back from Android's prompt or a settings page: look again, so the row shows the fix worked.
@@ -163,7 +165,7 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
                 SettingsActions(
                     openNetwork = { page = Page.NETWORK },
                     openTheme = { page = Page.THEME },
-                    openTvSettings = { context.openSystemSettings(Settings.ACTION_SETTINGS) },
+                    openTvSettings = { context.openSystemSettings(deps.homeCapture, Settings.ACTION_SETTINGS) },
                     openAbout = { page = Page.ABOUT },
                     checkForUpdates = {
                         if (!checking) {
@@ -191,7 +193,7 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
                                         askedAt = SystemClock.uptimeMillis()
                                         askPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
                                     }
-                                    LocationFix.OPEN_LOCATION_SETTINGS -> context.openSystemSettings(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+                                    LocationFix.OPEN_LOCATION_SETTINGS -> context.openSystemSettings(deps.homeCapture, Settings.ACTION_LOCATION_SOURCE_SETTINGS)
                                     LocationFix.NONE -> Unit
                                 }
                             }
@@ -232,7 +234,7 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
                             }
                         }
                     },
-                    openWifiSettings = { context.openSystemSettings(Settings.ACTION_WIFI_SETTINGS) },
+                    openWifiSettings = { context.openSystemSettings(deps.homeCapture, Settings.ACTION_WIFI_SETTINGS) },
                 )
             },
             modifier = modifier,
@@ -289,25 +291,41 @@ internal fun weatherHealth(weather: WeatherState, config: WeatherConfig, now: In
     return shown.staleFor?.let { WeatherHealth.Stale(it) } ?: WeatherHealth.Fresh(reading.fetchedAt)
 }
 
-/** Opens a page of the TV's own settings. A TV without that page does nothing rather than crash. */
 /** This app's page in the TV's settings (Apps › dijo-tv), where a refused permission can be allowed. */
-internal fun Context.openAppSettings() {
+internal fun Context.openAppSettings(homeCapture: HomeCapture) {
+    homeCapture.leavingOnPurpose()
     try {
-        startActivity(
-            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-        )
+        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)).fromHere(this))
     } catch (e: ActivityNotFoundException) {
-        openSystemSettings(Settings.ACTION_SETTINGS)
+        openSystemSettings(homeCapture, Settings.ACTION_SETTINGS)
     }
 }
 
-internal fun Context.openSystemSettings(action: String) {
+/**
+ * Opens a page of the TV's own settings. A TV without that page does nothing rather than crash.
+ * [homeCapture] is told first, so Google TV's home showing behind the page does not bring dijo-tv
+ * back over it.
+ */
+internal fun Context.openSystemSettings(homeCapture: HomeCapture, action: String) {
+    homeCapture.leavingOnPurpose()
     try {
-        startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        startActivity(Intent(action).fromHere(this))
     } catch (e: ActivityNotFoundException) {
         // Nothing to open on this TV; Settings stays on screen.
     }
+}
+
+/**
+ * From Home's own screen the page opens over dijo-tv, in its task, so Back comes back here and dijo-tv,
+ * not Google TV's home, is what shows behind a panel; anywhere else it needs a task of its own.
+ */
+private fun Intent.fromHere(context: Context): Intent =
+    if (context.findActivity() != null) this else addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 /** Now, updated on each new minute, so "synced 2 minutes ago" keeps counting while Settings is open. */

@@ -24,6 +24,12 @@ interface HomeCapture {
 
     /** "Make it my home screen": opens Sony's Accessibility settings, where Kojo turns it back on. */
     fun openAccessibilitySettings()
+
+    /**
+     * Call just before dijo-tv opens another screen itself (the TV's settings), so that Google TV's
+     * home showing behind it for a moment is not taken for a Home press.
+     */
+    fun leavingOnPurpose()
 }
 
 /**
@@ -53,7 +59,12 @@ class AccessibilityHomeCapture(context: Context) : HomeCapture {
         refresh()
     }
 
+    override fun leavingOnPurpose() {
+        HomeCaptureService.running?.leftOnPurpose()
+    }
+
     override fun openAccessibilitySettings() {
+        leavingOnPurpose()
         try {
             app.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (e: ActivityNotFoundException) {
