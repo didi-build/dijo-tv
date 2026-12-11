@@ -36,6 +36,28 @@ class RoomMotionTest {
     }
 
     @Test
+    fun `a piece sways from one side to the other and back, easing at each end`() {
+        assertEquals(-1.5f, RoomMotion.sway(0.0, 9f, 1.5f), 1e-5f)
+        assertEquals(0f, RoomMotion.sway(4.5, 9f, 1.5f), 1e-4f)
+        assertEquals(1.5f, RoomMotion.sway(9.0, 9f, 1.5f), 1e-4f)
+        assertEquals(0f, RoomMotion.sway(13.5, 9f, 1.5f), 1e-4f, "on the way back")
+        assertEquals(-1.5f, RoomMotion.sway(18.0, 9f, 1.5f), 1e-4f)
+        val start = RoomMotion.sway(0.5, 9f, 1.5f) - RoomMotion.sway(0.0, 9f, 1.5f)
+        val middle = RoomMotion.sway(5.0, 9f, 1.5f) - RoomMotion.sway(4.5, 9f, 1.5f)
+        assertTrue(start in 0f..middle / 4, "eases out of the turn: $start then $middle")
+    }
+
+    @Test
+    fun `a piece moves less than a thirtieth of a degree from one frame to the next`() {
+        var t = 30_000.0
+        while (t < 30_020.0) {
+            val step = kotlin.math.abs(RoomMotion.sway(t + 1 / 60.0, 5f, 1.5f) - RoomMotion.sway(t, 5f, 1.5f))
+            assertTrue(step < 1f / 30, "$step degrees at $t s")
+            t += 0.01
+        }
+    }
+
+    @Test
     fun `steam rises, widens and fades, each wisp on its own timing`() {
         val w = RoomMotion.WISPS[1]
         assertEquals(0f, RoomMotion.wisp(w, 0.5).second, "not started before its delay")

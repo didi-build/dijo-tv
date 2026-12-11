@@ -25,6 +25,8 @@ data class LofiManifest(
     val panes: List<Pane>,
     val stars: List<Star>,
     val clouds: List<Cloud>,
+    /** The pieces that sway (curtains, plants) and how the room is split around them; none in older exports. */
+    val sway: Sway = Sway(),
 ) {
     fun weather(look: LofiWeather): WeatherSettings =
         weathers[look.key] ?: error("manifest has no weather look \"${look.key}\"")
@@ -54,6 +56,21 @@ data class LofiManifest(
     @Serializable
     data class Star(val x: Float, val y: Float, val r: Float, val opacity: Float, val period: Float, val delay: Float)
 
+    /**
+     * The swaying pieces ([pieces]) and the clusters they are drawn in: pieces whose swing overlaps share a
+     * cluster, whose box holds the room's layers drawn before, between and after them (`export.js`).
+     */
+    @Serializable
+    data class Sway(val pieces: List<SwayPiece> = emptyList(), val clusters: List<SwayCluster> = emptyList())
+
+    /** One piece: it turns [degrees] either way about [origin] (canvas px), there and back in 2 × [period] s, within [box]. */
+    @Serializable
+    data class SwayPiece(val name: String, val origin: List<Float>, val period: Float, val degrees: Float, val box: List<Float>)
+
+    /** A cluster's [box] (canvas px: left, top, right, bottom) and its [pieces], in drawing order. */
+    @Serializable
+    data class SwayCluster(val name: String, val box: List<Float>, val pieces: List<String>)
+
     /** A cloud drawn from the shared sprite; [speed] in canvas px per second before the weather's wind. */
     @Serializable
     data class Cloud(val cx: Float, val cy: Float, val scale: Float, val speed: Float)
@@ -73,6 +90,7 @@ data class LofiManifest(
                 panes = json.decodeFromJsonElement(root.getValue("panes")),
                 stars = json.decodeFromJsonElement(root.getValue("stars")),
                 clouds = json.decodeFromJsonElement(root.getValue("clouds")),
+                sway = root["sway"]?.let { json.decodeFromJsonElement<Sway>(it) } ?: Sway(),
             )
         }
 

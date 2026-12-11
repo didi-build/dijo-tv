@@ -46,6 +46,6 @@ class LofiImages(val manifest: LofiManifest, private val decode: (file: String) 
 
         const val CLOUD = "cloud"
         private const val DIR = "lofi"
-        private val LARGE = listOf("back_", "front_", "sunlight_")
+        private val LARGE = listOf("back_", "front_", "sunlight_", "sway_", "under_", "seg_")
     }
 }

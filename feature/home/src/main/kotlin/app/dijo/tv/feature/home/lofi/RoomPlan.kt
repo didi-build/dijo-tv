@@ -21,10 +21,27 @@ data class RoomPlan(
     val light: List<LayerDraw>,
     /** The weather's grade on the room: darker and greyer under heavy skies. */
     val grade: Grade,
+    /** Each cluster of swaying pieces, drawn over the room in its box. */
+    val sway: List<Cluster> = emptyList(),
 ) {
     /** Every image this plan draws. */
     val layers: Set<String>
-        get() = (back.flatMap { it.layers } + body + front.flatMap { it.layers } + lamplit + light).mapTo(HashSet()) { it.layer }
+        get() = (back.flatMap { it.layers } + body + front.flatMap { it.layers } + lamplit + light).mapTo(HashSet()) { it.layer } + swayLayers
+
+    /** The images only the swaying clusters draw (their room behind, pieces and slices). */
+    val swayLayers: Set<String>
+        get() = sway.flatMap { c -> c.under.flatMap { it.layers } + c.steps.flatMap { s -> (s.piece + s.after).flatMap { it.layers } } }
+            .filter { it.layer.startsWith("under_") || it.layer.startsWith("sway_") || it.layer.startsWith("seg_") }
+            .mapTo(HashSet()) { it.layer }
+
+    /**
+     * A cluster of swaying pieces, as `pack.py --verify` puts its box back together: the room behind
+     * them ([under], with the pots' shadows), then each piece and what is drawn after it, in order.
+     */
+    data class Cluster(val name: String, val under: List<PhaseGroup>, val steps: List<Step>)
+
+    /** One swaying piece's images ([piece]) and the room's layers drawn after it, up to the next piece ([after]). */
+    data class Step(val name: String, val piece: List<PhaseGroup>, val after: List<PhaseGroup>)
 
     data class LayerDraw(val layer: String, val alpha: Float)
 
@@ -69,7 +86,36 @@ data class RoomPlan(
             val clear = LofiScene(manifest, scene.mix, LofiWeather.CLEAR, scene.moon).filter("tod-room")
             val graded = scene.filter("tod-room")
             val grade = Grade(graded.brightness / clear.brightness, graded.saturate / clear.saturate)
-            return RoomPlan(back, body, front, lamplit, light, grade)
+            val contact = maxOf(direct, CONTACT_SHADOW_FLOOR)
+            val sway = manifest.sway.clusters.map { cluster ->
+                // Where the room is cut at the dog's body, the shadows under him go in the cut, as in the room.
+                val cut = cluster.pieces.any { has("seg_${it}_front_dawn") }
+                Cluster(
+                    cluster.name,
+                    under = groups.map { (i, alpha) ->
+                        val ph = PHASES[i]
+                        PhaseGroup(alpha, draws("under_${cluster.name}_$ph" to 1f, "potshade_$ph" to direct, "sunshade_$ph" to if (cut) 0f else contact))
+                    },
+                    steps = cluster.pieces.mapIndexed { k, name ->
+                        val last = k == cluster.pieces.lastIndex
+                        Step(
+                            name,
+                            piece = groups.map { (i, alpha) -> PhaseGroup(alpha, draws("sway_${name}_${PHASES[i]}" to 1f)) },
+                            after = groups.map { (i, alpha) ->
+                                val ph = PHASES[i]
+                                val front = has("seg_${name}_front_$ph")
+                                PhaseGroup(alpha, draws(
+                                    "seg_${name}_$ph" to 1f,
+                                    "sunshade_$ph" to if (front) contact else 0f,
+                                    "seg_${name}_front_$ph" to 1f,
+                                    "tint_$ph" to if (last) direct else 0f,
+                                ))
+                            }.filter { it.layers.isNotEmpty() },
+                        )
+                    },
+                )
+            }
+            return RoomPlan(back, body, front, lamplit, light, grade, sway)
         }
 
         /** Below this a layer is not drawn at all. */
