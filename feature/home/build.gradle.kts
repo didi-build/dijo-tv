@@ -12,6 +12,7 @@ dependencies {
     implementation(project(":data:favorites"))
     implementation(project(":data:update"))
     implementation(project(":system:tv"))
+    implementation(project(":system:homecapture"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:model"))
     implementation(project(":core:network"))
