@@ -1,0 +1,5 @@
+# The app's own code, compiled ahead of time: without it Home's first seconds run interpreted until the
+# JIT warms up, and the room's drawing drops frames (Dec 11). Compose ships its own rules. The TV
+# compiles these when it is idle (overnight), after an update is installed.
+HSPLapp/dijo/tv/**;->**(**)**
+Lapp/dijo/tv/**;
