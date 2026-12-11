@@ -39,10 +39,10 @@ fun musicStatus(themeHasMusic: Boolean, switchedOn: Boolean, onHome: Boolean, ot
 }
 
 /**
- * Volume as a share of the TV's own: a fifth, so it stays background and the remote still sets it.
- * (A third until Dec 11, when it was a bit loud on Kojo's TV.)
+ * Volume as a share of the TV's own: about an eighth, so it stays background and the remote still sets
+ * it. (A third until Dec 11, when it was a bit loud on Kojo's TV; then a fifth, still too loud.)
  */
-const val MUSIC_VOLUME = 0.2f
+const val MUSIC_VOLUME = 0.12f
 
 /** Fade in when the music starts; fade out when it stops (an app opens, the button goes off). None inside the loop. */
 const val FADE_IN_MS = 3_000L
