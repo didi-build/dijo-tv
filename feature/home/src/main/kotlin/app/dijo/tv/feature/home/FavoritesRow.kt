@@ -33,6 +33,32 @@ import app.dijo.tv.core.designsystem.DijoText
 import app.dijo.tv.core.designsystem.cdp
 import app.dijo.tv.core.designsystem.holdableClickable
 import app.dijo.tv.core.designsystem.dijoText
+import app.dijo.tv.core.model.HomeTheme
+
+/**
+ * How the favorites row is laid out for each Home theme. Default is the original row. Lo-fi is the
+ * board locked on Dec 11 ("Lo-fi favorites · step 2"): five favorites at most, 164 px tiles with 40 px
+ * gaps, grouped at the left, 24 px from the bottom, so the room above stays open.
+ */
+internal enum class FavoritesLayout(
+    val tileSize: TileSize,
+    val gap: Int,
+    val headingGap: Int,
+    val bottom: Int,
+    val maxTiles: Int,
+) {
+    Default(TileSize.Standard, gap = 20, headingGap = 12, bottom = DijoMetrics.FAVORITES_BOTTOM, maxTiles = Int.MAX_VALUE),
+    Lofi(TileSize.Compact, gap = 40, headingGap = 9, bottom = 24, maxTiles = 5),
+    ;
+
+    companion object {
+        /** While the saved theme is still being read (null), the original row. */
+        fun of(theme: HomeTheme?): FavoritesLayout = when (theme) {
+            HomeTheme.DEFAULT, null -> Default
+            HomeTheme.LOFI -> Lofi
+        }
+    }
+}
 
 /**
  * The favorites row: a "Favorites" heading and one tile per favorite, left to right. OK opens a tile,
@@ -51,8 +77,10 @@ internal fun FavoritesRow(
     first: FocusRequester = remember { FocusRequester() },
     /** Where Up goes from any tile: All apps, not whichever header button happens to be nearest. */
     up: FocusRequester? = null,
+    layout: FavoritesLayout = FavoritesLayout.Default,
 ) {
     if (tiles.isEmpty()) return
+    val shown = if (tiles.size > layout.maxTiles) tiles.take(layout.maxTiles) else tiles
     var rowHasFocus by remember { mutableStateOf(false) }
     val windowFocused = LocalWindowInfo.current.isWindowFocused
     Column(modifier) {
@@ -62,23 +90,24 @@ internal fun FavoritesRow(
             color = DijoColors.SectionTitle,
             modifier = Modifier.padding(start = DijoMetrics.SCREEN_PADDING_H.cdp),
         )
-        Spacer(Modifier.height(12.cdp))
+        Spacer(Modifier.height(layout.headingGap.cdp))
         LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(20.cdp),
+            horizontalArrangement = Arrangement.spacedBy(layout.gap.cdp),
             verticalAlignment = Alignment.CenterVertically,
             contentPadding = PaddingValues(horizontal = DijoMetrics.SCREEN_PADDING_H.cdp, vertical = SHADOW_ROOM.cdp),
             modifier = Modifier
                 .overlapVertically(SHADOW_ROOM.cdp)
-                .height((DijoMetrics.TILE_HEIGHT_FOCUSED + 2 * SHADOW_ROOM).cdp)
+                .height((layout.tileSize.px(DijoMetrics.TILE_HEIGHT_FOCUSED) + 2 * SHADOW_ROOM).cdp)
                 .onFocusChanged { rowHasFocus = it.hasFocus }
                 .focusRestorer { first },
         ) {
-            itemsIndexed(tiles, key = { _, tile -> tile.ref.key }) { index, tile ->
+            itemsIndexed(shown, key = { _, tile -> tile.ref.key }) { index, tile ->
                 val interaction = remember { MutableInteractionSource() }
                 val focused = interaction.collectIsFocusedAsState().value || index == previewFocusIndex
                 TileFace(
                     tile,
                     if (focused) TileLook.Focused else TileLook.Rest,
+                    size = layout.tileSize,
                     modifier = (if (index == 0) Modifier.focusRequester(first) else Modifier)
                         .then(if (up != null) Modifier.focusProperties { this.up = up } else Modifier)
                         .holdableClickable(
