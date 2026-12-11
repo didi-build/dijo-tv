@@ -2,6 +2,9 @@ package app.dijo.tv.feature.home.dev
 
 import app.dijo.tv.core.model.HomeTheme
 import app.dijo.tv.system.homecapture.HomeCaptureLog
+import app.dijo.tv.system.tv.PictureAccess
+import app.dijo.tv.system.tv.PreviewProbe
+import app.dijo.tv.system.tv.Shared
 import app.dijo.tv.feature.home.lofi.LofiReport
 import app.dijo.tv.feature.home.music.MusicStatus
 import app.dijo.tv.feature.home.lofi.PhaseMix
@@ -113,6 +116,38 @@ object DevText {
             }
         }.ifEmpty { NONE }
 
+    /** The Previews row: how the probe went (asking, not allowed, failed) or how many favorites share. */
+    fun previews(probe: PreviewProbe?): String = when (probe) {
+        null -> "checking\u2026"
+        PreviewProbe.NotAllowed -> "not allowed"
+        is PreviewProbe.Failed -> "failed \u00B7 ${probe.reason}"
+        is PreviewProbe.Read -> if (probe.apps.isEmpty()) "no favorite apps" else "${probe.apps.values.count { !it.isEmpty }} of ${probe.apps.size} apps share"
+    }
+
+    /** One row per favorite app under Previews: its name and what it shares; none until read. */
+    fun previewApps(probe: PreviewProbe?, labels: Map<String, String>): List<Pair<String, String>> =
+        (probe as? PreviewProbe.Read)?.apps?.map { (pkg, shared) ->
+            (labels[pkg] ?: pkg.substringAfterLast('.')) to shared(shared)
+        }.orEmpty()
+
+    // "12 prev · 3 next · web pic · 2 clip": preview rows, Continue watching items, whether the first
+    // picture is a web address (or a file dijo-tv could open, or not), and how many have a clip.
+    private fun shared(s: Shared): String = if (s.isEmpty) {
+        "nothing shared"
+    } else {
+        listOfNotNull(
+            "${s.previews} prev",
+            "${s.watchNext} next".takeIf { s.watchNext > 0 },
+            when (s.picture) {
+                PictureAccess.WEB -> "web pic"
+                PictureAccess.OPENS -> "pic ok"
+                PictureAccess.BLOCKED -> "pic blocked"
+                PictureAccess.NONE -> "no pic"
+            },
+            "${s.withVideo} clip".takeIf { s.withVideo > 0 },
+        ).joinToString(" \u00B7 ")
+    }
+
     private val HOMES = setOf("com.google.android.apps.tv.launcherx", "com.google.android.tvlauncher")
 
     fun app(version: String, theme: HomeTheme?) = "$version · " + when (theme) {
@@ -144,6 +179,8 @@ fun devPanelState(
     away: String = DevText.NONE,
     homeButton: String = DevText.NONE,
     windows: String = DevText.NONE,
+    previews: String = DevText.NONE,
+    previewApps: List<Pair<String, String>> = emptyList(),
 ) = DevPanelState(
     fps = DevText.fps(readout.frames),
     smooth = readout.frames?.smooth ?: true,
@@ -158,6 +195,8 @@ fun devPanelState(
     music = DevText.music(music),
     homeButton = homeButton,
     windows = windows,
+    previews = previews,
+    previewApps = previewApps,
     weather = weather,
     location = location,
     app = app,

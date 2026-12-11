@@ -137,6 +137,8 @@ class HomeScreenshotTest {
         redraw = "96 ms \u00B7 2 min ago", start = "0.3 s, live 2.4 s \u00B7 14 min ago", memory = "71 MB (images 38 \u00B7 caches 33)", away = "48 MB \u00B7 3 min ago", light = "Dusk 70% \u00B7 Night 30%",
         weather = "Light snow \u00B7 12 min old", location = "TV \u00B7 High Park, Toronto", app = "1.1.0 \u00B7 Lo-fi theme",
         music = "Playing",
+        previews = "2 of 3 apps share",
+        previewApps = listOf("Netflix" to "12 prev \u00B7 3 next \u00B7 web pic \u00B7 2 clip", "YouTube" to "20 prev \u00B7 web pic", "Crave" to "nothing shared"),
     )
 
     private val lofi = HomeUiState(WeatherNow(WeatherCondition.CLEAR_DAY, 2, "Sunny"), castName = "Living Room TV", theme = HomeTheme.LOFI, place = LatLon(51.5, -0.13))
