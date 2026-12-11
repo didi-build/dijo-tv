@@ -31,6 +31,25 @@ class HomeTriggerTest {
         assertTrue(trigger.homeKeyUp(nowMs = 10_000))
         assertTrue(trigger.homeKeyUp(nowMs = 12_000))
     }
+
+    @Test fun `Google TV's home behind a screen dijo-tv opened is not a Home press`() {
+        trigger.leftOnPurpose(nowMs = 10_000)
+        assertFalse(trigger.windowShown(googleHome, nowMs = 10_400))
+        assertFalse(trigger.windowShown(googleHome, nowMs = 12_900))
+    }
+
+    @Test fun `after the moment, Google TV's home opens dijo-tv again`() {
+        trigger.leftOnPurpose(nowMs = 10_000)
+        assertTrue(trigger.windowShown(googleHome, nowMs = 13_000))
+    }
+
+    @Test fun `the Home key works straight after leaving on purpose`() {
+        trigger.leftOnPurpose(nowMs = 10_000)
+        assertTrue(trigger.homeKeyUp(nowMs = 10_500))
+        // and Google TV's home after it is back to being the same press, then a real one
+        assertFalse(trigger.windowShown(googleHome, nowMs = 10_800))
+        assertTrue(trigger.windowShown(googleHome, nowMs = 12_000))
+    }
 }
 
 /** Reading Android's enabled accessibility services setting. */

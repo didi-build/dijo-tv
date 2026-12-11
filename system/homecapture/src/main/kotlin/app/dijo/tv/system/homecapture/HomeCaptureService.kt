@@ -36,6 +36,11 @@ class HomeCaptureService : AccessibilityService() {
 
     override fun onInterrupt() = Unit
 
+    /** dijo-tv is opening another screen on purpose: Google TV's home showing behind it is not a Home press. */
+    internal fun leftOnPurpose() {
+        if (::trigger.isInitialized) trigger.leftOnPurpose(SystemClock.uptimeMillis())
+    }
+
     override fun onUnbind(intent: Intent?): Boolean {
         if (running === this) running = null
         AccessibilityHomeCapture.refreshAll()
