@@ -63,6 +63,11 @@ class DevTextTest {
         assertEquals("\u2013", DevText.work(null, 16.7f))
     }
 
+    @Test fun `memory away from Home and how long ago`() {
+        assertEquals("48 MB \u00B7 3 min ago", DevText.away(48L * 1024 * 1024, atMillis = 1_000, nowMillis = 1_000 + 3 * 60_000))
+        assertEquals("\u2013", DevText.away(null, 0, 5_000))
+    }
+
     @Test fun `cold start time and how long ago`() {
         assertEquals("0.3 s, live 2.4 s \u00B7 14 min ago", DevText.start(320, 2_400, atMillis = 1_000, nowMillis = 1_000 + 14 * 60_000))
         assertEquals("Live 2.4 s \u00B7 5 s ago", DevText.start(null, 2_400, atMillis = 1_000, nowMillis = 6_000))

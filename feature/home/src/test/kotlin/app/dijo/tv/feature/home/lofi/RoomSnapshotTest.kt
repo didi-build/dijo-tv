@@ -9,6 +9,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -30,7 +31,7 @@ class RoomSnapshotTest {
         val frame = LofiFrame.build(images, LofiScene(images.manifest, PhaseMix.DUSK, LofiWeather.CLEAR, MoonPhase(0.5)), IntSize(1920, 1080))
         val drawn = frame.picture(images, 0.0, PhaseMix.DUSK)
         val snapshots = RoomSnapshot(folder.root)
-        assertTrue(snapshots.saveNow { drawn })
+        assertNotNull(snapshots.saveNow { drawn })
         val read = snapshots.load() ?: error("nothing read back")
         assertEquals(1920 to 1080, read.width to read.height)
         val a = drawn.asAndroidBitmap().getPixel(960, 700)

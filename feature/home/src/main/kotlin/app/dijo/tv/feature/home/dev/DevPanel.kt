@@ -38,6 +38,8 @@ data class DevPanelState(
     /** How long the room took to appear after the app last started, and when (added Dec 10). */
     val start: String,
     val memory: String,
+    /** What the app held a moment after Home was last left, and when (added Dec 11). */
+    val away: String,
     val light: String,
     /** Whether the theme music is playing, and why not (added Dec 9, after the panel's board). */
     val music: String,
@@ -77,6 +79,7 @@ fun DevPanel(state: () -> DevPanelState, modifier: Modifier = Modifier) {
             Line("Room redraw", s.redraw)
             Line("Cold start", s.start)
             Line("Memory", s.memory)
+            Line("Memory away", s.away)
             Line("Light", s.light)
             Line("Music", s.music)
             Line("Weather", s.weather)
