@@ -28,6 +28,8 @@ import app.dijo.tv.data.weather.shownWeather
 import app.dijo.tv.system.tv.TvApp
 import app.dijo.tv.system.tv.TvApps
 import app.dijo.tv.system.tv.TvInputs
+import app.dijo.tv.system.tv.TvPreviews
+import app.dijo.tv.feature.home.dev.rememberPreviewProbe
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -51,6 +53,8 @@ class HomeDependencies(
     val recent: RecentApps,
     val tvApps: TvApps,
     val tvInputs: TvInputs,
+    /** What apps share with the TV's home screen; read only by Developer mode's preview probe for now. */
+    val tvPreviews: TvPreviews,
     /** The config from GitHub (cached): inputs and their names come from here. */
     val config: StateFlow<ConfigState>,
     /** Only Offline shows on Home, as the header pill (ARCHITECTURE.md 9.2). */
@@ -151,6 +155,9 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
         }
     }
 
+    // Developer mode only: which favorite apps share previews Home could show one day.
+    val favoriteApps = remember(tiles) { tiles.filterIsInstance<FavoriteTile.App>().associate { it.ref.packageName to it.label } }
+    val previewProbe = if (developerMode) rememberPreviewProbe(deps.tvPreviews, favoriteApps.keys.toList()) else null
     val currentTiles by rememberUpdatedState(tiles)
     val currentRefs by rememberUpdatedState(refs.orEmpty())
     fun updateSession(change: (EditSession) -> EditSession) {
@@ -224,7 +231,11 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
             val away = if (theme == HomeTheme.LOFI) DevText.away(RoomAway.bytes, RoomAway.atMillis, readout.atMillis) else DevText.NONE
             val homeButton = DevText.homeButton(HomeCaptureLog.lastCatch, readout.atMillis)
             val windows = DevText.windows(HomeCaptureLog.recent, context.packageName)
-            devPanelState(readout, lofiReport.value.takeIf { theme == HomeTheme.LOFI }, weatherLine, locationLine, appLine, musicStatus, start, away, homeButton, windows)
+            val probe = previewProbe?.value
+            devPanelState(
+                readout, lofiReport.value.takeIf { theme == HomeTheme.LOFI }, weatherLine, locationLine, appLine, musicStatus, start, away, homeButton, windows,
+                previews = DevText.previews(probe), previewApps = DevText.previewApps(probe, favoriteApps),
+            )
         }
         rows
     }

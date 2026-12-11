@@ -43,6 +43,7 @@ import app.dijo.tv.feature.settings.SettingsText
 import app.dijo.tv.system.homecapture.HomeCapture
 import app.dijo.tv.system.homecapture.AccessibilityHomeCapture
 import app.dijo.tv.system.tv.PackageManagerTvApps
+import app.dijo.tv.system.tv.ContentResolverTvPreviews
 import app.dijo.tv.system.tv.DeviceCastName
 import app.dijo.tv.system.tv.TvInputManagerInputs
 import kotlinx.coroutines.MainScope
@@ -139,6 +140,7 @@ class DijoApp : Application() {
             recent = StoredRecentApps(homeStore),
             tvApps = PackageManagerTvApps(this),
             tvInputs = TvInputManagerInputs(this),
+            tvPreviews = ContentResolverTvPreviews(this),
             config = config.state,
             connectivity = connectivity,
             weather = weather.state,

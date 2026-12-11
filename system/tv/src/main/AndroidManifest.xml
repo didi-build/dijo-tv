@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Lets the launcher read the preview rows and Continue watching items other apps share with the
+         TV's home screen. The TV asks Kojo before it is granted (Developer mode asks, for now). -->
+    <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
     <!-- Android 11+ package visibility: lets the launcher see every app that appears on Google TV's apps list. -->
     <queries>
         <intent>
@@ -13,5 +16,7 @@
         <intent>
             <action android:name="com.android.tv.action.VIEW_INPUTS" />
         </intent>
+        <!-- Android's TV provider, which holds those preview rows. -->
+        <provider android:authorities="android.media.tv" />
     </queries>
 </manifest>

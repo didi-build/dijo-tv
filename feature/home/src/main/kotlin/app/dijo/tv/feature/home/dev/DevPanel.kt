@@ -46,6 +46,9 @@ data class DevPanelState(
     /** How the last Home press was caught, and the last windows Home capture saw (added Dec 11). */
     val homeButton: String = "–",
     val windows: String = "–",
+    /** Whether apps share previews Home could show, then one row per favorite app (added Dec 11, a probe). */
+    val previews: String = "–",
+    val previewApps: List<Pair<String, String>> = emptyList(),
     val weather: String,
     val location: String,
     val app: String,
@@ -87,6 +90,8 @@ fun DevPanel(state: () -> DevPanelState, modifier: Modifier = Modifier) {
             Line("Music", s.music)
             Line("Home button", s.homeButton)
             Line("Windows", s.windows)
+            Line("Previews", s.previews)
+            s.previewApps.forEach { (app, shared) -> Line(app, shared) }
             Line("Weather", s.weather)
             Line("Location", s.location)
             Line("App", s.app)
@@ -97,7 +102,7 @@ fun DevPanel(state: () -> DevPanelState, modifier: Modifier = Modifier) {
 @Composable
 private fun Line(label: String, value: String) {
     Row(Modifier.height(18.cdp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = numbers(DijoText.DevLine), color = DijoColors.DevLabel, modifier = Modifier.width(102.cdp))
+        Text(label, style = numbers(DijoText.DevLine), color = DijoColors.DevLabel, maxLines = 1, modifier = Modifier.width(102.cdp))
         Text(value, style = numbers(DijoText.DevLine), color = DijoColors.TextOnSurface, maxLines = 1)
     }
 }

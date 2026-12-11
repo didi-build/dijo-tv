@@ -5,6 +5,9 @@ import app.dijo.tv.core.model.HomeTheme
 import app.dijo.tv.feature.home.lofi.LofiReport
 import app.dijo.tv.feature.home.music.MusicStatus
 import app.dijo.tv.feature.home.lofi.PhaseMix
+import app.dijo.tv.system.tv.PictureAccess
+import app.dijo.tv.system.tv.PreviewProbe
+import app.dijo.tv.system.tv.Shared
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.Duration
@@ -102,5 +105,38 @@ class DevTextTest {
         )
         assertEquals("settings \u203A home\u00B7skip \u203A dijo", DevText.windows(seen, "app.dijo.tv"))
         assertEquals(DevText.NONE, DevText.windows(emptyList(), "app.dijo.tv"))
+    }
+
+    @Test fun `previews says how the probe went, then how many favorites share`() {
+        val read = PreviewProbe.Read(
+            mapOf(
+                "com.netflix.ninja" to Shared(previews = 12, watchNext = 3, withPicture = 15, withVideo = 2, picture = PictureAccess.WEB),
+                "com.bell.crave" to Shared(0, 0, 0, 0, PictureAccess.NONE),
+            ),
+        )
+        assertEquals("checking\u2026", DevText.previews(null))
+        assertEquals("not allowed", DevText.previews(PreviewProbe.NotAllowed))
+        assertEquals("failed \u00B7 SecurityException", DevText.previews(PreviewProbe.Failed("SecurityException")))
+        assertEquals("1 of 2 apps share", DevText.previews(read))
+        assertEquals("no favorite apps", DevText.previews(PreviewProbe.Read(emptyMap())))
+    }
+
+    @Test fun `each favorite app gets a row, named as on its tile`() {
+        val read = PreviewProbe.Read(
+            mapOf(
+                "com.netflix.ninja" to Shared(previews = 12, watchNext = 3, withPicture = 15, withVideo = 2, picture = PictureAccess.WEB),
+                "com.amazon.amazonvideo.livingroom" to Shared(4, 0, 4, 0, PictureAccess.BLOCKED),
+                "com.bell.crave" to Shared(0, 0, 0, 0, PictureAccess.NONE),
+            ),
+        )
+        assertEquals(
+            listOf(
+                "Netflix" to "12 prev \u00B7 3 next \u00B7 web pic \u00B7 2 clip",
+                "livingroom" to "4 prev \u00B7 pic blocked",
+                "Crave" to "nothing shared",
+            ),
+            DevText.previewApps(read, mapOf("com.netflix.ninja" to "Netflix", "com.bell.crave" to "Crave")),
+        )
+        assertEquals(emptyList<Pair<String, String>>(), DevText.previewApps(PreviewProbe.NotAllowed, emptyMap()))
     }
 }
