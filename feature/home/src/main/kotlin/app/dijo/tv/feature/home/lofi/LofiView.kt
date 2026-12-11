@@ -75,10 +75,24 @@ class LofiFrame private constructor(
     internal val cloudFilter: ColorFilter,
     internal val steamFilter: ColorFilter,
 ) {
-    /** Memory this frame's offscreen images take (the window, room and light caches), for Developer mode. */
-    fun cacheBytes(): Long = (listOfNotNull(skyBack, sun, skyFront, glass, room, windowLight, dog.back, dog.front, dog.light, head) +
-        sway.flatMap { c -> listOf(c.light) + c.pieces.flatMap { listOfNotNull(it.image, it.after) } })
-        .sumOf { with(LofiImages) { it.bytes() } }
+    /** The frame's own offscreen images: the window, room and light caches. */
+    private fun ownImages(): List<ImageBitmap> =
+        listOfNotNull(skyBack, sun, skyFront, glass, room, windowLight, dog.back, dog.front, dog.light, head) +
+            sway.flatMap { c -> listOf(c.light) + c.pieces.flatMap { listOfNotNull(it.image, it.after) } }
+
+    /** Memory this frame's offscreen images take, for Developer mode. */
+    fun cacheBytes(): Long = ownImages().sumOf { with(LofiImages) { it.bytes() } }
+
+    /**
+     * Starts sending every image this frame draws live to the GPU, in the background on the render
+     * thread, so that the first frame to show it does not stop to upload some 30 MB at once (a dropped
+     * frame of a tenth of a second or more as the live room came in, Dec 11). Call before showing it.
+     */
+    internal fun prepareToDraw(images: LofiImages) {
+        ownImages().forEach { it.prepareToDraw() }
+        (plan.body + plan.lamplit).forEach { images[it.layer].prepareToDraw() }
+        images[LofiImages.CLOUD].prepareToDraw()
+    }
 
     /**
      * Swaying pieces whose swing overlaps, in their [box] (screen px): each piece turning about its origin

@@ -138,7 +138,8 @@ internal class LiveRoom {
             return
         }
         snapshots.save({ leaving.picture(decoded, t, mix) }) { drawn ->
-            if (drawn != null) cover = Cover(drawn, builtIn = false)
+            // Sent to the GPU now, while Home is away, so coming back does not wait for it.
+            if (drawn != null) cover = Cover(drawn, builtIn = false).also { drawn.prepareToDraw() }
             RoomAway.measureSoon()
         }
     }
@@ -160,13 +161,13 @@ private fun RoomVisit(
     LaunchedEffect(Unit) {
         if (room.cover == null) {
             room.cover = withContext(Dispatchers.IO) {
-                snapshots.load()?.let { Cover(it, builtIn = false) }
-                    ?: BuiltInRoom.load(assets, moment.mix)?.let { Cover(it, builtIn = true) }
+                (snapshots.load()?.let { Cover(it, builtIn = false) } ?: BuiltInRoom.load(assets, moment.mix)?.let { Cover(it, builtIn = true) })
+                    ?.also { it.image.prepareToDraw() }
             }
         }
         if (room.cover != null) RoomStart.pictureShown()
     }
-    LaunchedEffect(Unit) { room.images = withContext(Dispatchers.IO) { LofiImages.load(assets) } }
+    LaunchedEffect(Unit) { room.images = withContext(RoomWork.dispatcher) { LofiImages.load(assets) } }
     BoxWithConstraints(modifier.fillMaxSize().background(DijoColors.Background)) {
         val size = with(LocalDensity.current) { IntSize(maxWidth.roundToPx(), maxHeight.roundToPx()) }
         BuildFrames(room, moment, size, onFrame)
@@ -213,7 +214,7 @@ private fun rememberSettled(ready: Boolean, openedAtNanos: Long): Boolean {
 }
 
 /**
- * Draws the frame for [moment] off the main thread, once the images are in, and again each time the
+ * Draws the frame for [moment] off the main thread ([RoomWork]), once the images are in, and again each time the
  * moment or size changes; the previous frame stays up until the next is ready. Each is timed and
  * reported to [onFrame]. Only small values are kept in the composition: the frame goes into [room].
  */
@@ -222,10 +223,11 @@ private fun BuildFrames(room: LiveRoom, moment: LofiMoment, size: IntSize, onFra
     val tell by rememberUpdatedState(onFrame)
     LaunchedEffect(moment, size) {
         val images = snapshotFlow { room.images }.filterNotNull().first()
-        val (built, report) = withContext(Dispatchers.Default) {
+        val (built, report) = withContext(RoomWork.dispatcher) {
             val start = SystemClock.elapsedRealtimeNanos()
             val built = LofiFrame.build(images, moment.scene(images.manifest), size)
             val end = SystemClock.elapsedRealtimeNanos()
+            built.prepareToDraw(images)
             built to LofiReport((end - start) / 1_000_000, end / 1_000_000, images.decodedBytes(), built.cacheBytes(), moment.mix)
         }
         if (room.images !== images) return@LaunchedEffect // Home went out of view meanwhile
