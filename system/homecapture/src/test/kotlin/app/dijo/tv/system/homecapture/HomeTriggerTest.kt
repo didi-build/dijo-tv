@@ -1,5 +1,6 @@
 package app.dijo.tv.system.homecapture
 
+import app.dijo.tv.system.homecapture.HomeCaptureLog.Outcome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -11,24 +12,23 @@ class HomeTriggerTest {
     private val dijo = "app.dijo.tv"
     private val sonySettings = "com.android.tv.settings"
     private val trigger = HomeTrigger(setOf(googleHome), dijo)
-    private val settle = HomeTrigger.SETTLE_MS
 
     @Test fun `the Home key opens dijo-tv`() {
         assertTrue(trigger.homeKeyUp(nowMs = 10_000))
     }
 
     @Test fun `Google TV's home window opens dijo-tv`() {
-        assertEquals(HomeTrigger.Shown.OPEN, trigger.windowShown(googleHome, nowMs = 10_000))
+        assertEquals(Outcome.OPENED, trigger.windowShown(googleHome, nowMs = 10_000))
     }
 
     @Test fun `other apps' windows are left alone`() {
-        assertEquals(HomeTrigger.Shown.IGNORE, trigger.windowShown("com.netflix.ninja", nowMs = 10_000))
-        assertEquals(HomeTrigger.Shown.IGNORE, trigger.windowShown(null, nowMs = 10_000))
+        assertEquals(Outcome.OTHER, trigger.windowShown("com.netflix.ninja", nowMs = 10_000))
+        assertEquals(Outcome.OTHER, trigger.windowShown(null, nowMs = 10_000))
     }
 
     @Test fun `the home window right after the Home key is the same press`() {
         assertTrue(trigger.homeKeyUp(nowMs = 10_000))
-        assertEquals(HomeTrigger.Shown.IGNORE, trigger.windowShown(googleHome, nowMs = 10_300))
+        assertEquals(Outcome.SAME_PRESS, trigger.windowShown(googleHome, nowMs = 10_300))
     }
 
     @Test fun `a later press opens dijo-tv again`() {
@@ -36,35 +36,24 @@ class HomeTriggerTest {
         assertTrue(trigger.homeKeyUp(nowMs = 12_000))
     }
 
-    @Test fun `Google TV's home flashing behind the settings and each sub-menu is not a Home press`() {
+    @Test fun `Google TV's home behind the settings, before or after them, and behind sub-menus is ignored`() {
         trigger.leftOnPurpose()
-        assertEquals(HomeTrigger.Shown.WAIT, trigger.windowShown(googleHome, nowMs = 10_000))
+        assertEquals(Outcome.IGNORED_AWAY, trigger.windowShown(googleHome, nowMs = 10_000))
         trigger.windowShown(sonySettings, nowMs = 10_200)
-        assertFalse(trigger.homeStayed(nowMs = 10_000 + settle))
-        // a sub-menu, minutes later
-        assertEquals(HomeTrigger.Shown.WAIT, trigger.windowShown(googleHome, nowMs = 200_000))
-        trigger.windowShown(sonySettings, nowMs = 200_300)
-        assertFalse(trigger.homeStayed(nowMs = 200_000 + settle))
+        assertEquals(Outcome.IGNORED_AWAY, trigger.windowShown(googleHome, nowMs = 10_400))
+        assertEquals(Outcome.IGNORED_AWAY, trigger.windowShown(googleHome, nowMs = 200_000))
     }
 
-    @Test fun `Google TV's home staying in front while away is a Home press`() {
-        trigger.leftOnPurpose()
-        assertEquals(HomeTrigger.Shown.WAIT, trigger.windowShown(googleHome, nowMs = 10_000))
-        assertTrue(trigger.homeStayed(nowMs = 10_000 + settle))
-        // and that ends the away: the next one opens at once
-        assertEquals(HomeTrigger.Shown.OPEN, trigger.windowShown(googleHome, nowMs = 20_000))
-    }
-
-    @Test fun `the Home key works at once while away`() {
+    @Test fun `the Home key works at once while away, and ends it`() {
         trigger.leftOnPurpose()
         assertTrue(trigger.homeKeyUp(nowMs = 10_000))
-        assertEquals(HomeTrigger.Shown.OPEN, trigger.windowShown(googleHome, nowMs = 15_000))
+        assertEquals(Outcome.OPENED, trigger.windowShown(googleHome, nowMs = 15_000))
     }
 
     @Test fun `dijo-tv back in front ends the away`() {
         trigger.leftOnPurpose()
         trigger.windowShown(dijo, nowMs = 10_000)
-        assertEquals(HomeTrigger.Shown.OPEN, trigger.windowShown(googleHome, nowMs = 15_000))
+        assertEquals(Outcome.OPENED, trigger.windowShown(googleHome, nowMs = 15_000))
     }
 }
 

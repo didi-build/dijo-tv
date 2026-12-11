@@ -1,5 +1,6 @@
 package app.dijo.tv.feature.home.dev
 
+import app.dijo.tv.system.homecapture.HomeCaptureLog
 import app.dijo.tv.core.model.HomeTheme
 import app.dijo.tv.feature.home.lofi.LofiReport
 import app.dijo.tv.feature.home.music.MusicStatus
@@ -84,5 +85,22 @@ class DevTextTest {
         assertEquals(listOf("\u2013", "24 MB", "\u2013"), listOf(default.redraw, default.memory, default.light))
         val lofi = devPanelState(readout, room, "w", "l", "a", MusicStatus.PLAYING)
         assertEquals(listOf("96 ms \u00B7 10 s ago", "24 MB (images 38 \u00B7 caches 33)", "Dusk 70% \u00B7 Night 30%"), listOf(lofi.redraw, lofi.memory, lofi.light))
+    }
+
+    @Test fun `home button says how the last press was caught`() {
+        assertEquals("key \u00B7 12 s ago", DevText.homeButton(HomeCaptureLog.Catch(HomeCaptureLog.Via.KEY, 1_000), 13_000))
+        assertEquals("home screen \u00B7 3 min ago", DevText.homeButton(HomeCaptureLog.Catch(HomeCaptureLog.Via.WINDOW, 0), 180_000))
+        assertEquals(DevText.NONE, DevText.homeButton(null, 0))
+    }
+
+    @Test fun `windows lists the last three, oldest first, with what Google TV's home led to`() {
+        val seen = listOf(
+            HomeCaptureLog.Seen("com.netflix.ninja", HomeCaptureLog.Outcome.OTHER, 0),
+            HomeCaptureLog.Seen("com.android.tv.settings", HomeCaptureLog.Outcome.OTHER, 0),
+            HomeCaptureLog.Seen("com.google.android.apps.tv.launcherx", HomeCaptureLog.Outcome.IGNORED_AWAY, 0),
+            HomeCaptureLog.Seen("app.dijo.tv", HomeCaptureLog.Outcome.OTHER, 0),
+        )
+        assertEquals("settings \u203A home\u00B7skip \u203A dijo", DevText.windows(seen, "app.dijo.tv"))
+        assertEquals(DevText.NONE, DevText.windows(emptyList(), "app.dijo.tv"))
     }
 }

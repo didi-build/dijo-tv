@@ -37,6 +37,7 @@ import app.dijo.tv.feature.home.dev.DevPanelState
 import app.dijo.tv.feature.home.dev.DevText
 import app.dijo.tv.feature.home.dev.devPanelState
 import app.dijo.tv.feature.home.lofi.RoomAway
+import app.dijo.tv.system.homecapture.HomeCaptureLog
 import app.dijo.tv.feature.home.lofi.RoomStart
 import app.dijo.tv.feature.home.dev.rememberDevReadout
 import app.dijo.tv.feature.home.music.musicAsset
@@ -221,7 +222,9 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
             val readout = r.value
             val start = if (theme == HomeTheme.LOFI) DevText.start(RoomStart.pictureAfterMs, RoomStart.afterMs, RoomStart.atMillis, readout.atMillis) else DevText.NONE
             val away = if (theme == HomeTheme.LOFI) DevText.away(RoomAway.bytes, RoomAway.atMillis, readout.atMillis) else DevText.NONE
-            devPanelState(readout, lofiReport.value.takeIf { theme == HomeTheme.LOFI }, weatherLine, locationLine, appLine, musicStatus, start, away)
+            val homeButton = DevText.homeButton(HomeCaptureLog.lastCatch, readout.atMillis)
+            val windows = DevText.windows(HomeCaptureLog.recent, context.packageName)
+            devPanelState(readout, lofiReport.value.takeIf { theme == HomeTheme.LOFI }, weatherLine, locationLine, appLine, musicStatus, start, away, homeButton, windows)
         }
         rows
     }

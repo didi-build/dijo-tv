@@ -3,8 +3,6 @@ package app.dijo.tv.system.homecapture
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Handler
-import android.os.Looper
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
@@ -26,26 +24,22 @@ class HomeCaptureService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || !::trigger.isInitialized) return
-        when (trigger.windowShown(event.packageName?.toString(), SystemClock.uptimeMillis())) {
-            HomeTrigger.Shown.OPEN -> openDijo()
-            HomeTrigger.Shown.WAIT -> {
-                // Google TV's home behind a page dijo-tv opened: only a Home press if it stays.
-                main.removeCallbacks(checkHomeStayed)
-                main.postDelayed(checkHomeStayed, HomeTrigger.SETTLE_MS)
-            }
-            HomeTrigger.Shown.IGNORE -> Unit
+        val name = event.packageName?.toString()
+        val outcome = trigger.windowShown(name, SystemClock.uptimeMillis())
+        HomeCaptureLog.saw(name, outcome)
+        if (outcome == HomeCaptureLog.Outcome.OPENED) {
+            HomeCaptureLog.caught(HomeCaptureLog.Via.WINDOW)
+            openDijo()
         }
-    }
-
-    private val main = Handler(Looper.getMainLooper())
-    private val checkHomeStayed = Runnable {
-        if (::trigger.isInitialized && trigger.homeStayed(SystemClock.uptimeMillis())) openDijo()
     }
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode != KeyEvent.KEYCODE_HOME || !::trigger.isInitialized) return false
         val dijo = dijoIntent() ?: return false // Nothing to open: leave Home to Google TV.
-        if (event.action == KeyEvent.ACTION_UP && trigger.homeKeyUp(SystemClock.uptimeMillis())) start(dijo)
+        if (event.action == KeyEvent.ACTION_UP && trigger.homeKeyUp(SystemClock.uptimeMillis())) {
+            HomeCaptureLog.caught(HomeCaptureLog.Via.KEY)
+            start(dijo)
+        }
         return true // Both down and up, so Google TV does not react to this press.
     }
 
@@ -63,7 +57,6 @@ class HomeCaptureService : AccessibilityService() {
     }
 
     override fun onDestroy() {
-        main.removeCallbacks(checkHomeStayed)
         if (running === this) running = null
         super.onDestroy()
     }

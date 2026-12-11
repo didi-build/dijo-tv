@@ -1,6 +1,7 @@
 package app.dijo.tv.feature.home.dev
 
 import app.dijo.tv.core.model.HomeTheme
+import app.dijo.tv.system.homecapture.HomeCaptureLog
 import app.dijo.tv.feature.home.lofi.LofiReport
 import app.dijo.tv.feature.home.music.MusicStatus
 import app.dijo.tv.feature.home.lofi.PhaseMix
@@ -88,6 +89,32 @@ object DevText {
         MusicStatus.OTHER_SOUND -> "Waiting: other sound playing"
     }
 
+    /** "key · 12 s ago" or "home screen · 3 min ago": how the last Home press that opened dijo-tv was caught. */
+    fun homeButton(catch: HomeCaptureLog.Catch?, nowMillis: Long) = catch?.let {
+        "${if (it.via == HomeCaptureLog.Via.KEY) "key" else "home screen"} \u00B7 ${ago(nowMillis - it.atMillis)}"
+    } ?: NONE
+
+    /**
+     * "settings › home·skip › dijo": the last windows Home capture saw, oldest first. "home" is Google
+     * TV's home: "·skip" when ignored because dijo-tv had opened a page, "·open" when it opened dijo-tv.
+     */
+    fun windows(seen: List<HomeCaptureLog.Seen>, ownPackage: String): String =
+        seen.takeLast(3).joinToString(" \u203A ") { s ->
+            val name = when {
+                s.packageName == ownPackage -> "dijo"
+                s.packageName in HOMES -> "home"
+                s.packageName.contains("settings") -> "settings"
+                else -> s.packageName.substringAfterLast('.').take(10)
+            }
+            name + when (s.outcome) {
+                HomeCaptureLog.Outcome.IGNORED_AWAY -> "\u00B7skip"
+                HomeCaptureLog.Outcome.OPENED -> "\u00B7open"
+                else -> ""
+            }
+        }.ifEmpty { NONE }
+
+    private val HOMES = setOf("com.google.android.apps.tv.launcherx", "com.google.android.tvlauncher")
+
     fun app(version: String, theme: HomeTheme?) = "$version · " + when (theme) {
         HomeTheme.LOFI -> "Lo-fi theme"
         HomeTheme.DEFAULT -> "Default theme"
@@ -115,6 +142,8 @@ fun devPanelState(
     music: MusicStatus,
     start: String = DevText.NONE,
     away: String = DevText.NONE,
+    homeButton: String = DevText.NONE,
+    windows: String = DevText.NONE,
 ) = DevPanelState(
     fps = DevText.fps(readout.frames),
     smooth = readout.frames?.smooth ?: true,
@@ -127,6 +156,8 @@ fun devPanelState(
     away = away,
     light = room?.let { DevText.light(it.mix) } ?: DevText.NONE,
     music = DevText.music(music),
+    homeButton = homeButton,
+    windows = windows,
     weather = weather,
     location = location,
     app = app,
