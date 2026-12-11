@@ -25,19 +25,23 @@ internal class RoomSnapshot(directory: File) {
     /** The last picture, or null on the first run (or if it cannot be read). Decoding takes a few tens of ms. */
     fun load(): ImageBitmap? = runCatching { BitmapFactory.decodeFile(file.path)?.asImageBitmap() }.getOrNull()
 
-    /** Draws the picture with [draw] and writes it, off the main thread. A half-written file is never left behind. */
-    fun save(draw: () -> ImageBitmap) {
-        saving.launch { saveNow(draw) }
+    /**
+     * Draws the picture with [draw] and writes it, off the main thread. A half-written file is never left
+     * behind. [then] hears the picture drawn (null if it could not be drawn or written), on that thread.
+     */
+    fun save(draw: () -> ImageBitmap, then: (ImageBitmap?) -> Unit = {}) {
+        saving.launch { then(saveNow(draw)) }
     }
 
-    /** [save], waiting for it to finish: for tests. False if it could not be drawn or written. */
-    suspend fun saveNow(draw: () -> ImageBitmap): Boolean = lock.withLock {
+    /** [save], waiting for it to finish: the picture drawn, or null if it could not be drawn or written. */
+    suspend fun saveNow(draw: () -> ImageBitmap): ImageBitmap? = lock.withLock {
         runCatching {
-            val picture = draw().asAndroidBitmap()
+            val drawn = draw()
             val partial = File(file.parentFile, "$FILE.part")
-            partial.outputStream().use { picture.compress(Bitmap.CompressFormat.JPEG, QUALITY, it) }
+            partial.outputStream().use { drawn.asAndroidBitmap().compress(Bitmap.CompressFormat.JPEG, QUALITY, it) }
             check(partial.renameTo(file))
-        }.isSuccess
+            drawn
+        }.getOrNull()
     }
 
     private companion object {

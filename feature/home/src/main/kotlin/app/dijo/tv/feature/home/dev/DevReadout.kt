@@ -3,7 +3,7 @@ package app.dijo.tv.feature.home.dev
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import android.os.Debug
+import app.dijo.tv.feature.home.appMemoryBytes
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -81,6 +81,6 @@ private tailrec fun Context.activity(): Activity? = when (this) {
     else -> null
 }
 
-private fun usedMemory(): Long = Runtime.getRuntime().let { it.totalMemory() - it.freeMemory() } + Debug.getNativeHeapAllocatedSize()
+private fun usedMemory(): Long = appMemoryBytes()
 
 private const val DEFAULT_HZ = 60f

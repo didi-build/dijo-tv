@@ -258,6 +258,9 @@ fun LofiView(
 internal fun LofiFrame.picture(images: LofiImages, t: Double, light: PhaseMix): ImageBitmap =
     offscreen(size) { drawFrame(images, this@picture, t, light, still = true) }
 
+/** The room at [t] seconds with the [light] mix, for a caller that draws it itself ([LofiBackground]). */
+internal fun DrawScope.drawRoom(images: LofiImages, frame: LofiFrame, t: Double, light: PhaseMix) = drawFrame(images, frame, t, light)
+
 private fun DrawScope.drawFrame(images: LofiImages, frame: LofiFrame, t: Double, light: PhaseMix, still: Boolean = false) {
     val scene = frame.scene
     val scale = frame.scale

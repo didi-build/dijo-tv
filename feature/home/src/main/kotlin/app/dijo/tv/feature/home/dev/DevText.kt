@@ -36,6 +36,9 @@ object DevText {
 
     fun memory(bytes: Long?) = bytes?.let { "${mb(it)} MB" } ?: NONE
 
+    /** "48 MB · 3 min ago": the app's memory a moment after Home was last left, or "–" before it has been. */
+    fun away(bytes: Long?, atMillis: Long, nowMillis: Long) = bytes?.let { "${mb(it)} MB \u00B7 ${ago(nowMillis - atMillis)}" } ?: NONE
+
     /** "92 MB (images 38 · caches 33)": the app's total, then what the Lo-fi room holds of it. */
     fun memory(bytes: Long, room: LofiReport) = "${mb(bytes)} MB (images ${mb(room.imageBytes)} \u00B7 caches ${mb(room.cacheBytes)})"
 
@@ -111,6 +114,7 @@ fun devPanelState(
     app: String,
     music: MusicStatus,
     start: String = DevText.NONE,
+    away: String = DevText.NONE,
 ) = DevPanelState(
     fps = DevText.fps(readout.frames),
     smooth = readout.frames?.smooth ?: true,
@@ -120,6 +124,7 @@ fun devPanelState(
     redraw = room?.let { DevText.redraw(it, readout.atMillis) } ?: DevText.NONE,
     start = start,
     memory = room?.let { DevText.memory(readout.memoryBytes, it) } ?: DevText.memory(readout.memoryBytes),
+    away = away,
     light = room?.let { DevText.light(it.mix) } ?: DevText.NONE,
     music = DevText.music(music),
     weather = weather,
