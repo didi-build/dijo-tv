@@ -3,6 +3,8 @@ package app.dijo.tv.system.homecapture
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
@@ -17,14 +19,27 @@ class HomeCaptureService : AccessibilityService() {
     private lateinit var trigger: HomeTrigger
 
     override fun onServiceConnected() {
-        trigger = HomeTrigger(googleHomePackages())
+        trigger = HomeTrigger(googleHomePackages(), packageName)
         running = this
         AccessibilityHomeCapture.refreshAll()
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || !::trigger.isInitialized) return
-        if (trigger.windowShown(event.packageName?.toString(), SystemClock.uptimeMillis())) openDijo()
+        when (trigger.windowShown(event.packageName?.toString(), SystemClock.uptimeMillis())) {
+            HomeTrigger.Shown.OPEN -> openDijo()
+            HomeTrigger.Shown.WAIT -> {
+                // Google TV's home behind a page dijo-tv opened: only a Home press if it stays.
+                main.removeCallbacks(checkHomeStayed)
+                main.postDelayed(checkHomeStayed, HomeTrigger.SETTLE_MS)
+            }
+            HomeTrigger.Shown.IGNORE -> Unit
+        }
+    }
+
+    private val main = Handler(Looper.getMainLooper())
+    private val checkHomeStayed = Runnable {
+        if (::trigger.isInitialized && trigger.homeStayed(SystemClock.uptimeMillis())) openDijo()
     }
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
@@ -38,7 +53,7 @@ class HomeCaptureService : AccessibilityService() {
 
     /** dijo-tv is opening another screen on purpose: Google TV's home showing behind it is not a Home press. */
     internal fun leftOnPurpose() {
-        if (::trigger.isInitialized) trigger.leftOnPurpose(SystemClock.uptimeMillis())
+        if (::trigger.isInitialized) trigger.leftOnPurpose()
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
@@ -48,6 +63,7 @@ class HomeCaptureService : AccessibilityService() {
     }
 
     override fun onDestroy() {
+        main.removeCallbacks(checkHomeStayed)
         if (running === this) running = null
         super.onDestroy()
     }
