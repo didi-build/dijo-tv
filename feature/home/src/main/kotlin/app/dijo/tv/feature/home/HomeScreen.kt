@@ -27,7 +27,6 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import app.dijo.tv.core.designsystem.requestWhenAttached
 import app.dijo.tv.core.designsystem.AmbientBackground
 import app.dijo.tv.core.designsystem.DijoColors
-import app.dijo.tv.core.designsystem.DijoMetrics
 import app.dijo.tv.core.designsystem.EaseInOut
 import app.dijo.tv.core.designsystem.cdp
 import app.dijo.tv.core.model.HomeTheme
@@ -103,6 +102,7 @@ fun HomeScreen(
                 previewFocus = previewFocus,
                 onToggleMusic = actions.toggleMusic,
             )
+            val favoritesLayout = FavoritesLayout.of(state.theme)
             FavoritesRow(
                 state.favorites,
                 onOpen = { actions.open(it.ref) },
@@ -111,7 +111,8 @@ fun HomeScreen(
                 previewFocusIndex = (previewFocus as? PreviewFocus.Favorite)?.index,
                 first = firstFavorite,
                 up = allAppsButton,
-                modifier = Modifier.align(Alignment.BottomStart).padding(bottom = DijoMetrics.FAVORITES_BOTTOM.cdp),
+                layout = favoritesLayout,
+                modifier = Modifier.align(Alignment.BottomStart).padding(bottom = favoritesLayout.bottom.cdp),
             )
         }
 

@@ -24,6 +24,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
@@ -43,6 +45,20 @@ internal enum class TileLook(val width: Int, val height: Int, val labelRole: Dij
     Held(DijoMetrics.TILE_WIDTH_HELD, DijoMetrics.TILE_HEIGHT_HELD, DijoText.TileLabelHeld),
 }
 
+/**
+ * How big a favorite tile is drawn: [Standard] everywhere, [Compact] in the Lo-fi theme's row
+ * (canvas "Lo-fi favorites · step 2": 164 px wide at rest). Every length, the label and the shadow
+ * scale by [factor] from the standard tile, rounded to whole canvas pixels as on the board.
+ */
+internal enum class TileSize(val factor: Float) {
+    Standard(1f),
+    Compact(164f / DijoMetrics.TILE_WIDTH),
+    ;
+
+    fun px(standard: Int): Int = Math.round(standard * factor)
+    fun px(standard: Float): Int = Math.round(standard * factor)
+}
+
 /** Screenshots capture one frame, so they show the end state instead of the first frame of a change. */
 @Composable
 internal fun <T> tileMotion(): AnimationSpec<T> = if (LocalInspectionMode.current) snap() else tween(160, easing = EaseInOut)
@@ -52,9 +68,9 @@ internal fun <T> tileMotion(): AnimationSpec<T> = if (LocalInspectionMode.curren
  * Interaction (focus, OK, hold OK) is added by the caller through [modifier].
  */
 @Composable
-internal fun TileFace(tile: FavoriteTile, look: TileLook, modifier: Modifier = Modifier) {
-    val width by animateDpAsState(look.width.cdp, tileMotion(), label = "w")
-    val height by animateDpAsState(look.height.cdp, tileMotion(), label = "h")
+internal fun TileFace(tile: FavoriteTile, look: TileLook, modifier: Modifier = Modifier, size: TileSize = TileSize.Standard) {
+    val width by animateDpAsState(size.px(look.width).cdp, tileMotion(), label = "w")
+    val height by animateDpAsState(size.px(look.height).cdp, tileMotion(), label = "h")
     val surface = when {
         tile is FavoriteTile.Input -> DijoColors.InputTile
         look == TileLook.Held -> DijoColors.TileSurfaceHeld
@@ -62,7 +78,8 @@ internal fun TileFace(tile: FavoriteTile, look: TileLook, modifier: Modifier = M
         else -> DijoColors.TileSurface
     }
     val background by animateColorAsState(surface, tileMotion(), label = "bg")
-    val shape = RoundedCornerShape(DijoMetrics.TILE_RADIUS.cdp)
+    val radius = size.px(DijoMetrics.TILE_RADIUS).cdp
+    val shape = RoundedCornerShape(radius)
     val raised = look != TileLook.Rest
 
     Box(
@@ -71,8 +88,8 @@ internal fun TileFace(tile: FavoriteTile, look: TileLook, modifier: Modifier = M
             .then(
                 when (look) {
                     // Canvas: 0 18px 40px rgba(0,0,0,.45) focused; 0 26px 50px rgba(0,0,0,.55) held.
-                    TileLook.Focused -> Modifier.dropShadow(DijoMetrics.TILE_RADIUS.cdp, 34.cdp, 0.cdp, 18.cdp, 0.45f)
-                    TileLook.Held -> Modifier.dropShadow(DijoMetrics.TILE_RADIUS.cdp, 43.cdp, 0.cdp, 26.cdp, 0.55f)
+                    TileLook.Focused -> Modifier.dropShadow(radius, size.px(34).cdp, 0.cdp, size.px(18).cdp, 0.45f)
+                    TileLook.Held -> Modifier.dropShadow(radius, size.px(43).cdp, 0.cdp, size.px(26).cdp, 0.55f)
                     TileLook.Rest -> Modifier
                 },
             )
@@ -83,7 +100,7 @@ internal fun TileFace(tile: FavoriteTile, look: TileLook, modifier: Modifier = M
         if (banner != null) {
             Image(banner, contentDescription = tile.label, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         } else {
-            TileContent(tile, look, raised)
+            TileContent(tile, look, raised, size)
         }
         Box(
             Modifier
@@ -99,25 +116,35 @@ internal fun TileFace(tile: FavoriteTile, look: TileLook, modifier: Modifier = M
 
 /** A tile without a banner: label at the bottom left; inputs and apps with an icon show it at the top. */
 @Composable
-private fun TileContent(tile: FavoriteTile, look: TileLook, raised: Boolean) {
+private fun TileContent(tile: FavoriteTile, look: TileLook, raised: Boolean, size: TileSize) {
     val labelColor = if (raised) Color.White else DijoColors.TextOnSurface
+    val icon = size.px(28).cdp
     Column(
-        Modifier.fillMaxSize().padding(horizontal = 16.cdp, vertical = 14.cdp),
+        Modifier.fillMaxSize().padding(horizontal = size.px(16).cdp, vertical = size.px(14).cdp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         when (tile) {
-            is FavoriteTile.Input -> Icon(DijoIcons.Gamepad, null, tint = labelColor, modifier = Modifier.size(28.cdp))
+            is FavoriteTile.Input -> Icon(DijoIcons.Gamepad, null, tint = labelColor, modifier = Modifier.size(icon))
             is FavoriteTile.App -> tile.icon?.let {
-                Image(it, null, modifier = Modifier.size(28.cdp).clip(RoundedCornerShape(6.cdp)))
+                Image(it, null, modifier = Modifier.size(icon).clip(RoundedCornerShape(size.px(6).cdp)))
             } ?: Spacer(Modifier)
         }
         Column(verticalArrangement = Arrangement.spacedBy(2.cdp)) {
-            Text(tile.label, style = dijoText(look.labelRole), color = labelColor, maxLines = 1)
+            Text(tile.label, style = tileText(look.labelRole, size.px(look.labelRole.canvasSize)), color = labelColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
             (tile as? FavoriteTile.Input)?.caption?.let {
-                Text(it, style = dijoText(DijoText.TileCaption), color = DijoColors.TextMuted, maxLines = 1)
+                // The board keeps the caption at 11 px or more so "HDMI 3" stays readable.
+                val caption = tileText(DijoText.TileCaption, maxOf(11, size.px(DijoText.TileCaption.canvasSize)))
+                Text(it, style = caption, color = DijoColors.TextMuted, maxLines = 1)
             }
         }
     }
+}
+
+/** [role]'s style drawn at [canvasPx] canvas pixels instead of its own size. */
+@Composable
+private fun tileText(role: DijoText, canvasPx: Int): TextStyle {
+    val style = dijoText(role)
+    return if (canvasPx.toFloat() == role.canvasSize) style else style.copy(fontSize = style.fontSize * (canvasPx / role.canvasSize))
 }
 
 /** Room above and below a tile row so focused and held tiles' shadows are not clipped by the row. */
