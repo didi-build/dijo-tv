@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.drawscope.translate
@@ -65,6 +66,8 @@ class LofiFrame private constructor(
     internal val room: ImageBitmap,
     /** The light that falls through the window, screen-blended live over the room and sky in the glass. */
     internal val windowLight: ImageBitmap,
+    /** The curtains and plants that sway, cluster by cluster, drawn over the room where it holds only what is behind them. */
+    internal val sway: List<SwayCluster>,
     internal val dog: DogPatch,
     internal val headAt: IntOffset,
     internal val head: ImageBitmap,
@@ -73,8 +76,32 @@ class LofiFrame private constructor(
     internal val steamFilter: ColorFilter,
 ) {
     /** Memory this frame's offscreen images take (the window, room and light caches), for Developer mode. */
-    fun cacheBytes(): Long = listOfNotNull(skyBack, sun, skyFront, glass, room, windowLight, dog.back, dog.front, dog.light, head)
+    fun cacheBytes(): Long = (listOfNotNull(skyBack, sun, skyFront, glass, room, windowLight, dog.back, dog.front, dog.light, head) +
+        sway.flatMap { c -> listOf(c.light) + c.pieces.flatMap { listOfNotNull(it.image, it.after) } })
         .sumOf { with(LofiImages) { it.bytes() } }
+
+    /**
+     * Swaying pieces whose swing overlaps, in their [box] (screen px): each piece turning about its origin
+     * and the room's layers drawn after it, in order; then, over the box, the arm lamp's light (if it
+     * reaches) and the room's [light], live, because the pieces move under them.
+     */
+    class SwayCluster internal constructor(
+        internal val box: IntRect,
+        internal val pieces: List<SwayPiece>,
+        internal val lamplit: Boolean,
+        internal val light: ImageBitmap,
+    )
+
+    /** One piece at rest ([image] at [at]), turning about [origin] (screen px), and what is drawn after it ([after] at [afterAt]). */
+    class SwayPiece internal constructor(
+        internal val at: IntOffset,
+        internal val image: ImageBitmap?,
+        internal val origin: Offset,
+        internal val period: Float,
+        internal val degrees: Float,
+        internal val afterAt: IntOffset,
+        internal val after: ImageBitmap?,
+    )
 
     /**
      * The room around the dog, at [at] in screen px, in the layers he moves between: what is behind
@@ -128,16 +155,51 @@ class LofiFrame private constructor(
             fun DrawScope.front() = plan.front.forEach { group(it, images, scale, grade) }
             fun DrawScope.lamplit() = plan.lamplit.forEach { layer(images, it, scale, blendMode = BlendMode.Overlay) }
             fun DrawScope.light() = plan.light.forEach { layer(images, it, scale, blendMode = BlendMode.Screen) }
+            val swayBoxes = plan.sway.map { c ->
+                val b = images.manifest.sway.clusters.first { it.name == c.name }.box
+                pixelBox(b[0], b[1], b[2], b[3], scale)
+            }
             val room = offscreen(size) {
                 back()
                 front()
-                lamplit()
+                // In the swaying pieces' boxes the room holds only what is behind them; their light goes on live.
+                outside(swayBoxes) { lamplit() }
                 // Outside the window the room is solid, so its light can be painted straight on.
-                clipRect(glassBox.left.toFloat(), glassBox.top.toFloat(), glassBox.right.toFloat(), glassBox.bottom.toFloat(), ClipOp.Difference) { light() }
+                clipRect(glassBox.left.toFloat(), glassBox.top.toFloat(), glassBox.right.toFloat(), glassBox.bottom.toFloat(), ClipOp.Difference) {
+                    outside(swayBoxes) { light() }
+                }
+                plan.sway.zip(swayBoxes).forEach { (cluster, box) ->
+                    clipRect(box.left.toFloat(), box.top.toFloat(), box.right.toFloat(), box.bottom.toFloat()) {
+                        drawRect(Color.Black, blendMode = BlendMode.Clear)
+                        cluster.under.forEach { group(it, images, scale, grade) }
+                    }
+                }
             }
             fun crop(box: IntRect, background: Color = Color.Transparent, draw: DrawScope.() -> Unit) =
                 offscreen(box.size, background) { translate(-box.left.toFloat(), -box.top.toFloat()) { draw() } }
             val windowLight = crop(glassBox, Color.Black) { light() }
+            val sway = plan.sway.zip(swayBoxes).map { (cluster, box) ->
+                val lamplitBoxes = plan.lamplit.map { images.manifest.layers.getValue(it.layer).let { l -> pixelBox(l.x, l.y, l.x + l.w, l.y + l.h, scale) } }
+                SwayCluster(
+                    box = box,
+                    pieces = cluster.steps.map { step ->
+                        val piece = images.manifest.sway.pieces.first { it.name == step.name }
+                        val pieceBox = extent(step.piece, images, scale, box)
+                        val afterBox = extent(step.after, images, scale, box)
+                        SwayPiece(
+                            at = pieceBox?.topLeft ?: IntOffset.Zero,
+                            image = pieceBox?.let { b -> crop(b) { step.piece.forEach { group(it, images, scale, grade) } } },
+                            origin = Offset(piece.origin[0] * scale, piece.origin[1] * scale),
+                            period = piece.period,
+                            degrees = piece.degrees,
+                            afterAt = afterBox?.topLeft ?: IntOffset.Zero,
+                            after = afterBox?.let { b -> crop(b) { step.after.forEach { group(it, images, scale, grade) } } },
+                        )
+                    },
+                    lamplit = lamplitBoxes.any { it.overlaps(box) },
+                    light = crop(box, Color.Black) { light() },
+                )
+            }
             // The dog breathes between the room's back and front layers, under its lamp light and window light.
             val dogBox = pixelBox(DOG.left, DOG.top, DOG.right, DOG.bottom, scale)
             val dog = DogPatch(
@@ -157,10 +219,11 @@ class LofiFrame private constructor(
                     layer(images, RoomPlan.LayerDraw(HEAD, 1f), scale, blendMode = BlendMode.DstIn)
                 }
             }
-            images.retainPhases(plan.layers)
+            // The swaying pieces' layers are drawn only here, into the frame's own images: let them go until the next frame.
+            images.retainPhases(plan.layers - plan.swayLayers)
             return LofiFrame(
                 scene, size, plan, scale,
-                glassBox.topLeft, skyBack, sun, skyFront, glass, room, windowLight, dog, headBox.topLeft, head,
+                glassBox.topLeft, skyBack, sun, skyFront, glass, room, windowLight, sway, dog, headBox.topLeft, head,
                 grade,
                 cloudFilter = ColorFilter.colorMatrix(ColorMatrix(scene.filter("tod-clouds").colorMatrix())),
                 steamFilter = ColorFilter.colorMatrix(ColorMatrix(scene.filter("tod-room").colorMatrix())),
@@ -219,6 +282,7 @@ private fun DrawScope.drawFrame(images: LofiImages, frame: LofiFrame, t: Double,
         if (!still) scale(scale, pivot = Offset.Zero) { trickles(scene, t) }
     }
     drawImage(frame.room)
+    frame.sway.forEach { swayCluster(it, images, frame, t) }
     scale(scale, pivot = Offset.Zero) { steam(t, frame.steamFilter) }
     // The window's light falls on the room, the steam and the sky alike: screen-blended over all of them.
     val glass = frame.glassAt.toOffset()
@@ -238,6 +302,40 @@ private fun DrawScope.drawFrame(images: LofiImages, frame: LofiFrame, t: Double,
         frame.plan.lamplit.forEach { layer(images, it, scale, blendMode = BlendMode.Overlay) }
         drawImage(dog.light, topLeft = at, blendMode = BlendMode.Screen)
     }
+}
+
+/** One cluster of swaying pieces, over the room: each piece at its turn for [t], the room in front of it, then the light. */
+private fun DrawScope.swayCluster(cluster: LofiFrame.SwayCluster, images: LofiImages, frame: LofiFrame, t: Double) {
+    val box = cluster.box
+    clipRect(box.left.toFloat(), box.top.toFloat(), box.right.toFloat(), box.bottom.toFloat()) {
+        cluster.pieces.forEach { piece ->
+            piece.image?.let { image ->
+                rotate(RoomMotion.sway(t, piece.period, piece.degrees), pivot = piece.origin) { drawImage(image, topLeft = piece.at.toOffset()) }
+            }
+            piece.after?.let { drawImage(it, topLeft = piece.afterAt.toOffset()) }
+        }
+        if (cluster.lamplit) frame.plan.lamplit.forEach { layer(images, it, frame.scale, blendMode = BlendMode.Overlay) }
+        // In the window the light falls on the sky too, and goes on with the window's light, after this.
+        val glass = frame.glassAt.toOffset()
+        clipRect(glass.x, glass.y, glass.x + frame.windowLight.width, glass.y + frame.windowLight.height, ClipOp.Difference) {
+            drawImage(cluster.light, topLeft = box.topLeft.toOffset(), blendMode = BlendMode.Screen)
+        }
+    }
+}
+
+/** Draws [draw] everywhere except in [boxes]. */
+private fun DrawScope.outside(boxes: List<IntRect>, draw: DrawScope.() -> Unit) {
+    if (boxes.isEmpty()) return draw()
+    val b = boxes.first()
+    clipRect(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat(), ClipOp.Difference) { outside(boxes.drop(1), draw) }
+}
+
+/** Where [groups]' layers lie (screen px), within [box]; null if nowhere. */
+private fun extent(groups: List<RoomPlan.PhaseGroup>, images: LofiImages, scale: Float, box: IntRect): IntRect? {
+    val boxes = groups.flatMap { it.layers }.map { images.manifest.layers.getValue(it.layer).let { l -> pixelBox(l.x, l.y, l.x + l.w, l.y + l.h, scale) } }
+    if (boxes.isEmpty()) return null
+    val all = IntRect(boxes.minOf { it.left }, boxes.minOf { it.top }, boxes.maxOf { it.right }, boxes.maxOf { it.bottom }).intersect(box)
+    return if (all.width > 0 && all.height > 0) all else null
 }
 
 /** A canvas-px rectangle at [scale], rounded outwards to whole screen px. */

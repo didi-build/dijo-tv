@@ -12,7 +12,7 @@ class LofiManifestTest {
 
     @Test
     fun `every layer's image is in the assets and sits on the canvas`() {
-        assertEquals(31, manifest.layers.size)
+        assertEquals(91, manifest.layers.size) // 31 for the room, 60 for the swaying pieces (Dec 11)
         assertTrue(File(LofiTestData.assets, manifest.cloudSprite.file).isFile, "missing cloud sprite")
         for ((name, layer) in manifest.layers) {
             assertTrue(File(LofiTestData.assets, layer.file).isFile, "missing image for $name")
@@ -87,5 +87,15 @@ class LofiManifestTest {
             assertEquals(wx.snow.size, wx.layout.snow.size, "$look snow sheets")
             assertEquals(wx.drops, wx.layout.drops.size, "$look drops")
         }
+    }
+
+    @Test
+    fun `the swaying pieces turn about their own origins, at the design's speeds`() {
+        val sway = LofiTestData.manifest.sway
+        val periods = sway.pieces.associate { it.name to it.period }
+        assertEquals(mapOf("curtain_left" to 9f, "pothos" to 5f, "bird" to 8f, "fiddle" to 10f, "curtain_right" to 10f, "monstera" to 11f, "corner" to 6f), periods)
+        assertEquals(listOf(610f, 0f), sway.pieces.first { it.name == "pothos" }.origin)
+        assertTrue(sway.pieces.all { it.degrees == 1.5f })
+        assertEquals(sway.pieces.map { it.name }.toSet(), sway.clusters.flatMap { it.pieces }.toSet(), "every piece is in one cluster")
     }
 }

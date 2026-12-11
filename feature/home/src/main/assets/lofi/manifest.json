@@ -61,6 +61,126 @@
    "w": 669.33,
    "h": 717.33
   },
+  "sway_curtain_left_dawn": {
+   "file": "sway_curtain_left_dawn.webp",
+   "blend": "normal",
+   "x": 445.33,
+   "y": 4.0,
+   "w": 146.0,
+   "h": 557.33
+  },
+  "sway_pothos_dawn": {
+   "file": "sway_pothos_dawn.webp",
+   "blend": "normal",
+   "x": 549.33,
+   "y": 0.0,
+   "w": 110.0,
+   "h": 238.67
+  },
+  "sway_bird_dawn": {
+   "file": "sway_bird_dawn.webp",
+   "blend": "normal",
+   "x": 0.0,
+   "y": 199.33,
+   "w": 243.33,
+   "h": 282.0
+  },
+  "sway_fiddle_dawn": {
+   "file": "sway_fiddle_dawn.webp",
+   "blend": "normal",
+   "x": 236.67,
+   "y": 240.0,
+   "w": 123.33,
+   "h": 260.67
+  },
+  "sway_curtain_right_dawn": {
+   "file": "sway_curtain_right_dawn.webp",
+   "blend": "normal",
+   "x": 970.0,
+   "y": 4.0,
+   "w": 144.0,
+   "h": 557.33
+  },
+  "sway_monstera_dawn": {
+   "file": "sway_monstera_dawn.webp",
+   "blend": "normal",
+   "x": 334.67,
+   "y": 37.33,
+   "w": 160.67,
+   "h": 503.33
+  },
+  "sway_corner_dawn": {
+   "file": "sway_corner_dawn.webp",
+   "blend": "normal",
+   "x": 1209.33,
+   "y": 0.0,
+   "w": 70.67,
+   "h": 250.67
+  },
+  "under_curtain_left_dawn": {
+   "file": "under_curtain_left_dawn.webp",
+   "blend": "normal",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 672.0,
+   "h": 566.0
+  },
+  "seg_bird_dawn": {
+   "file": "seg_bird_dawn.webp",
+   "blend": "normal",
+   "x": 66.0,
+   "y": 472.0,
+   "w": 88.0,
+   "h": 88.0
+  },
+  "seg_fiddle_dawn": {
+   "file": "seg_fiddle_dawn.webp",
+   "blend": "normal",
+   "x": 0.0,
+   "y": 377.33,
+   "w": 672.0,
+   "h": 188.67
+  },
+  "seg_monstera_dawn": {
+   "file": "seg_monstera_dawn.webp",
+   "blend": "normal",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 672.0,
+   "h": 566.0
+  },
+  "under_curtain_right_dawn": {
+   "file": "under_curtain_right_dawn.webp",
+   "blend": "normal",
+   "x": 952.0,
+   "y": 0.0,
+   "w": 180.0,
+   "h": 566.0
+  },
+  "seg_curtain_right_dawn": {
+   "file": "seg_curtain_right_dawn.webp",
+   "blend": "normal",
+   "x": 952.0,
+   "y": 428.0,
+   "w": 180.0,
+   "h": 138.0
+  },
+  "seg_curtain_right_front_dawn": {
+   "file": "seg_curtain_right_front_dawn.webp",
+   "blend": "normal",
+   "x": 952.0,
+   "y": 339.33,
+   "w": 180.0,
+   "h": 226.67
+  },
+  "under_corner_dawn": {
+   "file": "under_corner_dawn.webp",
+   "blend": "normal",
+   "x": 1198.0,
+   "y": 0.0,
+   "w": 82.0,
+   "h": 258.0
+  },
   "back_day": {
    "file": "back_day.webp",
    "blend": "normal",
@@ -117,6 +237,126 @@
    "w": 634.67,
    "h": 216.67
   },
+  "sway_curtain_left_day": {
+   "file": "sway_curtain_left_day.webp",
+   "blend": "normal",
+   "x": 445.33,
+   "y": 4.0,
+   "w": 146.0,
+   "h": 557.33
+  },
+  "sway_pothos_day": {
+   "file": "sway_pothos_day.webp",
+   "blend": "normal",
+   "x": 549.33,
+   "y": 0.0,
+   "w": 110.0,
+   "h": 238.67
+  },
+  "sway_bird_day": {
+   "file": "sway_bird_day.webp",
+   "blend": "normal",
+   "x": 0.0,
+   "y": 199.33,
+   "w": 243.33,
+   "h": 282.0
+  },
+  "sway_fiddle_day": {
+   "file": "sway_fiddle_day.webp",
+   "blend": "normal",
+   "x": 236.67,
+   "y": 240.0,
+   "w": 123.33,
+   "h": 260.67
+  },
+  "sway_curtain_right_day": {
+   "file": "sway_curtain_right_day.webp",
+   "blend": "normal",
+   "x": 970.0,
+   "y": 4.0,
+   "w": 144.0,
+   "h": 557.33
+  },
+  "sway_monstera_day": {
+   "file": "sway_monstera_day.webp",
+   "blend": "normal",
+   "x": 334.67,
+   "y": 37.33,
+   "w": 160.67,
+   "h": 503.33
+  },
+  "sway_corner_day": {
+   "file": "sway_corner_day.webp",
+   "blend": "normal",
+   "x": 1209.33,
+   "y": 0.0,
+   "w": 70.67,
+   "h": 250.67
+  },
+  "under_curtain_left_day": {
+   "file": "under_curtain_left_day.webp",
+   "blend": "normal",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 672.0,
+   "h": 566.0
+  },
+  "seg_bird_day": {
+   "file": "seg_bird_day.webp",
+   "blend": "normal",
+   "x": 66.0,
+   "y": 472.0,
+   "w": 88.0,
+   "h": 88.0
+  },
+  "seg_fiddle_day": {
+   "file": "seg_fiddle_day.webp",
+   "blend": "normal",
+   "x": 0.0,
+   "y": 377.33,
+   "w": 672.0,
+   "h": 188.67
+  },
+  "seg_monstera_day": {
+   "file": "seg_monstera_day.webp",
+   "blend": "normal",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 672.0,
+   "h": 566.0
+  },
+  "under_curtain_right_day": {
+   "file": "under_curtain_right_day.webp",
+   "blend": "normal",
+   "x": 952.0,
+   "y": 0.0,
+   "w": 180.0,
+   "h": 566.0
+  },
+  "seg_curtain_right_day": {
+   "file": "seg_curtain_right_day.webp",
+   "blend": "normal",
+   "x": 952.0,
+   "y": 428.0,
+   "w": 180.0,
+   "h": 138.0
+  },
+  "seg_curtain_right_front_day": {
+   "file": "seg_curtain_right_front_day.webp",
+   "blend": "normal",
+   "x": 952.0,
+   "y": 339.33,
+   "w": 180.0,
+   "h": 226.67
+  },
+  "under_corner_day": {
+   "file": "under_corner_day.webp",
+   "blend": "normal",
+   "x": 1198.0,
+   "y": 0.0,
+   "w": 82.0,
+   "h": 258.0
+  },
   "back_dusk": {
    "file": "back_dusk.webp",
    "blend": "normal",
@@ -165,6 +405,126 @@
    "w": 735.33,
    "h": 715.33
   },
+  "sway_curtain_left_dusk": {
+   "file": "sway_curtain_left_dusk.webp",
+   "blend": "normal",
+   "x": 445.33,
+   "y": 4.0,
+   "w": 146.0,
+   "h": 557.33
+  },
+  "sway_pothos_dusk": {
+   "file": "sway_pothos_dusk.webp",
+   "blend": "normal",
+   "x": 549.33,
+   "y": 0.0,
+   "w": 110.0,
+   "h": 238.67
+  },
+  "sway_bird_dusk": {
+   "file": "sway_bird_dusk.webp",
+   "blend": "normal",
+   "x": 0.0,
+   "y": 199.33,
+   "w": 243.33,
+   "h": 282.0
+  },
+  "sway_fiddle_dusk": {
+   "file": "sway_fiddle_dusk.webp",
+   "blend": "normal",
+   "x": 236.67,
+   "y": 240.0,
+   "w": 123.33,
+   "h": 260.67
+  },
+  "sway_curtain_right_dusk": {
+   "file": "sway_curtain_right_dusk.webp",
+   "blend": "normal",
+   "x": 970.0,
+   "y": 4.0,
+   "w": 144.0,
+   "h": 557.33
+  },
+  "sway_monstera_dusk": {
+   "file": "sway_monstera_dusk.webp",
+   "blend": "normal",
+   "x": 334.67,
+   "y": 37.33,
+   "w": 160.67,
+   "h": 503.33
+  },
+  "sway_corner_dusk": {
+   "file": "sway_corner_dusk.webp",
+   "blend": "normal",
+   "x": 1209.33,
+   "y": 0.0,
+   "w": 70.67,
+   "h": 250.67
+  },
+  "under_curtain_left_dusk": {
+   "file": "under_curtain_left_dusk.webp",
+   "blend": "normal",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 672.0,
+   "h": 566.0
+  },
+  "seg_bird_dusk": {
+   "file": "seg_bird_dusk.webp",
+   "blend": "normal",
+   "x": 66.0,
+   "y": 472.0,
+   "w": 88.0,
+   "h": 88.0
+  },
+  "seg_fiddle_dusk": {
+   "file": "seg_fiddle_dusk.webp",
+   "blend": "normal",
+   "x": 0.0,
+   "y": 377.33,
+   "w": 672.0,
+   "h": 188.67
+  },
+  "seg_monstera_dusk": {
+   "file": "seg_monstera_dusk.webp",
+   "blend": "normal",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 672.0,
+   "h": 566.0
+  },
+  "under_curtain_right_dusk": {
+   "file": "under_curtain_right_dusk.webp",
+   "blend": "normal",
+   "x": 952.0,
+   "y": 0.0,
+   "w": 180.0,
+   "h": 566.0
+  },
+  "seg_curtain_right_dusk": {
+   "file": "seg_curtain_right_dusk.webp",
+   "blend": "normal",
+   "x": 952.0,
+   "y": 428.0,
+   "w": 180.0,
+   "h": 138.0
+  },
+  "seg_curtain_right_front_dusk": {
+   "file": "seg_curtain_right_front_dusk.webp",
+   "blend": "normal",
+   "x": 952.0,
+   "y": 339.33,
+   "w": 180.0,
+   "h": 226.67
+  },
+  "under_corner_dusk": {
+   "file": "under_corner_dusk.webp",
+   "blend": "normal",
+   "x": 1198.0,
+   "y": 0.0,
+   "w": 82.0,
+   "h": 258.0
+  },
   "back_night": {
    "file": "back_night.webp",
    "blend": "normal",
@@ -204,6 +564,126 @@
    "y": 564.0,
    "w": 492.0,
    "h": 112.0
+  },
+  "sway_curtain_left_night": {
+   "file": "sway_curtain_left_night.webp",
+   "blend": "normal",
+   "x": 445.33,
+   "y": 4.0,
+   "w": 146.0,
+   "h": 557.33
+  },
+  "sway_pothos_night": {
+   "file": "sway_pothos_night.webp",
+   "blend": "normal",
+   "x": 549.33,
+   "y": 0.0,
+   "w": 110.0,
+   "h": 238.67
+  },
+  "sway_bird_night": {
+   "file": "sway_bird_night.webp",
+   "blend": "normal",
+   "x": 0.0,
+   "y": 199.33,
+   "w": 243.33,
+   "h": 282.0
+  },
+  "sway_fiddle_night": {
+   "file": "sway_fiddle_night.webp",
+   "blend": "normal",
+   "x": 236.67,
+   "y": 240.0,
+   "w": 123.33,
+   "h": 260.67
+  },
+  "sway_curtain_right_night": {
+   "file": "sway_curtain_right_night.webp",
+   "blend": "normal",
+   "x": 970.0,
+   "y": 4.0,
+   "w": 144.0,
+   "h": 557.33
+  },
+  "sway_monstera_night": {
+   "file": "sway_monstera_night.webp",
+   "blend": "normal",
+   "x": 334.67,
+   "y": 37.33,
+   "w": 160.67,
+   "h": 503.33
+  },
+  "sway_corner_night": {
+   "file": "sway_corner_night.webp",
+   "blend": "normal",
+   "x": 1209.33,
+   "y": 0.0,
+   "w": 70.67,
+   "h": 250.67
+  },
+  "under_curtain_left_night": {
+   "file": "under_curtain_left_night.webp",
+   "blend": "normal",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 672.0,
+   "h": 566.0
+  },
+  "seg_bird_night": {
+   "file": "seg_bird_night.webp",
+   "blend": "normal",
+   "x": 66.0,
+   "y": 472.0,
+   "w": 88.0,
+   "h": 88.0
+  },
+  "seg_fiddle_night": {
+   "file": "seg_fiddle_night.webp",
+   "blend": "normal",
+   "x": 0.0,
+   "y": 377.33,
+   "w": 672.0,
+   "h": 188.67
+  },
+  "seg_monstera_night": {
+   "file": "seg_monstera_night.webp",
+   "blend": "normal",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 672.0,
+   "h": 566.0
+  },
+  "under_curtain_right_night": {
+   "file": "under_curtain_right_night.webp",
+   "blend": "normal",
+   "x": 952.0,
+   "y": 0.0,
+   "w": 180.0,
+   "h": 566.0
+  },
+  "seg_curtain_right_night": {
+   "file": "seg_curtain_right_night.webp",
+   "blend": "normal",
+   "x": 952.0,
+   "y": 428.0,
+   "w": 180.0,
+   "h": 138.0
+  },
+  "seg_curtain_right_front_night": {
+   "file": "seg_curtain_right_front_night.webp",
+   "blend": "normal",
+   "x": 952.0,
+   "y": 339.33,
+   "w": 180.0,
+   "h": 226.67
+  },
+  "under_corner_night": {
+   "file": "under_corner_night.webp",
+   "blend": "normal",
+   "x": 1198.0,
+   "y": 0.0,
+   "w": 82.0,
+   "h": 258.0
   },
   "lamps": {
    "file": "lamps.webp",
@@ -7369,5 +7849,156 @@
    "y0": 149,
    "y1": 414
   }
- ]
+ ],
+ "sway": {
+  "pieces": [
+   {
+    "name": "curtain_left",
+    "origin": [
+     518,
+     12
+    ],
+    "period": 9,
+    "degrees": 1.5,
+    "box": [
+     426,
+     0,
+     610,
+     566
+    ]
+   },
+   {
+    "name": "pothos",
+    "origin": [
+     610,
+     0
+    ],
+    "period": 5,
+    "degrees": 1.5,
+    "box": [
+     538,
+     0,
+     672,
+     246
+    ]
+   },
+   {
+    "name": "bird",
+    "origin": [
+     110,
+     480
+    ],
+    "period": 8,
+    "degrees": 1.5,
+    "box": [
+     0,
+     186,
+     270,
+     488
+    ]
+   },
+   {
+    "name": "fiddle",
+    "origin": [
+     300,
+     500
+    ],
+    "period": 10,
+    "degrees": 1.5,
+    "box": [
+     220,
+     228,
+     380,
+     506
+    ]
+   },
+   {
+    "name": "curtain_right",
+    "origin": [
+     1042,
+     12
+    ],
+    "period": 10,
+    "degrees": 1.5,
+    "box": [
+     952,
+     0,
+     1132,
+     566
+    ]
+   },
+   {
+    "name": "monstera",
+    "origin": [
+     415,
+     560
+    ],
+    "period": 11,
+    "degrees": 1.5,
+    "box": [
+     304,
+     30,
+     522,
+     546
+    ]
+   },
+   {
+    "name": "corner",
+    "origin": [
+     1250,
+     0
+    ],
+    "period": 6,
+    "degrees": 1.5,
+    "box": [
+     1198,
+     0,
+     1280,
+     258
+    ]
+   }
+  ],
+  "clusters": [
+   {
+    "name": "curtain_left",
+    "box": [
+     0,
+     0,
+     672,
+     566
+    ],
+    "pieces": [
+     "curtain_left",
+     "pothos",
+     "bird",
+     "fiddle",
+     "monstera"
+    ]
+   },
+   {
+    "name": "curtain_right",
+    "box": [
+     952,
+     0,
+     1132,
+     566
+    ],
+    "pieces": [
+     "curtain_right"
+    ]
+   },
+   {
+    "name": "corner",
+    "box": [
+     1198,
+     0,
+     1280,
+     258
+    ],
+    "pieces": [
+     "corner"
+    ]
+   }
+  ]
+ }
 }

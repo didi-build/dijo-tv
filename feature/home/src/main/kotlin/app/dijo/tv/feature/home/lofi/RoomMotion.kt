@@ -1,11 +1,13 @@
 package app.dijo.tv.feature.home.lofi
 
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.sin
 import kotlin.math.tan
 
 /**
- * The room's small live movements (`tod.py`): the dog breathing and the steam rising from the mug.
+ * The room's small live movements (`tod.py`): the dog breathing, the steam rising from the mug, and the
+ * curtains and plants swaying.
  * Only the sums; drawing is in [LofiView]. Canvas px and seconds.
  */
 object RoomMotion {
@@ -35,6 +37,18 @@ object RoomMotion {
     }
 
     const val BREATH_SECONDS = 4.6f
+
+    /**
+     * A swaying piece's turn in degrees at [seconds] (`lf-sway`): from -[degrees] to +[degrees] and back,
+     * easing in and out, [period] seconds each way. Seconds since midnight, so it carries on where it was.
+     */
+    fun sway(seconds: Double, period: Float, degrees: Float): Float {
+        val cycles = seconds / period
+        val n = floor(cycles)
+        val eased = DayCycle.easeInOut(cycles - n)
+        val there = if (n.mod(2.0) == 0.0) eased else 1 - eased
+        return (-degrees + 2 * degrees * there).toFloat()
+    }
 
     /** Where the dog's body grows from as he breathes in: the middle of his belly on the cushion. */
     val BODY_ORIGIN = Point(1114f, 545f)
