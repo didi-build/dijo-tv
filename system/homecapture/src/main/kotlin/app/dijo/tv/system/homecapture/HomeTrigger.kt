@@ -5,36 +5,54 @@ package app.dijo.tv.system.homecapture
  * the Home key itself (when the TV lets the service see it) and Google TV's home window appearing
  * (the backstop). Whichever comes first wins; the other, within [dedupeMs], is ignored.
  *
- * When dijo-tv itself opens another screen (the TV's settings), Google TV's home can come forward
- * behind it for a moment; that is not a Home press, so for [leaveGraceMs] after [leftOnPurpose] the
- * home window is ignored. Otherwise dijo-tv would cover the screen it just opened (Dec 11: TV
- * settings could not be opened at all). The Home key itself still works.
+ * While a screen dijo-tv opened on purpose is up (the TV's settings, from [leftOnPurpose] until
+ * dijo-tv, [ownPackage], is back in front), Google TV's home flashes behind each page as it opens:
+ * that is not a Home press. Then the home window counts only if it stays in front for [settleMs]
+ * with no other window after it: the caller asks [homeStayed] that long after [windowShown] said
+ * [Shown.WAIT]. Otherwise dijo-tv would cover the page just opened (Dec 11: TV settings, and then
+ * each of its sub-menus). The Home key itself still works at once.
  */
 class HomeTrigger(
     private val homePackages: Set<String>,
+    private val ownPackage: String,
     private val dedupeMs: Long = DEDUPE_MS,
-    private val leaveGraceMs: Long = LEAVE_GRACE_MS,
+    private val settleMs: Long = SETTLE_MS,
 ) {
+    /** What a window coming to the front means. */
+    enum class Shown { IGNORE, OPEN, WAIT }
+
     private var lastLaunch: Long? = null
-    private var awayUntil: Long? = null
+    private var away = false
+    private var lastWindow: String? = null
+    private var lastWindowAt = 0L
 
     /** Home key released. Returns true when dijo-tv should open. */
     fun homeKeyUp(nowMs: Long): Boolean {
-        awayUntil = null
+        away = false
         return launchOnce(nowMs)
     }
 
-    /** A window came to the front. Returns true when it is Google TV's home and dijo-tv should open. */
-    fun windowShown(packageName: String?, nowMs: Long): Boolean {
-        if (packageName == null || packageName !in homePackages) return false
-        val away = awayUntil
-        if (away != null && nowMs < away) return false
+    /** A window of [packageName] came to the front. */
+    fun windowShown(packageName: String?, nowMs: Long): Shown {
+        lastWindow = packageName
+        lastWindowAt = nowMs
+        if (packageName == ownPackage) away = false
+        if (packageName == null || packageName !in homePackages) return Shown.IGNORE
+        if (away) return Shown.WAIT
+        return if (launchOnce(nowMs)) Shown.OPEN else Shown.IGNORE
+    }
+
+    /** [settleMs] after a [Shown.WAIT]: true when Google TV's home is still in front, so dijo-tv should open. */
+    fun homeStayed(nowMs: Long): Boolean {
+        val stayed = away && lastWindow in homePackages && nowMs - lastWindowAt >= settleMs
+        if (!stayed) return false
+        away = false
         return launchOnce(nowMs)
     }
 
     /** dijo-tv is opening another screen on purpose (the TV's settings): see the class comment. */
-    fun leftOnPurpose(nowMs: Long) {
-        awayUntil = nowMs + leaveGraceMs
+    fun leftOnPurpose() {
+        away = true
     }
 
     private fun launchOnce(nowMs: Long): Boolean {
@@ -46,7 +64,7 @@ class HomeTrigger(
 
     companion object {
         const val DEDUPE_MS = 1_000L
-        const val LEAVE_GRACE_MS = 3_000L
+        const val SETTLE_MS = 1_200L
 
         /** Google TV's home screen and the older Android TV one, in case the system lookup misses them. */
         val KNOWN_HOMES = setOf("com.google.android.apps.tv.launcherx", "com.google.android.tvlauncher")
