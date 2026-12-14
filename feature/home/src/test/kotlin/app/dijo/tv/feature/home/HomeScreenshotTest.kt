@@ -139,6 +139,7 @@ class HomeScreenshotTest {
         music = "Playing",
         previews = "2 of 3 apps share",
         previewApps = listOf("Netflix" to "12 prev \u00B7 3 next \u00B7 web pic \u00B7 2 clip", "YouTube" to "20 prev \u00B7 web pic", "Crave" to "nothing shared"),
+        playing = "Spotify \u00B7 playing \u00B7 art \u00B7 Espresso \u2013 Sabrina Carpenter",
     )
 
     private val lofi = HomeUiState(WeatherNow(WeatherCondition.CLEAR_DAY, 2, "Sunny"), castName = "Living Room TV", theme = HomeTheme.LOFI, place = LatLon(51.5, -0.13))

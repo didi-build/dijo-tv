@@ -50,6 +50,8 @@ fun AboutPage(
     modifier: Modifier = Modifier,
     switchBack: FocusRequester = remember { FocusRequester() },
     previewFocus: AboutFocus? = null,
+    /** Developer mode only: a probe row above the Developer mode switch (the Spotify probe, for now). */
+    probe: (@Composable () -> Unit)? = null,
 ) {
     SideSheet(modifier, spacing = 14.cdp, top = 30.cdp, bottom = 32.cdp) {
         BackHint()
@@ -77,6 +79,7 @@ fun AboutPage(
             Tip("Cast", "From your phone, same as before")
         }
         Spacer(Modifier.weight(1f))
+        probe?.invoke()
         DeveloperModeRow(developerMode, onDeveloperMode, previewFocus == AboutFocus.DEVELOPER_MODE)
         SwitchBackButton(onSwitchBack, previewFocus == AboutFocus.SWITCH_BACK, Modifier.focusRequester(switchBack))
         Column(verticalArrangement = Arrangement.spacedBy(2.cdp)) {

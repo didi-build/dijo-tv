@@ -49,6 +49,8 @@ data class DevPanelState(
     /** Whether apps share previews Home could show, then one row per favorite app (added Dec 11, a probe). */
     val previews: String = "–",
     val previewApps: List<Pair<String, String>> = emptyList(),
+    /** What another app is playing (Spotify probe): "Spotify · playing · art · Song – Artist". */
+    val playing: String = "–",
     val weather: String,
     val location: String,
     val app: String,
@@ -92,6 +94,7 @@ fun DevPanel(state: () -> DevPanelState, modifier: Modifier = Modifier) {
             Line("Windows", s.windows)
             Line("Previews", s.previews)
             s.previewApps.forEach { (app, shared) -> Line(app, shared) }
+            Line("Playing", s.playing)
             Line("Weather", s.weather)
             Line("Location", s.location)
             Line("App", s.app)

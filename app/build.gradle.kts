@@ -63,6 +63,7 @@ dependencies {
     implementation(project(":system:homecapture"))
     implementation(project(":system:location"))
     implementation(project(":system:tv"))
+    implementation(project(":system:media"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:model"))
     implementation(libs.androidx.activity.compose)

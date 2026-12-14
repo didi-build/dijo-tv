@@ -2,6 +2,7 @@ package app.dijo.tv.feature.settings
 
 import app.dijo.tv.core.model.UpdateStatus
 import app.dijo.tv.core.network.Connectivity
+import app.dijo.tv.system.media.ProbeStep
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.Duration
@@ -64,5 +65,18 @@ class SettingsTextTest {
     @Test fun `device line leaves out what the TV does not say`() {
         assertEquals("BRAVIA K-55XR8B \u00B7 Android TV 14", SettingsText.deviceLine("BRAVIA K-55XR8B", "14", null))
         assertEquals("Android TV 14", SettingsText.deviceLine(" ", "14", ""))
+    }
+
+    @Test fun `Spotify probe says what OK does next`() {
+        val adb = "adb shell cmd notification allow_listener x/y"
+        assertEquals("Not allowed yet \u00B7 OK opens notification access", SettingsText.spotifyProbe(ProbeStep.ALLOW, null, adb))
+        assertEquals("No access page on this TV \u00B7 $adb", SettingsText.spotifyProbe(ProbeStep.ALLOW, SpotifyProbeNote.NO_ACCESS_PAGE, adb))
+        assertEquals("Spotify isn't playing \u00B7 OK opens a test playlist", SettingsText.spotifyProbe(ProbeStep.OPEN_PLAYLIST, null, adb))
+        assertEquals(
+            "Spotify didn't open \u00B7 Spotify isn't playing \u00B7 OK opens a test playlist",
+            SettingsText.spotifyProbe(ProbeStep.OPEN_PLAYLIST, SpotifyProbeNote.NO_SPOTIFY, adb),
+        )
+        assertEquals("Spotify is paused \u00B7 OK plays", SettingsText.spotifyProbe(ProbeStep.PLAY, null, adb))
+        assertEquals("Spotify is playing \u00B7 OK pauses", SettingsText.spotifyProbe(ProbeStep.PAUSE, null, adb))
     }
 }

@@ -1,5 +1,6 @@
 package app.dijo.tv.feature.settings
 
+import app.dijo.tv.system.media.ProbeStep
 import app.dijo.tv.data.weather.LocationProblem
 import app.dijo.tv.data.weather.WeatherLocationState
 import app.dijo.tv.core.model.UpdateStatus
@@ -15,6 +16,9 @@ import java.util.Locale
 enum class StatusDot { ONLINE, LIMITED, IDLE }
 
 data class NetworkCardText(val title: String, val detail: String, val dot: StatusDot)
+
+/** Why the last press on the Spotify probe did nothing. */
+enum class SpotifyProbeNote { NO_ACCESS_PAGE, NO_SPOTIFY, NO_SESSION }
 
 /** Words for the Settings sheet (canvas board "Settings sheet"). Pure, so tested without a TV. */
 object SettingsText {
@@ -33,6 +37,24 @@ object SettingsText {
     /** Under "Developer mode" in About: what it does, and whether it is doing it. */
     fun developerMode(on: Boolean) =
         if (on) "On \u00B7 speed and memory show on Home" else "Off \u00B7 shows speed and memory on Home"
+
+    /**
+     * Under "Spotify probe" in About (Developer mode): what OK does next, after [note] about the last
+     * press when it did not work. Without access and without a settings page for it, the adb command.
+     */
+    fun spotifyProbe(step: ProbeStep, note: SpotifyProbeNote?, grantCommand: String): String {
+        val next = when (step) {
+            ProbeStep.ALLOW -> if (note == SpotifyProbeNote.NO_ACCESS_PAGE) "No access page on this TV \u00B7 $grantCommand" else "Not allowed yet \u00B7 OK opens notification access"
+            ProbeStep.OPEN_PLAYLIST -> "Spotify isn't playing \u00B7 OK opens a test playlist"
+            ProbeStep.PLAY -> "Spotify is paused \u00B7 OK plays"
+            ProbeStep.PAUSE -> "Spotify is playing \u00B7 OK pauses"
+        }
+        return when (note) {
+            SpotifyProbeNote.NO_SPOTIFY -> "Spotify didn't open \u00B7 $next"
+            SpotifyProbeNote.NO_SESSION -> "Spotify stopped sharing \u00B7 $next"
+            SpotifyProbeNote.NO_ACCESS_PAGE, null -> next
+        }
+    }
 
     /** The Lo-fi music's credit. CC0 asks for none; it is a courtesy (design/lofi/music/SOURCE.md). */
     const val MUSIC_CREDIT = "Music: Still Life by Holizna (CC0)"

@@ -8,6 +8,9 @@ import app.dijo.tv.feature.home.lofi.PhaseMix
 import app.dijo.tv.system.tv.PictureAccess
 import app.dijo.tv.system.tv.PreviewProbe
 import app.dijo.tv.system.tv.Shared
+import app.dijo.tv.system.media.NowPlaying
+import app.dijo.tv.system.media.PlayState
+import app.dijo.tv.system.media.Session
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.Duration
@@ -138,5 +141,23 @@ class DevTextTest {
             DevText.previewApps(read, mapOf("com.netflix.ninja" to "Netflix", "com.bell.crave" to "Crave")),
         )
         assertEquals(emptyList<Pair<String, String>>(), DevText.previewApps(PreviewProbe.NotAllowed, emptyMap()))
+    }
+
+    @Test fun `the Playing row shows the session that matters most`() {
+        val spotify = Session("com.spotify.tv.android", PlayState.PAUSED, "Espresso", "Sabrina Carpenter", hasArt = true)
+        val youtube = Session("com.google.android.youtube.tv", PlayState.PLAYING, "Video", null, hasArt = false)
+        assertEquals("checking\u2026", DevText.playing(null))
+        assertEquals("not allowed", DevText.playing(NowPlaying.NotAllowed))
+        assertEquals("nothing playing", DevText.playing(NowPlaying.Read(emptyList())))
+        assertEquals(
+            "Spotify \u00B7 paused \u00B7 art \u00B7 Espresso \u2013 Sabrina Carpenter",
+            DevText.playing(NowPlaying.Read(listOf(spotify))),
+        )
+        // Playing beats paused, then Spotify beats other apps.
+        assertEquals("tv \u00B7 playing \u00B7 no art \u00B7 +1 \u00B7 Video", DevText.playing(NowPlaying.Read(listOf(spotify, youtube))))
+        assertEquals(
+            "Spotify \u00B7 playing \u00B7 no art \u00B7 +1 \u00B7 no title",
+            DevText.playing(NowPlaying.Read(listOf(youtube, Session("com.spotify.tv.android", PlayState.PLAYING, null, null, false)))),
+        )
     }
 }

@@ -21,6 +21,8 @@ import app.dijo.tv.core.network.Connectivity
 import app.dijo.tv.core.network.NetworkKind
 import com.android.resources.Density
 import com.android.resources.ScreenOrientation
+import app.dijo.tv.system.media.MediaSessions
+import app.dijo.tv.system.media.NowPlaying
 import org.junit.Rule
 import org.junit.Test
 import java.time.Duration
@@ -132,11 +134,26 @@ class SettingsScreenshotTest {
     /** As the board locked Dec 9: switched on, focus on the switch. */
     @Test fun aboutDeveloperModeOn() = backdrop { About(developerMode = true, focus = AboutFocus.DEVELOPER_MODE) }
 
+    /** Developer mode's Spotify probe row above the switch: a probe, so it has no board of its own. */
+    @Test fun aboutSpotifyProbe() = backdrop {
+        About(developerMode = true, focus = AboutFocus.DEVELOPER_MODE, probe = { SpotifyProbeRow(NoSessions) })
+    }
+
     @Composable
-    private fun BoxScope.About(developerMode: Boolean, focus: AboutFocus?) = AboutPage(
+    private fun BoxScope.About(developerMode: Boolean, focus: AboutFocus?, probe: (@Composable () -> Unit)? = null) = AboutPage(
         "1.0.0", deviceLine, developerMode, onDeveloperMode = {}, onSwitchBack = {},
-        modifier = Modifier.align(Alignment.CenterEnd), previewFocus = focus,
+        modifier = Modifier.align(Alignment.CenterEnd), previewFocus = focus, probe = probe,
     )
+
+    /** A TV that has not given dijo-tv notification access yet. */
+    private object NoSessions : MediaSessions {
+        override fun allowed() = false
+        override fun read(): NowPlaying = NowPlaying.NotAllowed
+        override fun play(packagePrefix: String, play: Boolean) = false
+        override fun openAccessSettings() = false
+        override fun openSpotifyPlaylist(playlistId: String) = false
+        override val grantCommand = "adb shell cmd notification allow_listener app.dijo.tv/app.dijo.tv.system.media.NowPlayingListener"
+    }
 
     /** Paparazzi can't draw a dialog window, so the backdrop and card are drawn in place. */
     @Test fun switchBackConfirm() = backdrop {
