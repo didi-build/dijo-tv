@@ -23,6 +23,7 @@ include(
     ":system:homecapture",
     ":system:location",
     ":system:tv",
+    ":system:media",
     ":data:config",
     ":data:favorites",
     ":data:preferences",

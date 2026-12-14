@@ -1,5 +1,6 @@
 package app.dijo.tv.feature.settings
 
+import app.dijo.tv.system.media.MediaSessions
 import android.Manifest
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -68,6 +69,8 @@ class SettingsDependencies(
     val weatherConfig: StateFlow<WeatherConfig>,
     /** The home screen theme (its row and page) and Developer mode (About and help). */
     val preferences: TvPreferences,
+    /** Developer mode's Spotify probe: what other apps are playing, and opening a playlist. */
+    val mediaSessions: MediaSessions,
 )
 
 /** How long Check for updates shows "Checking…" at least. */
@@ -254,6 +257,7 @@ fun SettingsRoute(deps: SettingsDependencies, onClose: () -> Unit, modifier: Mod
             onSwitchBack = { confirming = true },
             modifier = modifier,
             switchBack = switchBack,
+            probe = if (developerMode) ({ SpotifyProbeRow(deps.mediaSessions) }) else null,
         )
     }
 

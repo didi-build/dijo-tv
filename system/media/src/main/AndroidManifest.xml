@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Never reads notifications. Android only lets an app with notification access see other
+             apps' media sessions (what is playing), and this service is what that access is given to. -->
+        <service
+            android:name="app.dijo.tv.system.media.NowPlayingListener"
+            android:exported="true"
+            android:label="dijo-tv now playing"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

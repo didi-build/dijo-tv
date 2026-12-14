@@ -43,6 +43,8 @@ import app.dijo.tv.feature.settings.SettingsText
 import app.dijo.tv.system.homecapture.HomeCapture
 import app.dijo.tv.system.homecapture.AccessibilityHomeCapture
 import app.dijo.tv.system.tv.PackageManagerTvApps
+import app.dijo.tv.system.media.AndroidMediaSessions
+import app.dijo.tv.system.media.MediaSessions
 import app.dijo.tv.system.tv.ContentResolverTvPreviews
 import app.dijo.tv.system.tv.DeviceCastName
 import app.dijo.tv.system.tv.TvInputManagerInputs
@@ -141,6 +143,7 @@ class DijoApp : Application() {
             tvApps = PackageManagerTvApps(this),
             tvInputs = TvInputManagerInputs(this),
             tvPreviews = ContentResolverTvPreviews(this),
+            mediaSessions = mediaSessions,
             config = config.state,
             connectivity = connectivity,
             weather = weather.state,
@@ -175,8 +178,12 @@ class DijoApp : Application() {
             weatherLocation = weatherLocation,
             weatherConfig = weatherConfig,
             preferences = preferences,
+            mediaSessions = mediaSessions,
         )
     }
+
+    /** What other apps are playing (Developer mode's Spotify probe, for now). */
+    private val mediaSessions: MediaSessions by lazy { AndroidMediaSessions(this) }
 
     /** The home screen theme, saved on the TV. */
     private val preferences: TvPreferences by lazy { StoredTvPreferences(preferencesStore) }

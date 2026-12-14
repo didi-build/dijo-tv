@@ -11,6 +11,7 @@ dependencies {
     implementation(project(":data:weather"))
     implementation(project(":data:preferences"))
     implementation(project(":system:homecapture"))
+    implementation(project(":system:media"))
     implementation(project(":core:network"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:model"))

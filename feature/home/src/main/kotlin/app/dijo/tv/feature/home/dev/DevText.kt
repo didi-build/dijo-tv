@@ -3,6 +3,10 @@ package app.dijo.tv.feature.home.dev
 import app.dijo.tv.core.model.HomeTheme
 import app.dijo.tv.system.homecapture.HomeCaptureLog
 import app.dijo.tv.system.tv.PictureAccess
+import app.dijo.tv.system.media.NowPlaying
+import app.dijo.tv.system.media.PlayState
+import app.dijo.tv.system.media.SPOTIFY
+import app.dijo.tv.system.media.Session
 import app.dijo.tv.system.tv.PreviewProbe
 import app.dijo.tv.system.tv.Shared
 import app.dijo.tv.feature.home.lofi.LofiReport
@@ -124,6 +128,30 @@ object DevText {
         is PreviewProbe.Read -> if (probe.apps.isEmpty()) "no favorite apps" else "${probe.apps.values.count { !it.isEmpty }} of ${probe.apps.size} apps share"
     }
 
+    /**
+     * The Playing row: whether dijo-tv may see other apps' playback, and if so the session that matters
+     * most (playing first, Spotify first): "Spotify · playing · art · +1 · Song – Artist", the track last
+     * since the panel cuts long rows.
+     */
+    fun playing(now: NowPlaying?): String = when (now) {
+        null -> "checking\u2026"
+        NowPlaying.NotAllowed -> "not allowed"
+        is NowPlaying.Failed -> "failed \u00B7 ${now.reason}"
+        is NowPlaying.Read -> {
+            val first = now.sessions.sortedWith(
+                compareBy<Session> { it.state != PlayState.PLAYING }.thenBy { !it.packageName.startsWith(SPOTIFY) },
+            ).firstOrNull()
+            if (first == null) {
+                "nothing playing"
+            } else {
+                val app = if (first.packageName.startsWith(SPOTIFY)) "Spotify" else first.packageName.substringAfterLast('.')
+                val track = listOfNotNull(first.title, first.artist).joinToString(" \u2013 ").ifEmpty { "no title" }
+                val more = if (now.sessions.size > 1) " \u00B7 +${now.sessions.size - 1}" else ""
+                "$app \u00B7 ${first.state.name.lowercase()} \u00B7 ${if (first.hasArt) "art" else "no art"}$more \u00B7 $track"
+            }
+        }
+    }
+
     /** One row per favorite app under Previews: its name and what it shares; none until read. */
     fun previewApps(probe: PreviewProbe?, labels: Map<String, String>): List<Pair<String, String>> =
         (probe as? PreviewProbe.Read)?.apps?.map { (pkg, shared) ->
@@ -181,6 +209,7 @@ fun devPanelState(
     windows: String = DevText.NONE,
     previews: String = DevText.NONE,
     previewApps: List<Pair<String, String>> = emptyList(),
+    playing: String = DevText.NONE,
 ) = DevPanelState(
     fps = DevText.fps(readout.frames),
     smooth = readout.frames?.smooth ?: true,
@@ -197,6 +226,7 @@ fun devPanelState(
     windows = windows,
     previews = previews,
     previewApps = previewApps,
+    playing = playing,
     weather = weather,
     location = location,
     app = app,

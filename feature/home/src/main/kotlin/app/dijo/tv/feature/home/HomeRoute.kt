@@ -38,6 +38,8 @@ import kotlinx.coroutines.withContext
 import app.dijo.tv.feature.home.dev.DevPanelState
 import app.dijo.tv.feature.home.dev.DevText
 import app.dijo.tv.feature.home.dev.devPanelState
+import app.dijo.tv.feature.home.dev.rememberNowPlaying
+import app.dijo.tv.system.media.MediaSessions
 import app.dijo.tv.feature.home.lofi.RoomAway
 import app.dijo.tv.system.homecapture.HomeCaptureLog
 import app.dijo.tv.feature.home.lofi.RoomStart
@@ -55,6 +57,8 @@ class HomeDependencies(
     val tvInputs: TvInputs,
     /** What apps share with the TV's home screen; read only by Developer mode's preview probe for now. */
     val tvPreviews: TvPreviews,
+    /** What other apps are playing; read only by Developer mode's Spotify probe for now. */
+    val mediaSessions: MediaSessions,
     /** The config from GitHub (cached): inputs and their names come from here. */
     val config: StateFlow<ConfigState>,
     /** Only Offline shows on Home, as the header pill (ARCHITECTURE.md 9.2). */
@@ -158,6 +162,7 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
     // Developer mode only: which favorite apps share previews Home could show one day.
     val favoriteApps = remember(tiles) { tiles.filterIsInstance<FavoriteTile.App>().associate { it.ref.packageName to it.label } }
     val previewProbe = if (developerMode) rememberPreviewProbe(deps.tvPreviews, favoriteApps.keys.toList()) else null
+    val nowPlaying = if (developerMode) rememberNowPlaying(deps.mediaSessions) else null
     val currentTiles by rememberUpdatedState(tiles)
     val currentRefs by rememberUpdatedState(refs.orEmpty())
     fun updateSession(change: (EditSession) -> EditSession) {
@@ -235,6 +240,7 @@ fun HomeRoute(deps: HomeDependencies, settings: @Composable (onClose: () -> Unit
             devPanelState(
                 readout, lofiReport.value.takeIf { theme == HomeTheme.LOFI }, weatherLine, locationLine, appLine, musicStatus, start, away, homeButton, windows,
                 previews = DevText.previews(probe), previewApps = DevText.previewApps(probe, favoriteApps),
+                playing = DevText.playing(nowPlaying?.value),
             )
         }
         rows
