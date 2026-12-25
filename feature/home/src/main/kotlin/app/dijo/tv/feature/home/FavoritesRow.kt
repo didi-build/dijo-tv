@@ -37,18 +37,18 @@ import app.dijo.tv.core.model.HomeTheme
 
 /**
  * How the favorites row is laid out for each Home theme. Default is the original row. Lo-fi is the
- * board locked on Dec 11 ("Lo-fi favorites · step 2"): five favorites at most, 164 px tiles with 40 px
- * gaps, grouped at the left, 24 px from the bottom, so the room above stays open.
+ * board locked on Dec 11 ("Lo-fi favorites · step 2"): 164 px tiles with 40 px gaps, grouped at the
+ * left, 24 px from the bottom, so the room above stays open. Six fit on screen; from the seventh the
+ * row scrolls as focus moves along it, as Default's does (the five-favorite cap was lifted Dec 25).
  */
 internal enum class FavoritesLayout(
     val tileSize: TileSize,
     val gap: Int,
     val headingGap: Int,
     val bottom: Int,
-    val maxTiles: Int,
 ) {
-    Default(TileSize.Standard, gap = 20, headingGap = 12, bottom = DijoMetrics.FAVORITES_BOTTOM, maxTiles = Int.MAX_VALUE),
-    Lofi(TileSize.Compact, gap = 40, headingGap = 9, bottom = 24, maxTiles = 5),
+    Default(TileSize.Standard, gap = 20, headingGap = 12, bottom = DijoMetrics.FAVORITES_BOTTOM),
+    Lofi(TileSize.Compact, gap = 40, headingGap = 9, bottom = 24),
     ;
 
     companion object {
@@ -80,7 +80,6 @@ internal fun FavoritesRow(
     layout: FavoritesLayout = FavoritesLayout.Default,
 ) {
     if (tiles.isEmpty()) return
-    val shown = if (tiles.size > layout.maxTiles) tiles.take(layout.maxTiles) else tiles
     var rowHasFocus by remember { mutableStateOf(false) }
     val windowFocused = LocalWindowInfo.current.isWindowFocused
     Column(modifier) {
@@ -101,7 +100,7 @@ internal fun FavoritesRow(
                 .onFocusChanged { rowHasFocus = it.hasFocus }
                 .focusRestorer { first },
         ) {
-            itemsIndexed(shown, key = { _, tile -> tile.ref.key }) { index, tile ->
+            itemsIndexed(tiles, key = { _, tile -> tile.ref.key }) { index, tile ->
                 val interaction = remember { MutableInteractionSource() }
                 val focused = interaction.collectIsFocusedAsState().value || index == previewFocusIndex
                 TileFace(
