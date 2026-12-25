@@ -14,14 +14,14 @@ class FavoritesLayoutTest {
         assertEquals(10, size.px(DijoMetrics.TILE_RADIUS))
     }
 
-    @Test fun lofiShowsFiveFavoritesWithWideGapsNearTheBottom() {
+    @Test fun lofiHasWideGapsNearTheBottom() {
         val lofi = FavoritesLayout.of(HomeTheme.LOFI)
-        assertEquals(listOf(5, 40, 24), listOf(lofi.maxTiles, lofi.gap, lofi.bottom))
+        assertEquals(listOf(40, 24), listOf(lofi.gap, lofi.bottom))
     }
 
     @Test fun defaultKeepsTodaysRow() {
         val default = FavoritesLayout.of(HomeTheme.DEFAULT)
         assertEquals(TileSize.Standard, default.tileSize)
-        assertEquals(listOf(20, DijoMetrics.FAVORITES_BOTTOM, Int.MAX_VALUE), listOf(default.gap, default.bottom, default.maxTiles))
+        assertEquals(listOf(20, DijoMetrics.FAVORITES_BOTTOM), listOf(default.gap, default.bottom))
     }
 }

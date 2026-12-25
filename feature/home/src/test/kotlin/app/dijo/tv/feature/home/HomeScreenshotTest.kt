@@ -131,6 +131,11 @@ class HomeScreenshotTest {
     @Test fun lofiMusicOnFocused() = snap(lofi.copy(music = true), focus = PreviewFocus.MusicButton)
     @Test fun lofiMusicOff() = snap(lofi.copy(music = false))
 
+    /** More than six favorites in Lo-fi: the seventh runs off the right edge, and the row scrolls to it. */
+    @Test fun lofiEightFavorites() = snap(
+        lofi.copy(favorites = CanvasFavorites + listOf(app("com.disney.disneyplus", "Disney+"), app("com.plexapp.android", "Plex"))),
+    )
+
     private val boardSmooth = DevPanelState(
         fps = "60 fps", smooth = true, slowest = "22 ms", dropped = "0 in the last 10 s",
         work = "3.4 app \u00B7 6.1 GPU / 16.7 ms",
